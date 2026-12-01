@@ -10,6 +10,22 @@ export type LokaAjarDb = PostgresJsDatabase<typeof schema>;
 let runtimeSqlClient: Sql | null = null;
 let runtimeDb: LokaAjarDb | null = null;
 
+function resolveSslOption(connectionString: string): "require" | undefined {
+  try {
+    const parsed = new URL(connectionString);
+    if (
+      parsed.hostname === "localhost" ||
+      parsed.hostname === "127.0.0.1" ||
+      parsed.hostname === "::1"
+    ) {
+      return undefined;
+    }
+    return "require";
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Returns a lazy singleton PostgreSQL client configured for Supavisor pooling
  * (`prepare: false`, `max: 10`) and Drizzle ORM scoped to `DB_SCHEMA`.
@@ -21,7 +37,8 @@ export function getSqlClient(): Sql {
       prepare: false,
       max: 10,
       idle_timeout: 20,
-      connect_timeout: 5,
+      connect_timeout: 10,
+      ssl: resolveSslOption(env.DATABASE_URL),
     });
   }
   return runtimeSqlClient;
@@ -49,6 +66,7 @@ export function createMigrationDb(connectionString?: string): MigrationDbHandle 
   const client = postgres(migrationUrl, {
     max: 1,
     connect_timeout: 10,
+    ssl: resolveSslOption(migrationUrl),
   });
 
   return {
@@ -162,3 +180,16 @@ export async function checkDatabaseReadiness(timeoutMs = 3000): Promise<Database
 }
 
 export * from "./schema";
+export * from "./tenant-context";
+
+/**
+ * Closes and clears cached runtime SQL/Drizzle instances (used by test suites when switching schemas).
+ */
+export async function closeDbClients(): Promise<void> {
+  if (runtimeSqlClient) {
+    const client = runtimeSqlClient;
+    runtimeSqlClient = null;
+    runtimeDb = null;
+    await client.end({ timeout: 5 });
+  }
+}
