@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+.pnpm-store/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+blob-report/
+pnpm-lock.yaml
+
+# Generated files
+next-env.d.ts
+
+# Reference blueprints & specification docs
+design/
+docs/
+agents.md
+AGENTS.md
