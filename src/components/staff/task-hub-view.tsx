@@ -1,0 +1,413 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import {
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  ClipboardCheck,
+  FileText,
+  Gamepad2,
+  Info,
+  Settings,
+  Users,
+} from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { fetchApiJson } from "./providers";
+import { useStaffContext } from "./staff-shell";
+
+interface MemberListResponse {
+  members: Array<{
+    id: string;
+    is_active: boolean;
+  }>;
+}
+
+interface ClassroomListResponse {
+  classrooms?: Array<{ id: string; name: string }>;
+  items?: Array<{ id: string; name: string }>;
+}
+
+interface SubjectListResponse {
+  subjects?: Array<{ id: string; name: string }>;
+  items?: Array<{ id: string; name: string }>;
+}
+
+interface StudentListResponse {
+  students?: Array<{ id: string; is_active: boolean }>;
+  items?: Array<{ id: string; is_active: boolean }>;
+}
+
+const PILAR_INFO_MAP: Record<string, { title: string; description: string }> = {
+  "bank-soal": {
+    title: "Pilar Bank Soal & Ujian",
+    description:
+      "Pengelolaan Bank Soal (PG, Isian Singkat, Menjodohkan, Esai), ujian tahan sinyal (IndexedDB), dan layar pantau pengawas tersedia mulai Milestone M2 & M4. Saat ini Anda dapat menyiapkan daftar kelas, mata pelajaran, dan siswa di Pengaturan Sekolah.",
+  },
+  analisis: {
+    title: "Pilar Analisis & Nilai",
+    description:
+      "Analisis Butir Soal (CTT), koreksi esai manual, Buku Nilai, presensi kelas, dan ekspor format e-Rapor tersedia mulai Milestone M5.",
+  },
+  permainan: {
+    title: "Pilar Permainan Kelas",
+    description:
+      "Tiga mode resmi permainan kelas (Kuis Serentak, Tarik Tambang Tim, dan Tantangan Kelas) menggunakan kanal Realtime tersedia mulai Milestone M6.",
+  },
+};
+
+function formatIndonesianDate(date: Date): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(date);
+}
+
+/**
+ * SCR-02 Task Hub (`Beranda Kerja`): 4-pillar quick actions, active/upcoming sessions summary,
+ * recent documents summary, and live AI & teacher quota summary.
+ */
+export function TaskHubView() {
+  const context = useStaffContext();
+  const searchParams = useSearchParams();
+  const selectedPilar = searchParams.get("pilar");
+  const pilarNotice = selectedPilar ? PILAR_INFO_MAP[selectedPilar] : undefined;
+
+  const isAdmin = context.user.active_role === "SCHOOL_ADMIN";
+
+  const membersQuery = useQuery({
+    queryKey: ["tenant-members-summary", context.tenant.id],
+    queryFn: () => fetchApiJson<MemberListResponse>("/api/v1/tenant/members"),
+    enabled: isAdmin,
+  });
+
+  const classroomsQuery = useQuery({
+    queryKey: ["classrooms-summary", context.tenant.id],
+    queryFn: () => fetchApiJson<ClassroomListResponse>("/api/v1/classrooms"),
+  });
+
+  const subjectsQuery = useQuery({
+    queryKey: ["subjects-summary", context.tenant.id],
+    queryFn: () => fetchApiJson<SubjectListResponse>("/api/v1/subjects"),
+  });
+
+  const studentsQuery = useQuery({
+    queryKey: ["students-summary", context.tenant.id],
+    queryFn: () => fetchApiJson<StudentListResponse>("/api/v1/students"),
+  });
+
+  const activeTeachersCount = React.useMemo(() => {
+    const rows = membersQuery.data?.members;
+    if (!rows) return null;
+    return rows.filter((m) => m.is_active).length;
+  }, [membersQuery.data]);
+
+  const classroomCount =
+    classroomsQuery.data?.classrooms?.length ?? classroomsQuery.data?.items?.length ?? 0;
+  const subjectCount =
+    subjectsQuery.data?.subjects?.length ?? subjectsQuery.data?.items?.length ?? 0;
+  const studentCount =
+    studentsQuery.data?.students?.length ?? studentsQuery.data?.items?.length ?? 0;
+
+  const aiBalance = context.subscription?.ai_units_balance ?? 0;
+  const aiMonthly = context.subscription?.monthly_ai_units ?? 0;
+  const aiPercent = aiMonthly > 0 ? Math.min(100, Math.round((aiBalance / aiMonthly) * 100)) : 0;
+
+  const maxTeachers = context.subscription?.max_teachers ?? 10;
+  const teacherPercent =
+    activeTeachersCount !== null && maxTeachers > 0
+      ? Math.min(100, Math.round((activeTeachersCount / maxTeachers) * 100))
+      : 0;
+
+  const maxConcurrent = context.subscription?.max_concurrent_exam ?? 60;
+  const planName = context.subscription?.plan_name ?? "Uji Coba Gratis";
+
+  const semesterLabel =
+    context.academic_year?.active_semester === 2 ? "Semester Genap" : "Semester Ganjil";
+
+  const [todayLabel, setTodayLabel] = React.useState<string>("Hari Ini");
+  React.useEffect(() => {
+    setTodayLabel(formatIndonesianDate(new Date()));
+  }, []);
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Header Row */}
+      <section className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-1">
+          <h1 className="text-text-primary text-2xl font-semibold tracking-tight">Beranda Kerja</h1>
+          <p className="text-text-secondary text-[13px] font-medium tabular-nums">
+            {todayLabel} ·{" "}
+            {context.academic_year
+              ? `Tahun Ajaran ${context.academic_year.label} (${semesterLabel})`
+              : "Tahun ajaran belum diatur"}
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline" className="tabular-nums">
+            {classroomCount} Kelas · {subjectCount} Mapel · {studentCount} Siswa
+          </Badge>
+        </div>
+      </section>
+
+      {pilarNotice && (
+        <aside
+          role="status"
+          className="border-hairline bg-info-bg text-info-fg flex items-start gap-3 rounded-lg border px-4 py-3 text-sm"
+        >
+          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <div className="flex flex-col gap-0.5">
+            <span className="font-semibold">{pilarNotice.title}</span>
+            <p className="text-[13px] leading-5">{pilarNotice.description}</p>
+          </div>
+        </aside>
+      )}
+
+      {/* 4-Pillar Quick Action Strip */}
+      <section
+        aria-label="Aksi cepat 4 pilar"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        <Link
+          href="/kurikulum/referensi-cp"
+          className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
+        >
+          <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
+            <BookOpen className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-text-primary text-[15px] font-semibold">Kurikulum &amp; Dokumen</h2>
+            <p className="text-text-secondary text-xs">
+              Referensi CP Permendikdasmen 13/2025 &amp; 8 Dimensi Profil Lulusan
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href={isAdmin ? "/pengaturan?tab=kelas-siswa" : "/beranda?pilar=bank-soal"}
+          className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
+        >
+          <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
+            <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-text-primary text-[15px] font-semibold">Bank Soal &amp; Ujian</h2>
+            <p className="text-text-secondary text-xs">
+              {isAdmin
+                ? "Siapkan daftar kelas & peserta ujian sekolah"
+                : "Bank soal 4 tipe & sesi ujian tahan sinyal"}
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href={isAdmin ? "/pengaturan?tab=kelas-siswa" : "/beranda?pilar=analisis"}
+          className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
+        >
+          <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
+            <BarChart3 className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-text-primary text-[15px] font-semibold">Analisis &amp; Nilai</h2>
+            <p className="text-text-secondary text-xs">
+              Psikometri CTT, KKTP mapel, dan ekspor e-Rapor
+            </p>
+          </div>
+        </Link>
+
+        <Link
+          href="/beranda?pilar=permainan"
+          className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
+        >
+          <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
+            <Gamepad2 className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div className="flex flex-col gap-1">
+            <h2 className="text-text-primary text-[15px] font-semibold">Permainan Kelas</h2>
+            <p className="text-text-secondary text-xs">
+              Kuis Serentak, Tarik Tambang Tim, dan Tantangan Kelas
+            </p>
+          </div>
+        </Link>
+      </section>
+
+      {/* Two-Column Asymmetric Workspace Grid */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* Left Column (8 cols) */}
+        <div className="flex flex-col gap-6 lg:col-span-8">
+          {/* Active & Upcoming Exam Sessions Summary */}
+          <Card>
+            <CardHeader className="border-hairline flex flex-row items-center justify-between space-y-0 border-b px-5 py-4">
+              <CardTitle className="text-base font-semibold">
+                Ujian Aktif &amp; Mendatang Hari Ini
+              </CardTitle>
+              <Badge variant="outline" className="tabular-nums">
+                {classroomCount} Kelas Terdaftar
+              </Badge>
+            </CardHeader>
+            <CardContent className="p-5">
+              <div className="border-hairline bg-subtle/60 flex flex-col items-start justify-between gap-4 rounded-md border p-4 sm:flex-row sm:items-center">
+                <div className="flex flex-col gap-1">
+                  <p className="text-text-primary text-sm font-semibold">
+                    Belum ada sesi ujian aktif hari ini
+                  </p>
+                  <p className="text-text-secondary text-xs leading-5">
+                    {studentCount > 0
+                      ? `${studentCount} siswa di ${classroomCount} kelas siap mengikuti sesi ujian ketika Bank Soal & Ujian diaktifkan.`
+                      : "Mulai dengan mendaftarkan kelas dan mengimpor daftar siswa dari file Excel agar siap mengikuti ujian tanpa akun."}
+                  </p>
+                </div>
+                {isAdmin && (
+                  <Link
+                    href="/pengaturan?tab=kelas-siswa"
+                    className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors"
+                  >
+                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Kelola Kelas &amp; Siswa</span>
+                  </Link>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Recent Documents & Curriculum Readiness Summary */}
+          <Card>
+            <CardHeader className="border-hairline flex flex-row items-center justify-between space-y-0 border-b px-5 py-4">
+              <CardTitle className="text-base font-semibold">
+                Dokumen Kurikulum &amp; Referensi CP
+              </CardTitle>
+              <Link
+                href="/kurikulum/referensi-cp"
+                className="text-brand inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+              >
+                <span>Buka Referensi CP</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </CardHeader>
+            <CardContent className="p-5">
+              <div className="border-hairline bg-subtle/60 flex flex-col items-start justify-between gap-4 rounded-md border p-4 sm:flex-row sm:items-center">
+                <div className="flex items-start gap-3">
+                  <div className="border-hairline bg-elevated text-brand flex h-9 w-9 shrink-0 items-center justify-center rounded-md border">
+                    <FileText className="h-4 w-4" aria-hidden="true" />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <p className="text-text-primary text-sm font-semibold">
+                      Belum ada dokumen kurikulum tersimpan
+                    </p>
+                    <p className="text-text-secondary text-xs leading-5">
+                      Referensi resmi Capaian Pembelajaran (CP) Permendikdasmen No. 13 Tahun 2025
+                      dan 8 Dimensi Profil Lulusan sudah tersedia (0 kuota AI) untuk seluruh jenjang
+                      SD, SMP, SMA, dan SMK.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/kurikulum/referensi-cp"
+                  className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors"
+                >
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Jelajahi CP 13/2025</span>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right Column (4 cols): AI & Teacher Quota Summary */}
+        <aside className="lg:col-span-4">
+          <Card>
+            <CardHeader className="border-hairline border-b px-5 py-4">
+              <CardTitle className="text-base font-semibold">
+                Ringkasan Kuota &amp; Sekolah
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-5 p-5">
+              {/* Metric 1: AI Quota */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2 text-[13px]">
+                  <span className="text-text-primary font-medium">Kuota AI Bulanan</span>
+                  <span className="text-text-secondary tabular-nums">
+                    {aiBalance} / {aiMonthly} unit tersisa
+                  </span>
+                </div>
+                <div className="bg-subtle h-2 w-full overflow-hidden rounded-full">
+                  <div
+                    className="bg-brand h-full rounded-full transition-all"
+                    style={{ width: `${aiPercent}%` }}
+                  />
+                </div>
+              </div>
+
+              {/* Metric 2: Teacher Quota */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2 text-[13px]">
+                  <span className="text-text-primary font-medium">Akun Guru Aktif</span>
+                  <span className="text-text-secondary tabular-nums">
+                    {activeTeachersCount !== null
+                      ? `${activeTeachersCount} / ${maxTeachers} (${planName})`
+                      : `Maks. ${maxTeachers} (${planName})`}
+                  </span>
+                </div>
+                <div className="bg-subtle h-2 w-full overflow-hidden rounded-full">
+                  <div
+                    className="bg-success h-full rounded-full transition-all"
+                    style={{
+                      width: `${activeTeachersCount !== null ? teacherPercent : 20}%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Metric 3: Concurrent Exam Capacity */}
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2 text-[13px]">
+                  <span className="text-text-primary font-medium">Kapasitas Ujian Serentak</span>
+                  <span className="text-text-secondary tabular-nums">
+                    Maks. {maxConcurrent} siswa
+                  </span>
+                </div>
+                <div className="bg-subtle h-2 w-full overflow-hidden rounded-full">
+                  <div className="bg-info h-full w-1/2 rounded-full" />
+                </div>
+              </div>
+
+              {/* School Status Summary */}
+              <div className="border-hairline bg-subtle/60 flex flex-col gap-1.5 rounded-md border p-3 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-text-secondary">Paket Aktif</span>
+                  <span className="text-text-primary font-semibold">{planName}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-text-secondary">Kode Gabung Sekolah</span>
+                  <Badge variant={context.tenant.join_code_enabled ? "success" : "outline"}>
+                    {context.tenant.join_code_enabled ? "Aktif" : "Nonaktif"}
+                  </Badge>
+                </div>
+              </div>
+
+              {isAdmin && (
+                <div className="border-hairline border-t pt-4">
+                  <Link href="/pengaturan" className="block w-full">
+                    <Button variant="secondary" className="w-full">
+                      <Settings className="h-4 w-4" aria-hidden="true" />
+                      <span>Kelola Pengaturan Sekolah</span>
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </aside>
+      </div>
+    </div>
+  );
+}

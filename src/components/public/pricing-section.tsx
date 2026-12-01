@@ -1,0 +1,167 @@
+"use client";
+
+import * as React from "react";
+import { Check } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type BillingCycleMode = "monthly" | "annual";
+
+interface PricingPlan {
+  id: string;
+  name: string;
+  subtitle: string;
+  badgeText?: string;
+  badgeVariant?: "success" | "brand";
+  highlighted?: boolean;
+  ctaLabel: string;
+  annualPrice: string;
+  monthlyPrice: string;
+  features: readonly string[];
+}
+
+const PRICING_PLANS: readonly PricingPlan[] = [
+  {
+    id: "HEMAT",
+    name: "Paket Hemat",
+    subtitle: "Sekolah kecil, SD/MI, atau Bimbel",
+    badgeText: "Di bawah batas Rp1 Juta BOS",
+    badgeVariant: "success",
+    ctaLabel: "Ajukan Uji Coba",
+    annualPrice: "Rp990.000/tahun",
+    monthlyPrice: "Rp99.000/bulan",
+    features: ["≤10 akun guru", "500 unit AI/bln", "Maks 60 peserta ujian serentak"],
+  },
+  {
+    id: "STANDAR",
+    name: "Paket Standar",
+    subtitle: "Pilihan utama SD, SMP & MTs",
+    badgeText: "Populer",
+    badgeVariant: "brand",
+    highlighted: true,
+    ctaLabel: "Ajukan Uji Coba 30 Hari",
+    annualPrice: "Rp1.990.000/tahun",
+    monthlyPrice: "Rp199.000/bulan",
+    features: ["≤25 akun guru", "1.500 unit AI/bln", "Maks 200 peserta ujian serentak"],
+  },
+  {
+    id: "BESAR",
+    name: "Paket Sekolah Besar",
+    subtitle: "SMA, SMK & sekolah paralel besar",
+    ctaLabel: "Ajukan Uji Coba",
+    annualPrice: "Rp3.490.000/tahun",
+    monthlyPrice: "Rp349.000/bulan",
+    features: ["≤50 akun guru", "3.500 unit AI/bln", "Maks 500 peserta ujian serentak"],
+  },
+] as const;
+
+/**
+ * Interactive flat-rate IDR school pricing grid with Monthly/Annual toggle.
+ */
+export function PricingSection() {
+  const [billingCycle, setBillingCycle] = React.useState<BillingCycleMode>("annual");
+
+  return (
+    <section
+      id="harga-sekolah"
+      className="border-hairline mx-auto max-w-7xl border-t px-4 py-16 sm:px-6 lg:px-8"
+    >
+      <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div className="max-w-xl">
+          <h2 className="text-text-primary mb-2 text-2xl font-semibold tracking-tight">
+            Harga datar per sekolah, tanpa biaya per siswa
+          </h2>
+          <p className="text-text-secondary text-base leading-relaxed text-pretty">
+            Satu langganan untuk seluruh guru dan panitia ujian di sekolah Anda.
+          </p>
+        </div>
+
+        <div
+          className="border-hairline bg-subtle inline-flex items-center self-start rounded-full border p-1"
+          role="group"
+          aria-label="Siklus tagihan"
+        >
+          <button
+            type="button"
+            onClick={() => setBillingCycle("monthly")}
+            aria-pressed={billingCycle === "monthly"}
+            className={cn(
+              "cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-150",
+              billingCycle === "monthly"
+                ? "bg-brand text-primary-foreground font-semibold"
+                : "text-text-secondary hover:text-text-primary"
+            )}
+          >
+            Bulanan
+          </button>
+          <button
+            type="button"
+            onClick={() => setBillingCycle("annual")}
+            aria-pressed={billingCycle === "annual"}
+            className={cn(
+              "cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-150",
+              billingCycle === "annual"
+                ? "bg-brand text-primary-foreground font-semibold"
+                : "text-text-secondary hover:text-text-primary"
+            )}
+          >
+            Tahunan (Hemat 2 Bulan)
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+        {PRICING_PLANS.map((plan) => (
+          <article
+            key={plan.id}
+            className={cn(
+              "bg-elevated flex h-full flex-col justify-between gap-6 rounded-lg p-6",
+              plan.highlighted ? "border-brand border-2" : "border-hairline border"
+            )}
+          >
+            <div className="flex flex-col gap-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-text-primary text-lg font-semibold">{plan.name}</h3>
+                  <p className="text-text-secondary text-[15px]">{plan.subtitle}</p>
+                </div>
+                {plan.badgeText && (
+                  <Badge variant={plan.badgeVariant ?? "default"} className="shrink-0">
+                    {plan.badgeText}
+                  </Badge>
+                )}
+              </div>
+
+              <div className="text-text-primary text-2xl font-bold tracking-tight tabular-nums">
+                {billingCycle === "annual" ? plan.annualPrice : plan.monthlyPrice}
+              </div>
+
+              <ul className="border-hairline text-text-primary flex flex-col gap-2.5 border-t pt-4 text-[15px] tabular-nums">
+                {plan.features.map((feature) => (
+                  <li key={feature} className="flex items-center gap-2">
+                    <Check className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <footer>
+              <a href="#uji-coba" className="block w-full">
+                <Button variant={plan.highlighted ? "default" : "secondary"} className="w-full">
+                  {plan.ctaLabel}
+                </Button>
+              </a>
+            </footer>
+          </article>
+        ))}
+      </div>
+
+      <p className="text-text-secondary mt-6 text-center text-[13px] font-medium tabular-nums">
+        Top-up +100 unit AI Rp25.000 kapan saja.
+      </p>
+    </section>
+  );
+}

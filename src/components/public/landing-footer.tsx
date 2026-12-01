@@ -1,0 +1,34 @@
+import Link from "next/link";
+
+/**
+ * Clean minimal footer for public pages.
+ */
+export function LandingFooter() {
+  return (
+    <footer className="border-hairline bg-elevated border-t">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 py-6 sm:flex-row sm:px-6 lg:px-8">
+        <p className="text-text-secondary text-[13px] font-medium">© 2026 LokaAjar</p>
+        <div className="flex items-center gap-6">
+          <Link
+            href="/masuk"
+            className="text-text-secondary hover:text-text-primary text-[13px] font-medium transition-colors duration-150"
+          >
+            Masuk Ruang Kerja
+          </Link>
+          <a
+            href="#uji-coba"
+            className="text-text-secondary hover:text-text-primary text-[13px] font-medium transition-colors duration-150"
+          >
+            Syarat &amp; Ketentuan
+          </a>
+          <a
+            href="#tanya-jawab"
+            className="text-text-secondary hover:text-text-primary text-[13px] font-medium transition-colors duration-150"
+          >
+            Kebijakan Privasi (UU PDP)
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}

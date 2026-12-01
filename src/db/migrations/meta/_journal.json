@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796115640157,
+      "tag": "0000_m1_groups_abc",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796115656920,
+      "tag": "0001_rls_audit_isolation",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796131000000,
+      "tag": "0002_join_code_lookup",
+      "breakpoints": true
+    }
+  ]
+}
