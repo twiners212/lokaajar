@@ -11,11 +11,14 @@ import {
   tenants,
   tenantSubscriptions,
 } from "./group-c-tenants";
+import { aiQuotaLedger, questionBanks, questions } from "./group-d-curriculum-qbank";
 
 export const authUsersRelations = relations(authUsers, ({ many }) => ({
   auth_sessions: many(authSessions),
   auth_accounts: many(authAccounts),
   tenant_memberships: many(tenantMemberships),
+  question_banks: many(questionBanks),
+  ai_quota_ledger: many(aiQuotaLedger),
 }));
 
 export const authSessionsRelations = relations(authSessions, ({ one }) => ({
@@ -40,6 +43,9 @@ export const tenantsRelations = relations(tenants, ({ many }) => ({
   students: many(students),
   subscriptions: many(tenantSubscriptions),
   audit_logs: many(tenantAuditLogs),
+  question_banks: many(questionBanks),
+  questions: many(questions),
+  ai_quota_ledger: many(aiQuotaLedger),
 }));
 
 export const tenantMembershipsRelations = relations(tenantMemberships, ({ one }) => ({
@@ -77,11 +83,12 @@ export const classroomsRelations = relations(classrooms, ({ one, many }) => ({
   students: many(students),
 }));
 
-export const subjectsRelations = relations(subjects, ({ one }) => ({
+export const subjectsRelations = relations(subjects, ({ one, many }) => ({
   tenant: one(tenants, {
     fields: [subjects.tenant_id],
     references: [tenants.id],
   }),
+  question_banks: many(questionBanks),
 }));
 
 export const studentsRelations = relations(students, ({ one }) => ({
@@ -113,6 +120,44 @@ export const tenantAuditLogsRelations = relations(tenantAuditLogs, ({ one }) => 
   }),
   actor: one(authUsers, {
     fields: [tenantAuditLogs.actor_user_id],
+    references: [authUsers.id],
+  }),
+}));
+
+export const questionBanksRelations = relations(questionBanks, ({ one, many }) => ({
+  tenant: one(tenants, {
+    fields: [questionBanks.tenant_id],
+    references: [tenants.id],
+  }),
+  author: one(authUsers, {
+    fields: [questionBanks.author_id],
+    references: [authUsers.id],
+  }),
+  subject: one(subjects, {
+    fields: [questionBanks.subject_id],
+    references: [subjects.id],
+  }),
+  questions: many(questions),
+}));
+
+export const questionsRelations = relations(questions, ({ one }) => ({
+  tenant: one(tenants, {
+    fields: [questions.tenant_id],
+    references: [tenants.id],
+  }),
+  bank: one(questionBanks, {
+    fields: [questions.bank_id],
+    references: [questionBanks.id],
+  }),
+}));
+
+export const aiQuotaLedgerRelations = relations(aiQuotaLedger, ({ one }) => ({
+  tenant: one(tenants, {
+    fields: [aiQuotaLedger.tenant_id],
+    references: [tenants.id],
+  }),
+  user: one(authUsers, {
+    fields: [aiQuotaLedger.user_id],
     references: [authUsers.id],
   }),
 }));

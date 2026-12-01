@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   BookOpen,
   Building2,
+  ClipboardCheck,
   Home,
   Search,
   Settings,
@@ -23,7 +24,7 @@ interface CommandItem {
   label: string;
   description: string;
   href: string;
-  group: "Navigasi Utama" | "Kurikulum" | "Pengaturan Sekolah";
+  group: "Navigasi Utama" | "Kurikulum" | "Bank Soal & Ujian" | "Pengaturan Sekolah";
   keywords: string;
   icon: React.ComponentType<{ className?: string }>;
   adminOnly?: boolean;
@@ -47,6 +48,16 @@ const COMMAND_ITEMS: readonly CommandItem[] = [
     group: "Kurikulum",
     keywords: "kurikulum cp capaian pembelajaran permendikdasmen dimensi profil lulusan fase",
     icon: BookOpen,
+  },
+  {
+    id: "bank-soal",
+    label: "Bank Soal & Impor Word/Excel",
+    description: "Kelola soal 4 tipe, impor .xlsx/.docx (0 kuota AI), dan draf soal AI",
+    href: "/bank-soal",
+    group: "Bank Soal & Ujian",
+    keywords:
+      "bank soal pertanyaan pilihan ganda isian singkat menjodohkan esai impor excel word ai",
+    icon: ClipboardCheck,
   },
   {
     id: "settings-identitas",

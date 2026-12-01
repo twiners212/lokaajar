@@ -113,3 +113,86 @@ export interface CurriculumGraduateDimensionsJson {
   all_dimensions: readonly GraduateDimensionDefinition[];
   recommended_codes: GraduateDimensionCode[];
 }
+
+export const QUESTION_TYPES = ["MCQ", "SHORT_ANSWER", "MATCHING", "ESSAY"] as const;
+export type QuestionType = (typeof QUESTION_TYPES)[number];
+
+export const DIFFICULTY_LABELS = ["EASY", "MEDIUM", "HARD"] as const;
+export type DifficultyLabel = (typeof DIFFICULTY_LABELS)[number];
+
+export const QUESTION_SOURCES = ["MANUAL", "IMPORT_EXCEL", "IMPORT_WORD", "AI_DRAFT"] as const;
+export type QuestionSource = (typeof QUESTION_SOURCES)[number];
+
+export const VISIBILITY_SCOPES = ["PRIVATE", "SHARED_LIBRARY"] as const;
+export type VisibilityScope = (typeof VISIBILITY_SCOPES)[number];
+
+export const AI_QUOTA_REASONS = [
+  "DOC_GEN",
+  "QUESTION_GEN",
+  "GAME_GEN",
+  "ROLLBACK_FAILURE",
+  "TOPUP",
+  "CYCLE_RESET",
+] as const;
+export type AiQuotaReason = (typeof AI_QUOTA_REASONS)[number];
+
+export const MCQ_OPTION_KEYS = ["A", "B", "C", "D", "E"] as const;
+export type McqOptionKey = (typeof MCQ_OPTION_KEYS)[number];
+
+export interface McqOptionItem {
+  key: McqOptionKey;
+  label_html: string;
+}
+
+export interface MatchingPairItem {
+  pair_id: string;
+  premise_html: string;
+  response_html: string;
+}
+
+export interface McqOptionsJson {
+  type: "MCQ";
+  options: McqOptionItem[];
+}
+
+export interface ShortAnswerOptionsJson {
+  type: "SHORT_ANSWER";
+  case_sensitive: boolean;
+}
+
+export interface MatchingOptionsJson {
+  type: "MATCHING";
+  pairs: MatchingPairItem[];
+}
+
+export interface EssayOptionsJson {
+  type: "ESSAY";
+  max_words?: number | null;
+}
+
+export type QuestionOptionsJson =
+  McqOptionsJson | ShortAnswerOptionsJson | MatchingOptionsJson | EssayOptionsJson;
+
+export interface McqAnswerKeyJson {
+  type: "MCQ";
+  correct_key: McqOptionKey;
+}
+
+export interface ShortAnswerKeyJson {
+  type: "SHORT_ANSWER";
+  accepted_answers: string[];
+  case_sensitive: boolean;
+}
+
+export interface MatchingAnswerKeyJson {
+  type: "MATCHING";
+  correct_pairs: MatchingPairItem[];
+}
+
+export interface EssayAnswerKeyJson {
+  type: "ESSAY";
+  sample_answer?: string | null;
+}
+
+export type QuestionAnswerKeyJson =
+  McqAnswerKeyJson | ShortAnswerKeyJson | MatchingAnswerKeyJson | EssayAnswerKeyJson;

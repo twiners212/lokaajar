@@ -193,7 +193,7 @@ export function TaskHubView() {
         </Link>
 
         <Link
-          href={isAdmin ? "/pengaturan?tab=kelas-siswa" : "/beranda?pilar=bank-soal"}
+          href="/bank-soal"
           className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
         >
           <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
