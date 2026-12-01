@@ -21,7 +21,7 @@ export interface ContextualSubTabsProps {
 
 /**
  * Level 2 Contextual Sub-Navigation bar (44px height) rendered below the Global Topbar
- * for Curriculum and School Settings routes per DESIGN.md §3.1.
+ * for Curriculum, Bank Soal & Ujian, and School Settings routes per DESIGN.md §3.1.
  */
 export function ContextualSubTabs({ activeRole }: ContextualSubTabsProps) {
   const pathname = usePathname();
@@ -54,6 +54,32 @@ export function ContextualSubTabs({ activeRole }: ContextualSubTabsProps) {
         isActive: false,
         disabled: true,
         badgeText: "M3",
+      },
+    ];
+  } else if (pathname.startsWith("/bank-soal")) {
+    navLabel = "Bank Soal & Ujian";
+    items = [
+      {
+        id: "bank-soal",
+        label: "Bank Soal",
+        href: "/bank-soal",
+        isActive: pathname === "/bank-soal",
+      },
+      {
+        id: "ujian-kelas",
+        label: "Ujian Kelas",
+        href: "/bank-soal",
+        isActive: false,
+        disabled: true,
+        badgeText: "M4",
+      },
+      {
+        id: "pts-pas",
+        label: "PTS/PAS Sekolah",
+        href: "/bank-soal",
+        isActive: false,
+        disabled: true,
+        badgeText: "M4",
       },
     ];
   } else if (pathname.startsWith("/pengaturan") && activeRole === "SCHOOL_ADMIN") {

@@ -44,9 +44,8 @@ const PILLAR_ITEMS: readonly PillarNavItem[] = [
   {
     id: "bank-soal",
     label: "Bank Soal & Ujian",
-    href: "/beranda?pilar=bank-soal",
+    href: "/bank-soal",
     matchPrefix: "/bank-soal",
-    pilarParam: "bank-soal",
   },
   {
     id: "analisis",
