@@ -1,0 +1,17 @@
+title = "LokaAjar Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow documented placeholder strings in .env.example only"
+condition = "AND"
+paths = [
+  '''^\.env\.example$''',
+]
+regexes = [
+  '''<[^>]+>''',
+  '''placeholder''',
+  '''changeme''',
+  '''example\.(com|org|net)''',
+]

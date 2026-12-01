@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact
+else
+  echo "WARNING: 'gitleaks' is not installed on PATH. Skipping local secret scan."
+  echo "Install on Windows via: winget install Gitleaks.Gitleaks"
+  echo "Note: CI Gate 1 enforces Gitleaks strictly on every push and PR."
+fi
+
+pnpm db:guard
+pnpm typecheck
