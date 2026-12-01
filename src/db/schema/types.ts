@@ -196,3 +196,112 @@ export interface EssayAnswerKeyJson {
 
 export type QuestionAnswerKeyJson =
   McqAnswerKeyJson | ShortAnswerKeyJson | MatchingAnswerKeyJson | EssayAnswerKeyJson;
+
+export const CURRICULUM_DOC_TYPES = [
+  "PROTA",
+  "PROMES",
+  "ATP",
+  "RPM",
+  "MODUL_AJAR",
+  "LKPD",
+] as const;
+export type CurriculumDocType = (typeof CURRICULUM_DOC_TYPES)[number];
+
+export const CURRICULUM_INSTRUMENT_KINDS = ["FORMATIF", "SUMATIF", "OBSERVASI"] as const;
+export type CurriculumInstrumentKind = (typeof CURRICULUM_INSTRUMENT_KINDS)[number];
+
+export interface CurriculumPengalamanBelajar {
+  memahami: string;
+  mengaplikasi: string;
+  merefleksi: string;
+}
+
+export interface CurriculumRpmModulAjarTab {
+  identifikasi: string;
+  desain_pembelajaran: string;
+  pengalaman_belajar: CurriculumPengalamanBelajar;
+  asesmen: string;
+}
+
+export interface CurriculumLkpdActivity {
+  nomor: number;
+  judul: string;
+  instruksi: string;
+  hasil_yang_diharapkan: string;
+}
+
+export interface CurriculumLkpdTab {
+  judul: string;
+  petunjuk_belajar: string;
+  aktivitas: CurriculumLkpdActivity[];
+}
+
+export interface CurriculumRubrikCriterion {
+  aspek: string;
+  indikator_mahir: string;
+  indikator_cakap: string;
+  indikator_berkembang: string;
+  bobot_persen: number;
+}
+
+export interface CurriculumRubrikTab {
+  skala_penilaian: string;
+  kriteria: CurriculumRubrikCriterion[];
+}
+
+export interface CurriculumInstrumentItem {
+  nomor: number;
+  jenis: CurriculumInstrumentKind;
+  pertanyaan: string;
+  kunci_atau_panduan: string;
+}
+
+export interface CurriculumInstrumenTab {
+  ringkasan: string;
+  daftar_pertanyaan: CurriculumInstrumentItem[];
+}
+
+export interface CurriculumRefleksiTab {
+  refleksi_guru: string[];
+  refleksi_peserta_didik: string[];
+  rencana_tindak_lanjut: string;
+}
+
+export interface CurriculumProtaPromesEntry {
+  materi_pokok: string;
+  alokasi_minggu: number;
+  alokasi_jp: number;
+  bulan_atau_pekan?: string;
+  keterangan?: string;
+}
+
+export interface CurriculumProtaPromesSection {
+  semester: "1" | "2" | "TAHUNAN";
+  entries: CurriculumProtaPromesEntry[];
+}
+
+export interface CurriculumAtpEntry {
+  kode_tp: string;
+  tujuan_pembelajaran: string;
+  materi_pokok: string;
+  estimasi_jp: number;
+  profil_lulusan_terkait: GraduateDimensionCode[];
+}
+
+export interface CurriculumAtpSection {
+  alur_tujuan: CurriculumAtpEntry[];
+}
+
+export interface CurriculumContentJson {
+  topic?: string;
+  grade_level?: string;
+  cp_summary?: string;
+  learning_objectives?: string[];
+  rpm_modul_ajar: CurriculumRpmModulAjarTab;
+  lkpd: CurriculumLkpdTab;
+  rubrik: CurriculumRubrikTab;
+  instrumen: CurriculumInstrumenTab;
+  refleksi: CurriculumRefleksiTab;
+  prota_promes?: CurriculumProtaPromesSection;
+  atp?: CurriculumAtpSection;
+}

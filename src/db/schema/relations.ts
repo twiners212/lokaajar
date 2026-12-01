@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { subscriptionPlans } from "./group-a-references";
+import { curriculumCpReferences, subscriptionPlans } from "./group-a-references";
 import { authAccounts, authSessions, authUsers } from "./group-b-auth";
 import {
   academicYears,
@@ -11,12 +11,18 @@ import {
   tenants,
   tenantSubscriptions,
 } from "./group-c-tenants";
-import { aiQuotaLedger, questionBanks, questions } from "./group-d-curriculum-qbank";
+import {
+  aiQuotaLedger,
+  curriculumDocuments,
+  questionBanks,
+  questions,
+} from "./group-d-curriculum-qbank";
 
 export const authUsersRelations = relations(authUsers, ({ many }) => ({
   auth_sessions: many(authSessions),
   auth_accounts: many(authAccounts),
   tenant_memberships: many(tenantMemberships),
+  curriculum_documents: many(curriculumDocuments),
   question_banks: many(questionBanks),
   ai_quota_ledger: many(aiQuotaLedger),
 }));
@@ -43,6 +49,7 @@ export const tenantsRelations = relations(tenants, ({ many }) => ({
   students: many(students),
   subscriptions: many(tenantSubscriptions),
   audit_logs: many(tenantAuditLogs),
+  curriculum_documents: many(curriculumDocuments),
   question_banks: many(questionBanks),
   questions: many(questions),
   ai_quota_ledger: many(aiQuotaLedger),
@@ -65,6 +72,7 @@ export const academicYearsRelations = relations(academicYears, ({ one, many }) =
     references: [tenants.id],
   }),
   classrooms: many(classrooms),
+  curriculum_documents: many(curriculumDocuments),
 }));
 
 export const classroomsRelations = relations(classrooms, ({ one, many }) => ({
@@ -88,6 +96,7 @@ export const subjectsRelations = relations(subjects, ({ one, many }) => ({
     fields: [subjects.tenant_id],
     references: [tenants.id],
   }),
+  curriculum_documents: many(curriculumDocuments),
   question_banks: many(questionBanks),
 }));
 
@@ -159,5 +168,40 @@ export const aiQuotaLedgerRelations = relations(aiQuotaLedger, ({ one }) => ({
   user: one(authUsers, {
     fields: [aiQuotaLedger.user_id],
     references: [authUsers.id],
+  }),
+}));
+
+export const curriculumCpReferencesRelations = relations(curriculumCpReferences, ({ many }) => ({
+  curriculum_documents: many(curriculumDocuments),
+}));
+
+export const curriculumDocumentsRelations = relations(curriculumDocuments, ({ one, many }) => ({
+  tenant: one(tenants, {
+    fields: [curriculumDocuments.tenant_id],
+    references: [tenants.id],
+  }),
+  author: one(authUsers, {
+    fields: [curriculumDocuments.author_id],
+    references: [authUsers.id],
+  }),
+  academic_year: one(academicYears, {
+    fields: [curriculumDocuments.academic_year_id],
+    references: [academicYears.id],
+  }),
+  subject: one(subjects, {
+    fields: [curriculumDocuments.subject_id],
+    references: [subjects.id],
+  }),
+  cp_reference: one(curriculumCpReferences, {
+    fields: [curriculumDocuments.cp_reference_id],
+    references: [curriculumCpReferences.id],
+  }),
+  parent_doc: one(curriculumDocuments, {
+    fields: [curriculumDocuments.parent_doc_id],
+    references: [curriculumDocuments.id],
+    relationName: "curriculum_doc_hierarchy",
+  }),
+  child_docs: many(curriculumDocuments, {
+    relationName: "curriculum_doc_hierarchy",
   }),
 }));

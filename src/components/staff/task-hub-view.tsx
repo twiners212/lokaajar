@@ -12,6 +12,7 @@ import {
   FileText,
   Gamepad2,
   Info,
+  Library,
   Settings,
   Users,
 } from "lucide-react";
@@ -19,6 +20,11 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  DOC_TYPE_SHORT_LABELS,
+  formatIndonesianDateTime,
+  type CurriculumDocumentListResponse,
+} from "./kurikulum/types";
 import { fetchApiJson } from "./providers";
 import { useStaffContext } from "./staff-shell";
 
@@ -104,6 +110,16 @@ export function TaskHubView() {
     queryFn: () => fetchApiJson<StudentListResponse>("/api/v1/students"),
   });
 
+  const recentDocsQuery = useQuery({
+    queryKey: ["curriculum-documents-recent", context.tenant.id],
+    queryFn: () =>
+      fetchApiJson<CurriculumDocumentListResponse>(
+        "/api/v1/curriculum/documents?scope=mine&limit=3"
+      ),
+  });
+
+  const recentDocs = recentDocsQuery.data?.documents ?? [];
+
   const activeTeachersCount = React.useMemo(() => {
     const rows = membersQuery.data?.members;
     if (!rows) return null;
@@ -178,7 +194,7 @@ export function TaskHubView() {
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
         <Link
-          href="/kurikulum/referensi-cp"
+          href="/kurikulum/dokumen"
           className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
         >
           <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
@@ -187,7 +203,7 @@ export function TaskHubView() {
           <div className="flex flex-col gap-1">
             <h2 className="text-text-primary text-[15px] font-semibold">Kurikulum &amp; Dokumen</h2>
             <p className="text-text-secondary text-xs">
-              Referensi CP Permendikdasmen 13/2025 &amp; 8 Dimensi Profil Lulusan
+              Prota, Promes, ATP, RPM/Modul Ajar, LKPD &amp; Pustaka Bersama
             </p>
           </div>
         </Link>
@@ -281,43 +297,102 @@ export function TaskHubView() {
 
           {/* Recent Documents & Curriculum Readiness Summary */}
           <Card>
-            <CardHeader className="border-hairline flex flex-row items-center justify-between space-y-0 border-b px-5 py-4">
+            <CardHeader className="border-hairline flex flex-col justify-between gap-2 space-y-0 border-b px-5 py-4 sm:flex-row sm:items-center">
               <CardTitle className="text-base font-semibold">
                 Dokumen Kurikulum &amp; Referensi CP
               </CardTitle>
-              <Link
-                href="/kurikulum/referensi-cp"
-                className="text-brand inline-flex items-center gap-1 text-xs font-semibold hover:underline"
-              >
-                <span>Buka Referensi CP</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </CardHeader>
-            <CardContent className="p-5">
-              <div className="border-hairline bg-subtle/60 flex flex-col items-start justify-between gap-4 rounded-md border p-4 sm:flex-row sm:items-center">
-                <div className="flex items-start gap-3">
-                  <div className="border-hairline bg-elevated text-brand flex h-9 w-9 shrink-0 items-center justify-center rounded-md border">
-                    <FileText className="h-4 w-4" aria-hidden="true" />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <p className="text-text-primary text-sm font-semibold">
-                      Belum ada dokumen kurikulum tersimpan
-                    </p>
-                    <p className="text-text-secondary text-xs leading-5">
-                      Referensi resmi Capaian Pembelajaran (CP) Permendikdasmen No. 13 Tahun 2025
-                      dan 8 Dimensi Profil Lulusan sudah tersedia (0 kuota AI) untuk seluruh jenjang
-                      SD, SMP, SMA, dan SMK.
-                    </p>
-                  </div>
-                </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href="/kurikulum/pustaka-bersama"
+                  className="text-text-secondary hover:text-brand inline-flex items-center gap-1 text-xs font-medium hover:underline"
+                >
+                  <Library className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Pustaka Bersama</span>
+                </Link>
                 <Link
                   href="/kurikulum/referensi-cp"
-                  className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors"
+                  className="text-brand inline-flex items-center gap-1 text-xs font-semibold hover:underline"
                 >
-                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Jelajahi CP 13/2025</span>
+                  <span>Referensi CP 13/2025</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 p-5">
+              {recentDocs.length > 0 ? (
+                <>
+                  <div className="flex flex-col gap-2">
+                    {recentDocs.map((doc) => (
+                      <Link
+                        key={doc.id}
+                        href={`/kurikulum/dokumen?docId=${doc.id}`}
+                        className="border-hairline bg-subtle/40 hover:border-brand flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Badge variant="brand" className="shrink-0">
+                            {DOC_TYPE_SHORT_LABELS[doc.doc_type]}
+                          </Badge>
+                          <div className="min-w-0">
+                            <p className="text-text-primary truncate text-sm font-semibold">
+                              {doc.title}
+                            </p>
+                            <p className="text-text-secondary truncate text-xs tabular-nums">
+                              {doc.subject_name} · Fase {doc.grade_phase} · {doc.total_jp} JP ·
+                              Diubah {formatIndonesianDateTime(doc.updated_at)}
+                            </p>
+                          </div>
+                        </div>
+                        <ArrowRight
+                          className="text-text-secondary h-4 w-4 shrink-0"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                    <Link
+                      href="/kurikulum/dokumen"
+                      className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors"
+                    >
+                      <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Kelola Dokumen Saya</span>
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <div className="border-hairline bg-subtle/60 flex flex-col items-start justify-between gap-4 rounded-md border p-4 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-3">
+                    <div className="border-hairline bg-elevated text-brand flex h-9 w-9 shrink-0 items-center justify-center rounded-md border">
+                      <FileText className="h-4 w-4" aria-hidden="true" />
+                    </div>
+                    <div className="flex flex-col gap-1">
+                      <p className="text-text-primary text-sm font-semibold">
+                        Belum ada dokumen kurikulum tersimpan
+                      </p>
+                      <p className="text-text-secondary text-xs leading-5">
+                        Susun Prota, Promes, ATP, RPM/Modul Ajar, dan LKPD berpedoman
+                        Permendikdasmen No. 13 Tahun 2025 untuk jenjang SD, SMP, SMA, dan SMK.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <Link
+                      href="/kurikulum/dokumen"
+                      className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors"
+                    >
+                      <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Buat Dokumen</span>
+                    </Link>
+                    <Link
+                      href="/kurikulum/referensi-cp"
+                      className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Jelajahi CP</span>
+                    </Link>
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
