@@ -2,12 +2,19 @@ import { z } from "zod";
 import type { LokaAjarDbExecutor } from "../../db";
 import {
   MCQ_OPTION_KEYS,
+  type CurriculumContentJson,
   type McqOptionItem,
   type McqOptionKey,
   type MatchingPairItem,
 } from "../../db/schema/types";
 import { getEnv } from "../../lib/env";
 import { logger } from "../../lib/logger";
+import {
+  aiGeneratedCurriculumDocOutputSchema,
+  buildCurriculumDocPrompts,
+  curriculumDocGenInputSchema,
+  normalizeAiCurriculumContent,
+} from "./curriculum-doc";
 import { scrubAllowlistedPayload, type PiiEntityType } from "./pii-scrubber";
 import { createVercelAiProvider, type AiProviderAdapter } from "./provider";
 import { refundAiQuota, reserveAiQuota, type AiConsumptionReason } from "./quota-ledger";
@@ -26,6 +33,7 @@ export * from "./schemas";
 export * from "./pii-scrubber";
 export * from "./quota-ledger";
 export * from "./provider";
+export * from "./curriculum-doc";
 
 export interface ExecuteAiOperationParams<
   TInputSchema extends z.ZodTypeAny,
@@ -450,6 +458,110 @@ export async function generateQuestionsWithAi(
     throw new AiGatewayError(
       "AI_PROVIDER_ERROR_REFUNDED",
       "Format soal dari penyedia AI tidak valid. 1 unit AI telah dikembalikan otomatis.",
+      502
+    );
+  }
+}
+
+export interface GenerateCurriculumDocWithAiParams {
+  tenantId: string;
+  userId: string;
+  referenceId?: string | null;
+  input: unknown;
+  idempotencyKey?: string | null;
+  adapter?: AiProviderAdapter;
+  timeoutMs?: number;
+  abortSignal?: AbortSignal;
+  db?: LokaAjarDbExecutor;
+}
+
+export interface GenerateCurriculumDocWithAiResult {
+  deduplicated: boolean;
+  ledgerId: string;
+  remainingAiUnits: number;
+  piiScrubbedCount: number;
+  detectedPiiTypes: PiiEntityType[];
+  title: string | null;
+  totalJp: number | null;
+  contentJson: CurriculumContentJson | null;
+}
+
+/**
+ * Generates a structured curriculum document draft (`PROTA`/`PROMES`/`ATP`/`RPM`/`MODUL_AJAR`/`LKPD`)
+ * with 5 tabs (`rpm_modul_ajar`, `lkpd`, `rubrik`, `instrumen`, `refleksi`), enforcing strict
+ * curriculum allowlisting, PII scrubbing, deterministic `total_jp`, and atomic `-1` / `+1` quota ledgering.
+ */
+export async function generateCurriculumDocWithAi(
+  params: GenerateCurriculumDocWithAiParams
+): Promise<GenerateCurriculumDocWithAiResult> {
+  const preParse = curriculumDocGenInputSchema.safeParse(params.input);
+
+  const execution = await executeAiOperationWithQuota({
+    tenantId: params.tenantId,
+    userId: params.userId,
+    reason: "DOC_GEN",
+    referenceId: params.referenceId ?? null,
+    idempotencyKey: params.idempotencyKey ?? null,
+    rawInput: params.input,
+    inputSchema: curriculumDocGenInputSchema,
+    outputSchema: aiGeneratedCurriculumDocOutputSchema,
+    schemaName: "LokaAjarCurriculumDocumentDraft",
+    schemaDescription:
+      "Draf perangkat ajar terstruktur Kurikulum Nasional Indonesia (Permendikdasmen 13/2025) dengan 5 tab.",
+    buildPrompt: buildCurriculumDocPrompts,
+    adapter: params.adapter,
+    timeoutMs: params.timeoutMs,
+    abortSignal: params.abortSignal,
+    db: params.db,
+  });
+
+  if (execution.deduplicated || !execution.data || !preParse.success) {
+    return {
+      deduplicated: execution.deduplicated,
+      ledgerId: execution.ledgerId,
+      remainingAiUnits: execution.remainingAiUnits,
+      piiScrubbedCount: execution.piiScrubbedCount,
+      detectedPiiTypes: execution.detectedPiiTypes,
+      title: null,
+      totalJp: null,
+      contentJson: null,
+    };
+  }
+
+  try {
+    const scrubResult = scrubAllowlistedPayload(preParse.data as Record<string, unknown>);
+    const normalized = normalizeAiCurriculumContent(
+      execution.data,
+      scrubResult.scrubbed as typeof preParse.data
+    );
+
+    return {
+      deduplicated: false,
+      ledgerId: execution.ledgerId,
+      remainingAiUnits: execution.remainingAiUnits,
+      piiScrubbedCount: execution.piiScrubbedCount,
+      detectedPiiTypes: execution.detectedPiiTypes,
+      title: normalized.title,
+      totalJp: normalized.totalJp,
+      contentJson: normalized.contentJson,
+    };
+  } catch (normalizationError) {
+    await refundAiQuota({
+      tenantId: params.tenantId,
+      userId: params.userId,
+      reservationLedgerId: execution.ledgerId,
+      db: params.db,
+    });
+    logger.warn({
+      module: "ai-gateway",
+      event: "ai_curriculum_doc_normalization_failed_refunded",
+      tenant_id: params.tenantId,
+      status_code: 502,
+      error: normalizationError,
+    });
+    throw new AiGatewayError(
+      "AI_PROVIDER_ERROR_REFUNDED",
+      "Format perangkat ajar dari penyedia AI tidak valid. 1 unit AI telah dikembalikan otomatis.",
       502
     );
   }

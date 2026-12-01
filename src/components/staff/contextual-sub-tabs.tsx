@@ -34,26 +34,22 @@ export function ContextualSubTabs({ activeRole }: ContextualSubTabsProps) {
     navLabel = "Kurikulum & Dokumen";
     items = [
       {
-        id: "referensi-cp",
-        label: "Referensi CP 13/2025",
-        href: "/kurikulum/referensi-cp",
-        isActive: pathname === "/kurikulum/referensi-cp",
-      },
-      {
         id: "dokumen-saya",
         label: "Dokumen Saya",
-        href: "/kurikulum/referensi-cp",
-        isActive: false,
-        disabled: true,
-        badgeText: "M3",
+        href: "/kurikulum/dokumen",
+        isActive: pathname === "/kurikulum/dokumen",
       },
       {
         id: "pustaka-bersama",
         label: "Pustaka Bersama",
+        href: "/kurikulum/pustaka-bersama",
+        isActive: pathname === "/kurikulum/pustaka-bersama",
+      },
+      {
+        id: "referensi-cp",
+        label: "Referensi CP 13/2025",
         href: "/kurikulum/referensi-cp",
-        isActive: false,
-        disabled: true,
-        badgeText: "M3",
+        isActive: pathname === "/kurikulum/referensi-cp",
       },
     ];
   } else if (pathname.startsWith("/bank-soal")) {

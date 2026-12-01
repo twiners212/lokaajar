@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -10,13 +12,17 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { curriculumCpReferences } from "./group-a-references";
 import { authUsers } from "./group-b-auth";
-import { subjects, tenants } from "./group-c-tenants";
+import { academicYears, subjects, tenants } from "./group-c-tenants";
 import { lokaajarSchema } from "./schema-base";
 import type {
   AiQuotaReason,
+  CurriculumContentJson,
+  CurriculumDocType,
   CurriculumPhase,
   DifficultyLabel,
+  GraduateDimensionCode,
   QuestionAnswerKeyJson,
   QuestionOptionsJson,
   QuestionSource,
@@ -140,6 +146,91 @@ export const aiQuotaLedger = lokaajarSchema.table(
     check(
       "ai_quota_ledger_reason_chk",
       sql`${table.reason} IN ('DOC_GEN', 'QUESTION_GEN', 'GAME_GEN', 'ROLLBACK_FAILURE', 'TOPUP', 'CYCLE_RESET')`
+    ),
+  ]
+);
+
+/**
+ * Group D — Connected curriculum documents (PROTA -> PROMES -> ATP -> RPM/MODUL_AJAR -> LKPD).
+ * `total_jp` is deterministically computed & enforced (`effective_weeks * jp_per_week`).
+ */
+export const curriculumDocuments = lokaajarSchema.table(
+  "curriculum_documents",
+  {
+    id: uuid("id").primaryKey(),
+    tenant_id: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    author_id: uuid("author_id")
+      .notNull()
+      .references(() => authUsers.id, { onDelete: "cascade" }),
+    academic_year_id: uuid("academic_year_id")
+      .notNull()
+      .references(() => academicYears.id, { onDelete: "cascade" }),
+    subject_id: uuid("subject_id")
+      .notNull()
+      .references(() => subjects.id, { onDelete: "cascade" }),
+    cp_reference_id: uuid("cp_reference_id").references(() => curriculumCpReferences.id, {
+      onDelete: "set null",
+    }),
+    parent_doc_id: uuid("parent_doc_id"),
+    doc_type: text("doc_type").$type<CurriculumDocType>().notNull(),
+    title: text("title").notNull(),
+    grade_phase: text("grade_phase").$type<CurriculumPhase>().notNull(),
+    effective_weeks: integer("effective_weeks").notNull(),
+    jp_per_week: integer("jp_per_week").notNull(),
+    total_jp: integer("total_jp").notNull(),
+    pedagogy_model: text("pedagogy_model").notNull(),
+    graduate_dimensions: text("graduate_dimensions")
+      .array()
+      .$type<GraduateDimensionCode[]>()
+      .notNull(),
+    facility_context: text("facility_context").notNull().default(""),
+    content_json: jsonb("content_json").$type<CurriculumContentJson>().notNull(),
+    is_ai_draft: boolean("is_ai_draft").notNull().default(false),
+    reviewed_by_teacher: boolean("reviewed_by_teacher").notNull().default(false),
+    visibility: text("visibility").$type<VisibilityScope>().notNull().default("PRIVATE"),
+    created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.parent_doc_id],
+      foreignColumns: [table.id],
+      name: "curriculum_documents_parent_doc_id_fk",
+    }).onDelete("set null"),
+    index("curriculum_documents_tenant_vis_type_updated_idx").on(
+      table.tenant_id,
+      table.visibility,
+      table.doc_type,
+      table.updated_at.desc()
+    ),
+    index("curriculum_documents_tenant_author_type_idx").on(
+      table.tenant_id,
+      table.author_id,
+      table.doc_type
+    ),
+    index("curriculum_documents_tenant_parent_idx").on(table.tenant_id, table.parent_doc_id),
+    check(
+      "curriculum_documents_doc_type_chk",
+      sql`${table.doc_type} IN ('PROTA', 'PROMES', 'ATP', 'RPM', 'MODUL_AJAR', 'LKPD')`
+    ),
+    check("curriculum_documents_title_nonempty_chk", sql`length(trim(${table.title})) > 0`),
+    check(
+      "curriculum_documents_grade_phase_chk",
+      sql`${table.grade_phase} IN ('A', 'B', 'C', 'D', 'E', 'F')`
+    ),
+    check(
+      "curriculum_documents_jp_deterministic_chk",
+      sql`${table.effective_weeks} > 0 AND ${table.jp_per_week} > 0 AND ${table.total_jp} = (${table.effective_weeks} * ${table.jp_per_week})`
+    ),
+    check(
+      "curriculum_documents_visibility_chk",
+      sql`${table.visibility} IN ('PRIVATE', 'SHARED_LIBRARY')`
+    ),
+    check(
+      "curriculum_documents_graduate_dims_valid_chk",
+      sql`${table.graduate_dimensions} <@ ARRAY['KEIMANAN_KETAKWAAN', 'KEWARGAAN', 'PENALARAN_KRITIS', 'KREATIVITAS', 'KOLABORASI', 'KEMANDIRIAN', 'KESEHATAN', 'KOMUNIKASI']::text[]`
     ),
   ]
 );

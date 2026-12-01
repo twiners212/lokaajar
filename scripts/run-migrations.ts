@@ -169,8 +169,12 @@ export async function applyVersionedMigrations(
         );
       }
 
-      const hash = crypto.createHash("sha256").update(rawSql).digest("hex");
-      if (appliedHashes.has(hash)) {
+      const rawHash = crypto.createHash("sha256").update(rawSql).digest("hex");
+      const normalizedLfHash = crypto
+        .createHash("sha256")
+        .update(rawSql.replace(/\r\n/g, "\n"))
+        .digest("hex");
+      if (appliedHashes.has(rawHash) || appliedHashes.has(normalizedLfHash)) {
         skippedTags.push(entry.tag);
         continue;
       }
@@ -188,7 +192,7 @@ export async function applyVersionedMigrations(
         }
         await tx.unsafe(
           `INSERT INTO "${schema}"."__drizzle_migrations" ("hash", "created_at") VALUES ($1, $2)`,
-          [hash, entry.when]
+          [normalizedLfHash, entry.when]
         );
       });
 

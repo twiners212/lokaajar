@@ -38,7 +38,7 @@ const PILLAR_ITEMS: readonly PillarNavItem[] = [
   {
     id: "kurikulum",
     label: "Kurikulum & Dokumen",
-    href: "/kurikulum/referensi-cp",
+    href: "/kurikulum/dokumen",
     matchPrefix: "/kurikulum",
   },
   {
