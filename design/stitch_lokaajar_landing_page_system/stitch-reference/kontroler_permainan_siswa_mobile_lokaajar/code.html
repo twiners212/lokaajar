@@ -1,0 +1,290 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kontroler Permainan Siswa (Mobile) — LokaAjar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#1E40AF',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#1E3A8A',
+        'light-on-primary-hover': '#FFFFFF',
+        'light-primary-tint': '#EFF6FF',
+        'light-on-primary-tint': '#1E40AF',
+        'light-surface': '#FAF9F6',
+        'light-on-surface': '#111827',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#111827',
+        'light-surface-subtle': '#F1F3F7',
+        'light-on-surface-subtle': '#111827',
+        'light-text-secondary': '#4B5565',
+        'light-border-hairline': '#DDE2EC',
+        'light-outline': '#DDE2EC',
+        'light-success': '#047857',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECFDF5',
+        'light-on-success-container': '#047857',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFFBEB',
+        'light-on-warning-container': '#B45309',
+        'light-danger': '#B91C1C',
+        'light-on-danger': '#FFFFFF',
+        'light-danger-container': '#FEF2F2',
+        'light-on-danger-container': '#B91C1C',
+        'light-info': '#0369A1',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#F0F9FF',
+        'light-on-info-container': '#0369A1',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0F141E',
+        'dark-primary-hover': '#93C5FD',
+        'dark-on-primary-hover': '#0F141E',
+        'dark-primary-tint': '#172554',
+        'dark-on-primary-tint': '#93C5FD',
+        'dark-surface': '#0F141E',
+        'dark-on-surface': '#F3F5F9',
+        'dark-surface-elevated': '#171F2E',
+        'dark-on-surface-elevated': '#F3F5F9',
+        'dark-surface-subtle': '#1F293B',
+        'dark-on-surface-subtle': '#F3F5F9',
+        'dark-text-secondary': '#A7B4C9',
+        'dark-border-hairline': '#2D3A50',
+        'dark-outline': '#2D3A50',
+        'dark-success': '#34D399',
+        'dark-on-success': '#0F141E',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#0F141E',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FBBF24',
+        'dark-danger': '#FCA5A5',
+        'dark-on-danger': '#0F141E',
+        'dark-danger-container': '#7F1D1D',
+        'dark-on-danger-container': '#FEE2E2',
+        'dark-info': '#38BDF8',
+        'dark-on-info': '#0F141E',
+        'dark-info-container': '#0C4A6E',
+        'dark-on-info-container': '#3DBFF8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        'section': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'letterhead': ['"Instrument Serif"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'letterhead-serif': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col w-full max-w-md mx-auto" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Minimal Top Bar (48px, #FFFFFF, 1px bottom border) -->
+    <header class="sticky top-0 z-30 h-12 shrink-0 w-full bg-light-surface-elevated dark:bg-dark-surface-elevated border-b border-light-border-hairline dark:border-dark-border-hairline px-lg flex items-center justify-between gap-sm">
+      <div class="flex items-center gap-sm">
+        <span class="inline-flex items-center px-sm py-xs rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm" data-design-text-token="label-sm">
+          Tim Biru
+        </span>
+        <span class="font-headline text-label-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-lg">
+          Aditya
+        </span>
+      </div>
+
+      <div class="flex items-center gap-sm">
+        <span class="inline-flex items-center px-sm py-xs rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint font-label text-label-sm tabular-nums" data-design-text-token="label-sm">
+          450 Poin
+        </span>
+        <div class="flex items-center gap-xs">
+          <span class="inline-block w-2 h-2 rounded-full bg-light-success dark:bg-dark-success" aria-hidden="true"></span>
+          <span class="font-label text-label-sm text-light-success dark:text-dark-success" data-design-text-token="label-sm">Terhubung</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Mobile Controller Stage -->
+    <main class="flex-1 w-full px-lg py-lg flex flex-col justify-between gap-lg">
+
+      <div class="flex flex-col gap-md">
+        <!-- Compact Status Card -->
+        <section aria-label="Status tarik tambang tim" class="bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline rounded-md p-md flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="label-sm">
+              Tim Biru 54% vs Tim Zamrud 46%
+            </span>
+            <span class="inline-flex items-center px-sm py-xs rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border-hairline dark:border-dark-border-hairline font-label text-label-sm text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="label-sm">
+              Soal 4 dari 10 · 12 dtk
+            </span>
+          </div>
+
+          <div class="w-full h-3 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border-hairline dark:border-dark-border-hairline flex items-center overflow-hidden">
+            <div class="h-full w-7/12 bg-light-primary dark:bg-dark-primary"></div>
+            <div class="h-full w-1 bg-light-on-surface dark:bg-dark-on-surface shrink-0"></div>
+            <div class="h-full w-5/12 bg-light-success dark:bg-dark-success"></div>
+          </div>
+        </section>
+
+        <!-- Short Question Preview -->
+        <section aria-label="Cuplikan pertanyaan" class="px-xs">
+          <h1 class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface text-pretty" data-design-text-token="title-md">
+            Satuan SI untuk frekuensi getaran adalah...
+          </h1>
+        </section>
+
+        <!-- 2x2 Grid of Large High-Contrast Answer Buttons (80px+ height) -->
+        <section aria-label="Pilihan jawaban permainan" class="grid grid-cols-2 gap-md">
+
+          <!-- Option A (Selected - Deep Cobalt) -->
+          <button type="button" class="min-h-20 p-md rounded-md border-2 border-light-primary dark:border-dark-primary bg-light-primary-tint dark:bg-dark-primary-tint flex flex-col items-start justify-between gap-xs text-left cursor-pointer">
+            <div class="flex items-center gap-xs text-light-primary dark:text-dark-primary">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="8,2 14,13 2,13"></polygon></svg>
+              <span class="font-headline text-label-lg" data-design-text-token="label-lg">A</span>
+            </div>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">
+              Hertz (Hz)
+            </span>
+          </button>
+
+          <!-- Option B -->
+          <button type="button" class="min-h-20 p-md rounded-md border border-light-border-hairline dark:border-dark-border-hairline bg-light-surface-elevated dark:bg-dark-surface-elevated flex flex-col items-start justify-between gap-xs text-left cursor-pointer">
+            <div class="flex items-center gap-xs text-light-text-secondary dark:text-dark-text-secondary">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle></svg>
+              <span class="font-headline text-label-lg" data-design-text-token="label-lg">B</span>
+            </div>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">
+              Sekon (s)
+            </span>
+          </button>
+
+          <!-- Option C -->
+          <button type="button" class="min-h-20 p-md rounded-md border border-light-border-hairline dark:border-dark-border-hairline bg-light-surface-elevated dark:bg-dark-surface-elevated flex flex-col items-start justify-between gap-xs text-left cursor-pointer">
+            <div class="flex items-center gap-xs text-light-text-secondary dark:text-dark-text-secondary">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1"></rect></svg>
+              <span class="font-headline text-label-lg" data-design-text-token="label-lg">C</span>
+            </div>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">
+              Meter (m)
+            </span>
+          </button>
+
+          <!-- Option D -->
+          <button type="button" class="min-h-20 p-md rounded-md border border-light-border-hairline dark:border-dark-border-hairline bg-light-surface-elevated dark:bg-dark-surface-elevated flex flex-col items-start justify-between gap-xs text-left cursor-pointer">
+            <div class="flex items-center gap-xs text-light-text-secondary dark:text-dark-text-secondary">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="8,1 15,8 8,15 1,8"></polygon></svg>
+              <span class="font-headline text-label-lg" data-design-text-token="label-lg">D</span>
+            </div>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">
+              Joule (J)
+            </span>
+          </button>
+
+        </section>
+      </div>
+
+      <!-- Bottom Prominent Action Zone (Pull Mechanic) -->
+      <section aria-label="Aksi tarik tali cepat" class="flex flex-col items-center gap-sm pt-md border-t border-light-border-hairline dark:border-dark-border-hairline">
+        <button id="btn-pull-rope" type="button" class="w-full min-h-16 py-lg px-lg rounded-md bg-light-success dark:bg-dark-success text-light-on-success dark:text-dark-on-success flex items-center justify-center gap-sm cursor-pointer active:scale-95 transition-transform duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">bolt</span>
+          <span class="font-display text-headline-md uppercase tracking-wide" data-design-text-token="headline-md">
+            TARIK TALI! (Ketuk Cepat)
+          </span>
+        </button>
+
+        <div class="flex items-center gap-xs text-light-success dark:text-dark-success">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+          <span id="pull-counter-label" class="font-label text-label-md tabular-nums" data-design-text-token="label-md">
+            3 ketukan terkirim · Jawaban Benar!
+          </span>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      let taps = 3;
+      const pullBtn = document.getElementById('btn-pull-rope');
+      const counterLabel = document.getElementById('pull-counter-label');
+      if (pullBtn && counterLabel) {
+        pullBtn.addEventListener('click', function () {
+          taps += 1;
+          counterLabel.textContent = taps + ' ketukan terkirim · Jawaban Benar!';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

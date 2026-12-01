@@ -1,0 +1,522 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beranda Kerja — LokaAjar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#1E40AF',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#1E3A8A',
+        'light-on-primary-hover': '#FFFFFF',
+        'light-primary-tint': '#EFF6FF',
+        'light-on-primary-tint': '#1E40AF',
+        'light-surface': '#FAF9F6',
+        'light-on-surface': '#111827',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#111827',
+        'light-surface-subtle': '#F1F3F7',
+        'light-on-surface-subtle': '#111827',
+        'light-text-secondary': '#4B5565',
+        'light-border-hairline': '#DDE2EC',
+        'light-outline': '#DDE2EC',
+        'light-success': '#047857',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECFDF5',
+        'light-on-success-container': '#047857',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFFBEB',
+        'light-on-warning-container': '#B45309',
+        'light-danger': '#B91C1C',
+        'light-on-danger': '#FFFFFF',
+        'light-danger-container': '#FEF2F2',
+        'light-on-danger-container': '#B91C1C',
+        'light-info': '#0369A1',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#F0F9FF',
+        'light-on-info-container': '#0369A1',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0F141E',
+        'dark-primary-hover': '#93C5FD',
+        'dark-on-primary-hover': '#0F141E',
+        'dark-primary-tint': '#172554',
+        'dark-on-primary-tint': '#93C5FD',
+        'dark-surface': '#0F141E',
+        'dark-on-surface': '#F3F5F9',
+        'dark-surface-elevated': '#171F2E',
+        'dark-on-surface-elevated': '#F3F5F9',
+        'dark-surface-subtle': '#1F293B',
+        'dark-on-surface-subtle': '#F3F5F9',
+        'dark-text-secondary': '#A7B4C9',
+        'dark-border-hairline': '#2D3A50',
+        'dark-outline': '#2D3A50',
+        'dark-success': '#34D399',
+        'dark-on-success': '#0F141E',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#0F141E',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FBBF24',
+        'dark-danger': '#FCA5A5',
+        'dark-on-danger': '#0F141E',
+        'dark-danger-container': '#7F1D1D',
+        'dark-on-danger-container': '#FEE2E2',
+        'dark-info': '#38BDF8',
+        'dark-on-info': '#0F141E',
+        'dark-info-container': '#0C4A6E',
+        'dark-on-info-container': '#3DBFF8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        'section': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'letterhead': ['"Instrument Serif"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'letterhead-serif': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Level 1 Global Topbar (56px height, #FFFFFF, 1px bottom border #DDE2EC) -->
+    <header class="sticky top-0 z-30 h-14 bg-light-surface-elevated dark:bg-dark-surface-elevated border-b border-light-border-hairline dark:border-dark-border-hairline">
+      <div class="max-w-7xl mx-auto px-xl h-full flex items-center justify-between gap-md">
+
+        <!-- Left: LokaAjar logo + active school pill "SMP Cahaya Nusantara" -->
+        <div class="flex items-center gap-md shrink-0">
+          <a href="#" class="flex items-center gap-sm">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect width="28" height="28" rx="6" fill="#1E40AF"></rect>
+              <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD"></rect>
+            </svg>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">LokaAjar</span>
+          </a>
+          <span class="hidden sm:inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border-hairline dark:border-dark-border-hairline font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle whitespace-nowrap" data-design-text-token="label-sm">
+            SMP Cahaya Nusantara
+          </span>
+        </div>
+
+        <!-- Center: 4 horizontal pillar navigation items -->
+        <nav aria-label="Pilar Ruang Kerja" class="hidden lg:flex items-center gap-lg">
+          <a href="#kurikulum" class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Kurikulum &amp; Dokumen</span>
+          </a>
+          <a href="#bank-soal" class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Bank Soal &amp; Ujian</span>
+          </a>
+          <a href="#analisis" class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Analisis &amp; Nilai</span>
+          </a>
+          <a href="#permainan" class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface whitespace-nowrap transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Permainan Kelas</span>
+          </a>
+        </nav>
+
+        <!-- Right utility cluster -->
+        <div class="flex items-center gap-sm shrink-0">
+          <!-- Compact search trigger button with magnifying glass + "Ctrl+K" keycap badge -->
+          <button type="button" aria-label="Cari dokumen atau soal" class="hidden md:inline-flex items-center gap-sm px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border-hairline dark:border-dark-border-hairline text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+            <kbd class="font-label text-label-sm px-xs rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface dark:text-dark-on-surface">Ctrl+K</kbd>
+          </button>
+
+          <!-- AI Quota pill showing spark icon + "482/500 AI" -->
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint border border-light-border-hairline dark:border-dark-border-hairline font-label text-label-sm tabular-nums whitespace-nowrap">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-sm">482/500 AI</span>
+          </span>
+
+          <!-- Role Switcher dropdown showing "Peran: Guru" (with badge indicating multi-role Admin/Pengawas) -->
+          <div class="relative">
+            <button type="button" onclick="toggleRoleMenu()" aria-haspopup="true" aria-expanded="false" id="role-switcher-btn" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change cursor-pointer whitespace-nowrap">
+              <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Peran: <span id="active-role-label">Guru</span></span>
+              <span class="px-xs rounded-full bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm">Admin/Pengawas</span>
+              <span class="material-symbols-outlined text-label-md text-light-text-secondary" aria-hidden="true">expand_more</span>
+            </button>
+
+            <div id="role-menu" class="hidden absolute right-0 mt-xs w-52 bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline rounded-md py-xs z-40 shadow-sm">
+              <button type="button" onclick="selectRole(&#39;Guru&#39;)" class="w-full text-left px-md py-sm font-label text-label-md text-light-primary dark:text-dark-primary bg-light-primary-tint dark:bg-dark-primary-tint">Guru Mata Pelajaran</button>
+              <button type="button" onclick="selectRole(&#39;Admin&#39;)" class="w-full text-left px-md py-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle">Admin Sekolah</button>
+              <button type="button" onclick="selectRole(&#39;Pengawas&#39;)" class="w-full text-left px-md py-sm font-label text-label-md text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle">Pengawas Ujian</button>
+            </div>
+          </div>
+
+          <!-- Sun/Moon Light-Dark toggle icon -->
+          <button type="button" onclick="toggleThemeMode()" aria-label="Ganti tema terang atau gelap" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-text-secondary dark:text-dark-text-secondary border border-light-border-hairline dark:border-dark-border-hairline hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change cursor-pointer">
+            <span id="theme-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <!-- Circular profile avatar "BS" with settings menu -->
+          <button type="button" aria-label="Menu profil Budi Santoso" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm cursor-pointer">
+            BS
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Page Content (1280px max-width container) -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-xl py-2xl flex flex-col gap-2xl">
+
+      <!-- Header row -->
+      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-sm">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">
+            Beranda Kerja
+          </h1>
+          <p class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary tabular-nums" data-design-text-token="label-md">
+            Selasa, 1 Desember 2026 · Tahun Ajaran 2026/2027
+          </p>
+        </div>
+      </section>
+
+      <!-- Quick Action Strip (4 equal-width horizontal cards, 8px radius, 1px border, subtle hover) -->
+      <section aria-label="Aksi cepat" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+        <!-- Card 1 -->
+        <!-- COMPONENT: card-interactive -->
+        <a href="#kurikulum" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline hover:border-light-primary dark:hover:border-dark-primary rounded-md p-lg flex items-start gap-md transition-colors duration-state-change">
+          <div class="w-10 h-10 rounded bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">description</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-light-on-surface-elevated dark:text-dark-on-surface-elevated" data-design-text-token="title-md">Buat Dokumen Kurikulum</h2>
+            <p class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary" data-design-text-token="label-sm">Prota, Promes, RPM 13/2025</p>
+          </div>
+        </a>
+
+        <!-- Card 2 -->
+        <a href="#bank-soal" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline hover:border-light-primary dark:hover:border-dark-primary rounded-md p-lg flex items-start gap-md transition-colors duration-state-change">
+          <div class="w-10 h-10 rounded bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">assignment</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-light-on-surface-elevated dark:text-dark-on-surface-elevated" data-design-text-token="title-md">Kelola Bank Soal &amp; Ujian</h2>
+            <p class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary" data-design-text-token="label-sm">Buat atau impor Word/Excel</p>
+          </div>
+        </a>
+
+        <!-- Card 3 -->
+        <a href="#analisis" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline hover:border-light-primary dark:hover:border-dark-primary rounded-md p-lg flex items-start gap-md transition-colors duration-state-change">
+          <div class="w-10 h-10 rounded bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bar_chart</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-light-on-surface-elevated dark:text-dark-on-surface-elevated" data-design-text-token="title-md">Lihat Analisis &amp; Buku Nilai</h2>
+            <p class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary" data-design-text-token="label-sm">CTT &amp; ekspor e-Rapor</p>
+          </div>
+        </a>
+
+        <!-- Card 4 -->
+        <a href="#permainan" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline hover:border-light-primary dark:hover:border-dark-primary rounded-md p-lg flex items-start gap-md transition-colors duration-state-change">
+          <div class="w-10 h-10 rounded bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">stadia_controller</span>
+          </div>
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-title text-title-md text-light-on-surface-elevated dark:text-dark-on-surface-elevated" data-design-text-token="title-md">Mulai Permainan Kelas</h2>
+            <p class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary" data-design-text-token="label-sm">3 mode interaktif dari bank soal</p>
+          </div>
+        </a>
+      </section>
+
+      <!-- Two-column asymmetric workspace grid (65% left / 35% right, 24px gap) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+
+        <!-- Left Column (8 cols ~ 66.7%) -->
+        <div class="lg:col-span-8 flex flex-col gap-xl">
+
+          <!-- Left Column Top Card — "Ujian Aktif & Mendatang Hari Ini" -->
+          <section class="bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline rounded-md overflow-hidden">
+            <header class="px-xl py-lg border-b border-light-border-hairline dark:border-dark-border-hairline flex items-center justify-between gap-md">
+              <h2 class="font-title text-title-lg text-light-on-surface-elevated dark:text-dark-on-surface-elevated" data-design-text-token="title-lg">
+                Ujian Aktif &amp; Mendatang Hari Ini
+              </h2>
+              <a href="#semua-ujian" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+                <span data-design-text-token="label-md">Semua Sesi</span>
+              </a>
+            </header>
+
+            <div class="divide-y divide-light-border-hairline dark:divide-dark-border-hairline">
+              <!-- Row 1 -->
+              <div class="px-xl py-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                  <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">
+                    PTS IPA Kelas VIII-A · 08:00–09:00
+                  </p>
+                  <div class="flex items-center gap-sm">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm tabular-nums">
+                      <span class="w-1.5 h-1.5 rounded-full bg-light-success dark:bg-dark-success"></span>
+                      <span data-design-text-token="label-sm">Berlangsung · 29/32 Siswa</span>
+                    </span>
+                  </div>
+                </div>
+                <a href="#pantau" class="inline-flex items-center justify-center px-lg py-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-hover transition-colors duration-state-change shrink-0">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Pantau Ujian</span>
+                </a>
+              </div>
+
+              <!-- Row 2 -->
+              <div class="px-xl py-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                  <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">
+                    Ulangan Harian IPA VIII-B · 10:30–11:15
+                  </p>
+                  <div class="flex items-center gap-sm">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm">
+                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">schedule</span>
+                      <span data-design-text-token="label-sm">Terjadwal</span>
+                    </span>
+                  </div>
+                </div>
+                <a href="#atur-token" class="inline-flex items-center justify-center px-lg py-sm rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-border-hairline dark:border-dark-border-hairline hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change shrink-0">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Atur &amp; Token</span>
+                </a>
+              </div>
+
+              <!-- Row 3 -->
+              <div class="px-xl py-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                  <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">
+                    PTS IPA Kelas VIII-C · Kemarin
+                  </p>
+                  <div class="flex items-center gap-sm">
+                    <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-sm tabular-nums">
+                      <span class="material-symbols-outlined text-label-sm" aria-hidden="true">edit_note</span>
+                      <span data-design-text-token="label-sm">3 Esai Belum Dinilai</span>
+                    </span>
+                  </div>
+                </div>
+                <a href="#buka-hasil" class="inline-flex items-center justify-center px-lg py-sm rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-border-hairline dark:border-dark-border-hairline hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change shrink-0">
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Buka Hasil</span>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Left Column Bottom Card — "Dokumen Terakhir Disunting" -->
+          <section class="bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline rounded-md overflow-hidden">
+            <header class="px-xl py-lg border-b border-light-border-hairline dark:border-dark-border-hairline flex items-center justify-between gap-md">
+              <h2 class="font-title text-title-lg text-light-on-surface-elevated dark:text-dark-on-surface-elevated" data-design-text-token="title-lg">
+                Dokumen Terakhir Disunting
+              </h2>
+              <a href="#semua-dokumen" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline">
+                <span data-design-text-token="label-md">Arsip Dokumen</span>
+              </a>
+            </header>
+
+            <div class="divide-y divide-light-border-hairline dark:divide-dark-border-hairline">
+              <!-- Doc 1 -->
+              <div class="px-xl py-lg flex items-center justify-between gap-md">
+                <div class="flex flex-col gap-xs min-w-0">
+                  <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">
+                    Modul Ajar IPA — Getaran dan Gelombang (RPM · Fase D)
+                  </p>
+                  <div class="flex flex-wrap items-center gap-sm">
+                    <span class="inline-flex items-center px-sm py-xs rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-sm">
+                      Draf AI
+                    </span>
+                    <span class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums" data-design-text-token="label-sm">
+                      Hari ini, 07:45
+                    </span>
+                  </div>
+                </div>
+                <a href="#buka-doc-1" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline shrink-0">
+                  <span data-design-text-token="label-md">Buka</span>
+                </a>
+              </div>
+
+              <!-- Doc 2 -->
+              <div class="px-xl py-lg flex items-center justify-between gap-md">
+                <div class="flex flex-col gap-xs min-w-0">
+                  <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="title-md">
+                    Prota IPA Kelas VIII 2026/2027
+                  </p>
+                  <div class="flex flex-wrap items-center gap-sm">
+                    <span class="inline-flex items-center px-sm py-xs rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">
+                      Final
+                    </span>
+                    <span class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums" data-design-text-token="label-sm">
+                      Kemarin, 15:20
+                    </span>
+                  </div>
+                </div>
+                <a href="#buka-doc-2" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline shrink-0">
+                  <span data-design-text-token="label-md">Buka</span>
+                </a>
+              </div>
+
+              <!-- Doc 3 -->
+              <div class="px-xl py-lg flex items-center justify-between gap-md">
+                <div class="flex flex-col gap-xs min-w-0">
+                  <p class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">
+                    LKPD Praktikum Bandul Sederhana
+                  </p>
+                  <div class="flex flex-wrap items-center gap-sm">
+                    <span class="inline-flex items-center px-sm py-xs rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">
+                      Final
+                    </span>
+                    <span class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums" data-design-text-token="label-sm">
+                      28 Nov 2026
+                    </span>
+                  </div>
+                </div>
+                <a href="#buka-doc-3" class="font-label text-label-md text-light-primary dark:text-dark-primary hover:underline shrink-0">
+                  <span data-design-text-token="label-md">Buka</span>
+                </a>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- Right Column (4 cols ~ 33.3%) -->
+        <aside class="lg:col-span-4 bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline rounded-md p-xl flex flex-col gap-xl">
+          <header>
+            <h2 class="font-title text-title-lg text-light-on-surface-elevated dark:text-dark-on-surface-elevated" data-design-text-token="title-lg">
+              Ringkasan Kuota &amp; Sekolah
+            </h2>
+          </header>
+
+          <div class="flex flex-col gap-lg">
+            <!-- Metric 1: Kuota AI Bulanan -->
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Kuota AI Bulanan</span>
+                <span class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums" data-design-text-token="label-sm">482 / 500 unit tersisa</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden">
+                <div class="h-full bg-light-primary dark:bg-dark-primary rounded-full" style="width: 96%;"></div>
+              </div>
+            </div>
+
+            <!-- Metric 2: Akun Guru Aktif -->
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Akun Guru Aktif</span>
+                <span class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums" data-design-text-token="label-sm">8 / 10 (Paket Hemat)</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden">
+                <div class="h-full bg-light-success dark:bg-dark-success rounded-full" style="width: 80%;"></div>
+              </div>
+            </div>
+
+            <!-- Metric 3: Kapasitas Ujian Serentak -->
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Kapasitas Ujian Serentak</span>
+                <span class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary tabular-nums" data-design-text-token="label-sm">Maks. 60 siswa</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden">
+                <div class="h-full bg-light-info dark:bg-dark-info rounded-full" style="width: 48%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="pt-md border-t border-light-border-hairline dark:border-dark-border-hairline">
+            <a href="#pengaturan-sekolah" class="w-full inline-flex items-center justify-center px-lg py-sm rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-border-hairline dark:border-dark-border-hairline hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change">
+              <span class="font-label text-label-md" data-design-text-token="label-md">Kelola Pengaturan Sekolah</span>
+            </a>
+          </footer>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleThemeMode() {
+      var html = document.documentElement;
+      var icon = document.getElementById('theme-icon');
+      html.classList.toggle('dark');
+      icon.textContent = html.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+    }
+
+    function toggleRoleMenu() {
+      var menu = document.getElementById('role-menu');
+      var btn = document.getElementById('role-switcher-btn');
+      var isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+    }
+
+    function selectRole(roleName) {
+      document.getElementById('active-role-label').textContent = roleName;
+      document.getElementById('role-menu').classList.add('hidden');
+      document.getElementById('role-switcher-btn').setAttribute('aria-expanded', 'false');
+    }
+  </script>
+
+
+</body></html>

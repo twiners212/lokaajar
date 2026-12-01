@@ -1,0 +1,382 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arena Proyektor Permainan Kelas — LokaAjar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#1E40AF',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#1E3A8A',
+        'light-on-primary-hover': '#FFFFFF',
+        'light-primary-tint': '#EFF6FF',
+        'light-on-primary-tint': '#1E40AF',
+        'light-surface': '#FAF9F6',
+        'light-on-surface': '#111827',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#111827',
+        'light-surface-subtle': '#F1F3F7',
+        'light-on-surface-subtle': '#111827',
+        'light-text-secondary': '#4B5565',
+        'light-border-hairline': '#DDE2EC',
+        'light-outline': '#DDE2EC',
+        'light-success': '#047857',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECFDF5',
+        'light-on-success-container': '#047857',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFFBEB',
+        'light-on-warning-container': '#B45309',
+        'light-danger': '#B91C1C',
+        'light-on-danger': '#FFFFFF',
+        'light-danger-container': '#FEF2F2',
+        'light-on-danger-container': '#B91C1C',
+        'light-info': '#0369A1',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#F0F9FF',
+        'light-on-info-container': '#0369A1',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0F141E',
+        'dark-primary-hover': '#93C5FD',
+        'dark-on-primary-hover': '#0F141E',
+        'dark-primary-tint': '#172554',
+        'dark-on-primary-tint': '#93C5FD',
+        'dark-surface': '#0F141E',
+        'dark-on-surface': '#F3F5F9',
+        'dark-surface-elevated': '#171F2E',
+        'dark-on-surface-elevated': '#F3F5F9',
+        'dark-surface-subtle': '#1F293B',
+        'dark-on-surface-subtle': '#F3F5F9',
+        'dark-text-secondary': '#A7B4C9',
+        'dark-border-hairline': '#2D3A50',
+        'dark-outline': '#2D3A50',
+        'dark-success': '#34D399',
+        'dark-on-success': '#0F141E',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#0F141E',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FBBF24',
+        'dark-danger': '#FCA5A5',
+        'dark-on-danger': '#0F141E',
+        'dark-danger-container': '#7F1D1D',
+        'dark-on-danger-container': '#FEE2E2',
+        'dark-info': '#38BDF8',
+        'dark-on-info': '#0F141E',
+        'dark-info-container': '#0C4A6E',
+        'dark-on-info-container': '#3DBFF8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        'section': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'letterhead': ['"Instrument Serif"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'letterhead-serif': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col w-full" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Projector Header Bar (56px, #FFFFFF, 1px bottom border) -->
+    <header class="h-14 shrink-0 w-full bg-light-surface-elevated dark:bg-dark-surface-elevated border-b border-light-border-hairline dark:border-dark-border-hairline px-md flex items-center justify-between gap-xs">
+
+      <!-- Left: Logo + Game Mode Pill + Topic -->
+      <div class="flex items-center gap-xs shrink-0">
+        <a href="../beranda-kerja/BerandaKerja.html" class="flex items-center gap-xs">
+          <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="6" fill="#1E40AF"></rect>
+            <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF"></rect>
+            <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF"></rect>
+            <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD"></rect>
+          </svg>
+          <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">LokaAjar</span>
+        </a>
+
+        <span class="inline-flex items-center px-sm py-xs rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint border border-light-border-hairline dark:border-dark-border-hairline whitespace-nowrap">
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Tarik Tambang Tim</span>
+        </span>
+
+        <span class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary whitespace-nowrap" data-design-text-token="label-sm">
+          IPA VIII: Getaran &amp; Gelombang
+        </span>
+      </div>
+
+      <!-- Center: 3 MVP Mode Switcher Pills + Split-Screen Toggle -->
+      <div class="flex items-center gap-xs shrink-0">
+        <div class="inline-flex items-center p-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border-hairline dark:border-dark-border-hairline gap-xs" role="tablist" aria-label="Mode permainan kelas">
+          <button type="button" role="tab" aria-selected="false" class="px-sm py-xs rounded font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface whitespace-nowrap cursor-pointer">
+            <span data-design-text-token="label-sm">Kuis Serentak</span>
+          </button>
+          <button type="button" role="tab" aria-selected="true" class="px-sm py-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm whitespace-nowrap cursor-pointer">
+            <span data-design-text-token="label-sm">Tarik Tambang Tim</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" class="px-sm py-xs rounded font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface whitespace-nowrap cursor-pointer">
+            <span data-design-text-token="label-sm">Tantangan Kelas</span>
+          </button>
+        </div>
+
+        <label class="inline-flex items-center gap-xs px-sm py-xs rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline cursor-pointer whitespace-nowrap">
+          <input type="checkbox" class="w-3.5 h-3.5 rounded border-light-border-hairline text-light-primary focus:ring-light-primary">
+          <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Mode Tanpa Proyektor / Layar Terbagi</span>
+        </label>
+      </div>
+
+      <!-- Right: Participant Counter + Start/End Session Button -->
+      <div class="flex items-center gap-xs shrink-0">
+        <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container tabular-nums whitespace-nowrap">
+          <span class="material-symbols-outlined text-label-md" aria-hidden="true">group</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">30 Siswa Bergabung</span>
+        </span>
+
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-hover dark:hover:bg-dark-primary-hover transition-colors duration-state-change ease-state-change whitespace-nowrap cursor-pointer">
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">Mulai / Akhiri Sesi</span>
+        </button>
+      </div>
+
+    </header>
+
+    <!-- Main Zero-Scroll 16:9 Projector Stage (2-zone layout) -->
+    <main class="flex-1 w-full px-xl py-lg flex flex-col gap-md">
+
+      <!-- Upper Arena Zone (Pure White bordered card) -->
+      <section aria-label="Arena soal dan tarik tambang tim" class="bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline rounded-md p-lg flex flex-col gap-md">
+
+        <!-- Bold Question Display (28px Bold) -->
+        <div class="flex items-center justify-between gap-lg">
+          <h1 class="font-display text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg-mobile">
+            Jika frekuensi sebuah getaran adalah 5 Hz, berapakah periodenya?
+          </h1>
+          <span class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary tabular-nums shrink-0" data-design-text-token="label-md">
+            Soal 4 / 10
+          </span>
+        </div>
+
+        <!-- Visual Tug-of-War Arena ("Tarik Tambang Tim") -->
+        <div class="bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border-hairline dark:border-dark-border-hairline rounded-md px-lg py-md flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-xs">
+              <span class="inline-block w-3 h-3 rounded-full bg-light-primary dark:bg-dark-primary" aria-hidden="true"></span>
+              <span class="font-headline text-title-md text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="title-md">
+                Tim Biru (15 Siswa · Rata-rata 84%)
+              </span>
+            </div>
+
+            <span class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary" data-design-text-token="label-sm">
+              Kekuatan tarikan dirata-rata per anggota tim agar adil
+            </span>
+
+            <div class="flex items-center gap-xs">
+              <span class="font-headline text-title-md text-light-success dark:text-dark-success tabular-nums" data-design-text-token="title-md">
+                Tim Zamrud (15 Siswa · Rata-rata 78%)
+              </span>
+              <span class="inline-block w-3 h-3 rounded-full bg-light-success dark:bg-dark-success" aria-hidden="true"></span>
+            </div>
+          </div>
+
+          <!-- Horizontal Rope Track with Central Knot -->
+          <div class="w-full h-4 rounded-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline flex items-center overflow-hidden" aria-label="Posisi tarikan tim biru 54% berbanding tim zamrud 46%">
+            <div class="h-full w-7/12 bg-light-primary dark:bg-dark-primary"></div>
+            <div class="h-full w-1 bg-light-on-surface dark:bg-dark-on-surface shrink-0"></div>
+            <div class="h-full w-5/12 bg-light-success dark:bg-dark-success"></div>
+          </div>
+        </div>
+
+        <!-- 4 High-Contrast Multiple-Choice Option Tiles (2x2 Grid, distinct shapes + letters) -->
+        <div class="grid grid-cols-2 gap-md">
+
+          <!-- Option A: Circle -->
+          <div class="flex items-center gap-md px-lg py-md rounded-md bg-light-primary-tint dark:bg-dark-primary-tint border border-light-primary dark:border-dark-primary">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary shrink-0">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="6"></circle></svg>
+            </span>
+            <div class="flex items-baseline gap-sm">
+              <span class="font-headline text-headline-md text-light-primary dark:text-dark-primary" data-design-text-token="headline-md">A.</span>
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">0,2 sekon</span>
+            </div>
+          </div>
+
+          <!-- Option B: Triangle -->
+          <div class="flex items-center gap-md px-lg py-md rounded-md bg-light-success-container dark:bg-dark-success-container border border-light-success dark:border-dark-success">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-success dark:bg-dark-success text-light-on-success dark:text-dark-on-success shrink-0">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="8,2 14,13 2,13"></polygon></svg>
+            </span>
+            <div class="flex items-baseline gap-sm">
+              <span class="font-headline text-headline-md text-light-on-success-container dark:text-dark-on-success-container" data-design-text-token="headline-md">B.</span>
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">0,5 sekon</span>
+            </div>
+          </div>
+
+          <!-- Option C: Square -->
+          <div class="flex items-center gap-md px-lg py-md rounded-md bg-light-warning-container dark:bg-dark-warning-container border border-light-warning dark:border-dark-warning">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-warning dark:bg-dark-warning text-light-on-warning dark:text-dark-on-warning shrink-0">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="1"></rect></svg>
+            </span>
+            <div class="flex items-baseline gap-sm">
+              <span class="font-headline text-headline-md text-light-on-warning-container dark:text-dark-on-warning-container" data-design-text-token="headline-md">C.</span>
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">2,0 sekon</span>
+            </div>
+          </div>
+
+          <!-- Option D: Diamond -->
+          <div class="flex items-center gap-md px-lg py-md rounded-md bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border-hairline dark:border-dark-border-hairline">
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded bg-light-on-surface dark:bg-dark-on-surface text-light-surface-elevated dark:text-dark-surface-elevated shrink-0">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="8,1 15,8 8,15 1,8"></polygon></svg>
+            </span>
+            <div class="flex items-baseline gap-sm">
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">D.</span>
+              <span class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">5,0 sekon</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Lower Join & Live Status Strip (Split Left/Right) -->
+      <section aria-label="Kode gabung dan status peserta langsung" class="grid grid-cols-[40fr_60fr] gap-md items-stretch">
+
+        <!-- Left Card: QR Code + Giant Join Code "LA-4920" + URL -->
+        <div class="h-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline rounded-md p-lg flex items-center gap-lg">
+          <!-- Crisp Inline SVG QR Code -->
+          <div class="p-sm bg-light-surface-elevated border border-light-border-hairline rounded shrink-0" aria-label="Kode QR bergabung ke permainan">
+            <svg width="84" height="84" viewBox="0 0 84 84" fill="none" aria-hidden="true">
+              <rect width="84" height="84" fill="#FFFFFF"></rect>
+              <rect x="4" y="4" width="24" height="24" stroke="#111827" stroke-width="4"></rect>
+              <rect x="12" y="12" width="8" height="8" fill="#111827"></rect>
+              <rect x="56" y="4" width="24" height="24" stroke="#111827" stroke-width="4"></rect>
+              <rect x="64" y="12" width="8" height="8" fill="#111827"></rect>
+              <rect x="4" y="56" width="24" height="24" stroke="#111827" stroke-width="4"></rect>
+              <rect x="12" y="64" width="8" height="8" fill="#111827"></rect>
+              <rect x="36" y="8" width="6" height="6" fill="#1E40AF"></rect>
+              <rect x="44" y="16" width="6" height="6" fill="#111827"></rect>
+              <rect x="36" y="28" width="12" height="6" fill="#111827"></rect>
+              <rect x="12" y="36" width="6" height="12" fill="#111827"></rect>
+              <rect x="26" y="40" width="8" height="8" fill="#1E40AF"></rect>
+              <rect x="42" y="42" width="10" height="10" fill="#111827"></rect>
+              <rect x="60" y="36" width="8" height="8" fill="#111827"></rect>
+              <rect x="72" y="48" width="8" height="8" fill="#1E40AF"></rect>
+              <rect x="36" y="58" width="8" height="8" fill="#111827"></rect>
+              <rect x="52" y="60" width="12" height="6" fill="#111827"></rect>
+              <rect x="70" y="68" width="10" height="12" fill="#111827"></rect>
+              <rect x="44" y="72" width="8" height="8" fill="#1E40AF"></rect>
+            </svg>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <span class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary" data-design-text-token="label-md">
+              Gabung melalui peramban siswa:
+            </span>
+            <span class="font-display text-display-lg text-light-primary dark:text-dark-primary tracking-wider tabular-nums" data-design-text-token="display-lg">
+              LA-4920
+            </span>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">
+              lokaajar.id/main
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Card: Live Team Roster & 36px Countdown Timer -->
+        <div class="h-full bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline rounded-md p-lg flex items-center justify-between gap-lg">
+          <div class="flex flex-col gap-sm">
+            <span class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary" data-design-text-token="label-md">
+              Siswa Baru Bergabung &amp; Menjawab:
+            </span>
+            <div class="flex flex-wrap items-center gap-xs">
+              <span class="px-md py-xs rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">Aditya P.</span>
+              <span class="px-md py-xs rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Bunga L.</span>
+              <span class="px-md py-xs rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">Dimas S.</span>
+              <span class="px-md py-xs rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Citra A.</span>
+              <span class="px-md py-xs rounded-full bg-light-primary-tint dark:bg-dark-primary-tint text-light-on-primary-tint dark:text-dark-on-primary-tint font-label text-label-sm" data-design-text-token="label-sm">Fadhil A.</span>
+              <span class="px-md py-xs rounded-full bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Alya R.</span>
+              <span class="px-md py-xs rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle text-light-text-secondary dark:text-dark-text-secondary border border-light-border-hairline dark:border-dark-border-hairline font-label text-label-sm tabular-nums" data-design-text-token="label-sm">+24 siswa lainnya</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col items-end justify-center pl-lg border-l border-light-border-hairline dark:border-dark-border-hairline shrink-0">
+            <span class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary" data-design-text-token="label-sm">Sisa Waktu</span>
+            <span class="font-display text-display-lg text-light-primary dark:text-dark-primary tabular-nums" data-design-text-token="display-lg">
+              15 dtk
+            </span>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+</body></html>

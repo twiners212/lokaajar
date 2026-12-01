@@ -1,0 +1,439 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor Kurikulum 13/2025 — LokaAjar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#1E40AF',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#1E3A8A',
+        'light-on-primary-hover': '#FFFFFF',
+        'light-primary-tint': '#EFF6FF',
+        'light-on-primary-tint': '#1E40AF',
+        'light-surface': '#FAF9F6',
+        'light-on-surface': '#111827',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#111827',
+        'light-surface-subtle': '#F1F3F7',
+        'light-on-surface-subtle': '#111827',
+        'light-text-secondary': '#4B5565',
+        'light-border-hairline': '#DDE2EC',
+        'light-outline': '#DDE2EC',
+        'light-success': '#047857',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECFDF5',
+        'light-on-success-container': '#047857',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFFBEB',
+        'light-on-warning-container': '#B45309',
+        'light-danger': '#B91C1C',
+        'light-on-danger': '#FFFFFF',
+        'light-danger-container': '#FEF2F2',
+        'light-on-danger-container': '#B91C1C',
+        'light-info': '#0369A1',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#F0F9FF',
+        'light-on-info-container': '#0369A1',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0F141E',
+        'dark-primary-hover': '#93C5FD',
+        'dark-on-primary-hover': '#0F141E',
+        'dark-primary-tint': '#172554',
+        'dark-on-primary-tint': '#93C5FD',
+        'dark-surface': '#0F141E',
+        'dark-on-surface': '#F3F5F9',
+        'dark-surface-elevated': '#171F2E',
+        'dark-on-surface-elevated': '#F3F5F9',
+        'dark-surface-subtle': '#1F293B',
+        'dark-on-surface-subtle': '#F3F5F9',
+        'dark-text-secondary': '#A7B4C9',
+        'dark-border-hairline': '#2D3A50',
+        'dark-outline': '#2D3A50',
+        'dark-success': '#34D399',
+        'dark-on-success': '#0F141E',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#0F141E',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FBBF24',
+        'dark-danger': '#FCA5A5',
+        'dark-on-danger': '#0F141E',
+        'dark-danger-container': '#7F1D1D',
+        'dark-on-danger-container': '#FEE2E2',
+        'dark-info': '#38BDF8',
+        'dark-on-info': '#0F141E',
+        'dark-info-container': '#0C4A6E',
+        'dark-on-info-container': '#3DBFF8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        'section': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'letterhead': ['"Instrument Serif"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'letterhead-serif': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Level 1 Global Topbar (56px height, "Kurikulum & Dokumen" active) -->
+    <header class="sticky top-0 z-30 h-14 bg-light-surface-elevated dark:bg-dark-surface-elevated border-b border-light-border-hairline dark:border-dark-border-hairline">
+      <div class="max-w-7xl mx-auto px-xl h-full flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md shrink-0">
+          <a href="#" class="flex items-center gap-sm">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect width="28" height="28" rx="6" fill="#1E40AF"></rect>
+              <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD"></rect>
+            </svg>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">LokaAjar</span>
+          </a>
+          <span class="hidden sm:inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-subtle border border-light-border-hairline font-label text-label-sm text-light-on-surface-subtle whitespace-nowrap" data-design-text-token="label-sm">
+            SMP Cahaya Nusantara
+          </span>
+        </div>
+
+        <nav aria-label="Pilar Ruang Kerja" class="hidden lg:flex items-center gap-lg h-full">
+          <a href="#kurikulum" aria-current="page" class="inline-flex items-center h-full font-label text-label-md text-light-primary border-b-2 border-light-primary whitespace-nowrap"><span data-design-text-token="label-md">Kurikulum &amp; Dokumen</span></a>
+          <a href="#bank-soal" class="inline-flex items-center h-full font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap"><span data-design-text-token="label-md">Bank Soal &amp; Ujian</span></a>
+          <a href="#analisis" class="inline-flex items-center h-full font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap"><span data-design-text-token="label-md">Analisis &amp; Nilai</span></a>
+          <a href="#permainan" class="inline-flex items-center h-full font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap"><span data-design-text-token="label-md">Permainan Kelas</span></a>
+        </nav>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" aria-label="Cari dokumen atau soal" class="hidden md:inline-flex items-center gap-sm px-sm py-xs rounded bg-light-surface-subtle border border-light-border-hairline text-light-text-secondary cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+            <kbd class="font-label text-label-sm px-xs rounded bg-light-surface-elevated border border-light-border-hairline text-light-on-surface">Ctrl+K</kbd>
+          </button>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint border border-light-border-hairline font-label text-label-sm tabular-nums whitespace-nowrap">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-sm">482/500 AI</span>
+          </span>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-light-surface-elevated border border-light-border-hairline font-label text-label-sm text-light-on-surface whitespace-nowrap">
+            Peran: Guru
+            <span class="material-symbols-outlined text-label-md text-light-text-secondary" aria-hidden="true">expand_more</span>
+          </span>
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="Ganti tema terang atau gelap" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-elevated text-light-text-secondary border border-light-border-hairline cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="Menu profil Budi Santoso" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm cursor-pointer">BS</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Level 2 Contextual Sub-Tabs (44px height) -->
+    <nav aria-label="Kurikulum &amp; Dokumen" class="h-11 bg-light-surface-elevated dark:bg-dark-surface-elevated border-b border-light-border-hairline dark:border-dark-border-hairline">
+      <div class="max-w-7xl mx-auto px-xl h-full flex items-stretch gap-xl overflow-x-auto">
+        <a href="#dokumen-saya" aria-current="page" class="inline-flex items-center font-label text-label-md text-light-primary border-b-2 border-light-primary whitespace-nowrap"><span data-design-text-token="label-md">Dokumen Saya</span></a>
+        <a href="#pustaka-bersama" class="inline-flex items-center font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap"><span data-design-text-token="label-md">Pustaka Bersama</span></a>
+        <a href="#referensi-cp" class="inline-flex items-center font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap"><span data-design-text-token="label-md">Referensi CP 13/2025</span></a>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-xl py-xl flex flex-col gap-xl">
+
+      <!-- Top Action Sub-Bar above split panels -->
+      <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+        <div class="flex flex-wrap items-center gap-md">
+          <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">
+            <span class="text-light-text-secondary font-body">Dokumen Saya /</span> Modul Ajar IPA — Getaran dan Gelombang
+          </p>
+          <div class="inline-flex items-center p-xs rounded-full bg-light-surface-subtle border border-light-border-hairline">
+            <button type="button" class="px-sm py-xs rounded-full bg-light-surface-elevated text-light-on-surface font-label text-label-sm border border-light-border-hairline cursor-pointer">Pribadi</button>
+            <button type="button" class="px-sm py-xs rounded-full text-light-text-secondary font-label text-label-sm cursor-pointer">Bagikan ke Pustaka Bersama</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm">
+          <button type="button" class="inline-flex items-center gap-xs px-md py-sm rounded bg-light-surface-elevated text-light-on-surface border border-light-border-hairline hover:bg-light-surface-subtle font-label text-label-md cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+            <span>Unduh Word (.docx)</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs px-md py-sm rounded bg-light-surface-elevated text-light-on-surface border border-light-border-hairline hover:bg-light-surface-subtle font-label text-label-md cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+            <span>Unduh PDF Berkop</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-xs px-lg py-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover font-label text-label-md cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+            <span>Simpan Perubahan</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Split-View Layout (Left 36% Guided Form Panel | Right 64% Structured Editor Panel) -->
+      <div class="grid grid-cols-1 lg:grid-cols-[36fr_64fr] gap-xl items-start">
+
+        <!-- Left Panel: Parameter Kurikulum 13/2025 -->
+        <aside class="bg-light-surface-elevated border border-light-border-hairline rounded-md overflow-hidden flex flex-col">
+          <header class="px-xl py-lg border-b border-light-border-hairline">
+            <h1 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Parameter Kurikulum 13/2025</h1>
+          </header>
+
+          <div class="p-xl flex flex-col gap-lg">
+            <!-- Format selector segmented buttons -->
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface">Format Dokumen</span>
+              <div class="flex items-center p-xs rounded bg-light-surface-subtle border border-light-border-hairline gap-xs">
+                <button type="button" class="flex-1 px-sm py-sm rounded bg-light-primary text-light-on-primary font-label text-label-sm cursor-pointer whitespace-nowrap">RPM (Pembelajaran Mendalam)</button>
+                <button type="button" class="px-md py-sm rounded text-light-text-secondary hover:text-light-on-surface font-label text-label-sm cursor-pointer shrink-0">Modul Ajar</button>
+              </div>
+            </div>
+
+            <!-- Dropdowns -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface">Jenjang &amp; Fase</span>
+                <select class="w-full px-md py-sm rounded bg-light-surface-elevated border border-light-border-hairline font-body text-body-md text-light-on-surface">
+                  <option selected>SMP/MTs · Fase D</option>
+                </select>
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface">Mata Pelajaran</span>
+                <select class="w-full px-md py-sm rounded bg-light-surface-elevated border border-light-border-hairline font-body text-body-md text-light-on-surface">
+                  <option selected>IPA</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface">Kelas</span>
+              <select class="w-full px-md py-sm rounded bg-light-surface-elevated border border-light-border-hairline font-body text-body-md text-light-on-surface">
+                <option selected>VIII</option>
+              </select>
+            </label>
+
+            <!-- Auto-filled read-only CP box -->
+            <div class="rounded bg-light-info-container border border-light-border-hairline p-md flex flex-col gap-xs">
+              <span class="inline-flex items-center gap-xs font-label text-label-sm text-light-on-info-container">
+                <span class="material-symbols-outlined text-label-md" aria-hidden="true">verified</span>
+                <span>CP Resmi Permendikdasmen 13/2025 (Terisi Otomatis · 0 Kuota AI)</span>
+              </span>
+              <p class="font-body text-label-md text-light-on-surface">
+                Peserta didik memahami konsep getaran, gelombang, dan bunyi serta penerapannya dalam kehidupan sehari-hari melalui penyelidikan ilmiah.
+              </p>
+            </div>
+
+            <!-- Topic input -->
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface">Topik / Materi Pokok</span>
+              <input type="text" value="Getaran, Gelombang, dan Bunyi" class="w-full px-md py-sm rounded bg-light-surface-elevated border border-light-border-hairline font-body text-body-md text-light-on-surface">
+            </label>
+
+            <!-- Numeric row -->
+            <div class="grid grid-cols-3 gap-sm items-end">
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-light-on-surface">Minggu Efektif</span>
+                <input type="number" value="4" class="w-full px-md py-sm rounded bg-light-surface-elevated border border-light-border-hairline font-body text-body-md text-light-on-surface tabular-nums">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-sm text-light-on-surface">JP per Pekan</span>
+                <input type="number" value="5" class="w-full px-md py-sm rounded bg-light-surface-elevated border border-light-border-hairline font-body text-body-md text-light-on-surface tabular-nums">
+              </label>
+              <div class="px-md py-sm rounded bg-light-primary-tint border border-light-border-hairline text-center font-label text-label-md text-light-on-primary-tint tabular-nums">
+                Total: 20 JP
+              </div>
+            </div>
+
+            <!-- Multi-select chips for Dimensi Profil Lulusan (8 Dimensi) -->
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface">Dimensi Profil Lulusan (8 Dimensi)</span>
+              <div class="flex flex-wrap gap-xs">
+                <span class="px-sm py-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Penalaran Kritis</span>
+                <span class="px-sm py-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Kolaborasi</span>
+                <span class="px-sm py-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">Komunikasi</span>
+                <span class="px-sm py-xs rounded-full bg-light-surface-subtle text-light-text-secondary border border-light-border-hairline font-label text-label-sm">Kreativitas</span>
+                <span class="px-sm py-xs rounded-full bg-light-surface-subtle text-light-text-secondary border border-light-border-hairline font-label text-label-sm">Kemandirian</span>
+                <span class="px-sm py-xs rounded-full bg-light-surface-subtle text-light-text-secondary border border-light-border-hairline font-label text-label-sm">Keimanan</span>
+                <span class="px-sm py-xs rounded-full bg-light-surface-subtle text-light-text-secondary border border-light-border-hairline font-label text-label-sm">Kewargaan</span>
+                <span class="px-sm py-xs rounded-full bg-light-surface-subtle text-light-text-secondary border border-light-border-hairline font-label text-label-sm">Kesehatan</span>
+              </div>
+            </div>
+
+            <!-- Pedagogical practice dropdown + facility checkboxes -->
+            <label class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface">Praktik Pedagogis</span>
+              <select class="w-full px-md py-sm rounded bg-light-surface-elevated border border-light-border-hairline font-body text-body-md text-light-on-surface">
+                <option selected>Inkuiri</option>
+                <option>Pembelajaran Berbasis Proyek (PjBL)</option>
+                <option>Pembelajaran Berbasis Masalah (PBL)</option>
+              </select>
+            </label>
+
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface">Penyesuaian Kondisi Kelas</span>
+              <label class="inline-flex items-center gap-sm font-body text-body-md text-light-on-surface">
+                <input type="checkbox" checked class="rounded border-light-border-hairline text-light-primary focus:ring-light-primary">
+                <span>Tanpa proyektor</span>
+              </label>
+              <label class="inline-flex items-center gap-sm font-body text-body-md text-light-on-surface">
+                <input type="checkbox" checked class="rounded border-light-border-hairline text-light-primary focus:ring-light-primary">
+                <span>Tanpa laboratorium lengkap</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Bottom sticky footer of left panel -->
+          <footer class="px-xl py-lg border-t border-light-border-hairline bg-light-surface-subtle flex flex-col gap-sm">
+            <p class="font-label text-label-sm text-light-text-secondary tabular-nums text-center">
+              Menggunakan 1 unit AI · Sisa 482/500
+            </p>
+            <button type="button" class="w-full inline-flex items-center justify-center gap-xs px-lg py-md rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover font-label text-label-lg cursor-pointer">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+              <span>Buat / Perbarui Draf dengan AI</span>
+            </button>
+          </footer>
+        </aside>
+
+        <!-- Right Panel: Structured Document Editor -->
+        <section class="bg-light-surface-elevated border border-light-border-hairline rounded-md overflow-hidden flex flex-col">
+
+          <!-- Mandatory permanent Amber warning banner -->
+          <div role="alert" class="px-xl py-md bg-light-warning-container border-b border-light-border-hairline flex items-center gap-sm text-light-on-warning-container">
+            <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">warning</span>
+            <p class="font-label text-label-md" data-design-text-token="label-md">
+              Hasil AI adalah draf awal — wajib ditinjau dan disesuaikan oleh guru sebelum dicetak atau digunakan di kelas.
+            </p>
+          </div>
+
+          <!-- Horizontal document section tabs -->
+          <div class="px-xl border-b border-light-border-hairline flex items-stretch gap-xl overflow-x-auto bg-light-surface-elevated">
+            <button type="button" class="py-md font-label text-label-md text-light-primary border-b-2 border-light-primary whitespace-nowrap cursor-pointer">RPM / Modul Ajar</button>
+            <button type="button" class="py-md font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap cursor-pointer">LKPD</button>
+            <button type="button" class="py-md font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap cursor-pointer">Rubrik</button>
+            <button type="button" class="py-md font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap cursor-pointer">Instrumen</button>
+            <button type="button" class="py-md font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap cursor-pointer">Refleksi</button>
+          </div>
+
+          <!-- Subtle formatting toolbar -->
+          <div class="px-xl py-sm border-b border-light-border-hairline bg-light-surface-subtle flex items-center gap-xs">
+            <button type="button" aria-label="Tebal" class="p-xs rounded hover:bg-light-surface-elevated text-light-on-surface"><span class="material-symbols-outlined text-title-md">format_bold</span></button>
+            <button type="button" aria-label="Miring" class="p-xs rounded hover:bg-light-surface-elevated text-light-on-surface"><span class="material-symbols-outlined text-title-md">format_italic</span></button>
+            <button type="button" aria-label="Daftar" class="p-xs rounded hover:bg-light-surface-elevated text-light-on-surface"><span class="material-symbols-outlined text-title-md">format_list_bulleted</span></button>
+            <button type="button" aria-label="Tabel" class="p-xs rounded hover:bg-light-surface-elevated text-light-on-surface"><span class="material-symbols-outlined text-title-md">table_chart</span></button>
+          </div>
+
+          <!-- Document Body -->
+          <div class="p-xl flex flex-col gap-xl">
+            <!-- Auto-filled School Identity metadata grid (2 columns, subtle #F1F3F7 box) -->
+            <div class="bg-light-surface-subtle border border-light-border-hairline rounded p-lg grid grid-cols-1 sm:grid-cols-2 gap-md font-label text-label-md tabular-nums">
+              <div><span class="text-light-text-secondary">Instansi:</span> <span class="text-light-on-surface">SMP Cahaya Nusantara</span></div>
+              <div><span class="text-light-text-secondary">Tahun Ajaran:</span> <span class="text-light-on-surface">2026/2027</span></div>
+              <div><span class="text-light-text-secondary">Kurikulum:</span> <span class="text-light-on-surface">Permendikdasmen No. 13/2025</span></div>
+              <div><span class="text-light-text-secondary">Alokasi Waktu:</span> <span class="text-light-on-surface">3 × 80 menit</span></div>
+            </div>
+
+            <!-- Editable structured rich-text blocks -->
+            <div class="flex flex-col gap-lg">
+              <article class="border border-light-border-hairline rounded p-lg flex flex-col gap-xs">
+                <h2 class="font-title text-title-md text-light-on-surface">1. Identifikasi</h2>
+                <p class="font-body text-body-md text-light-text-secondary">
+                  Peserta didik kelas VIII memahami fenomena getaran pada bandul sederhana dan penggaris plastik di meja belajar, serta mengaitkannya dengan frekuensi dan periode tanpa memerlukan alat laboratorium khusus.
+                </p>
+              </article>
+
+              <article class="border border-light-border-hairline rounded p-lg flex flex-col gap-xs">
+                <h2 class="font-title text-title-md text-light-on-surface">2. Desain Pembelajaran</h2>
+                <p class="font-body text-body-md text-light-text-secondary">
+                  Model Inkuiri terbimbing dengan penekanan pada Penalaran Kritis, Kolaborasi kelompok kecil (4 siswa), dan Komunikasi hasil pengamatan secara lisan di papan tulis kelas (tanpa proyektor).
+                </p>
+              </article>
+
+              <article class="border border-light-border-hairline rounded p-lg flex flex-col gap-xs">
+                <h2 class="font-title text-title-md text-light-on-surface">3. Pengalaman Belajar (Memahami, Mengaplikasi, Merefleksi)</h2>
+                <p class="font-body text-body-md text-light-text-secondary">
+                  <strong>Memahami:</strong> Mengamati getaran penggaris dan tali. <strong>Mengaplikasi:</strong> Mengukur waktu 10 getaran menggunakan stopwatch ponsel untuk menghitung periode dan frekuensi. <strong>Merefleksi:</strong> Menyimpulkan hubungan panjang tali terhadap periode getaran.
+                </p>
+              </article>
+
+              <article class="border border-light-border-hairline rounded p-lg flex flex-col gap-xs">
+                <h2 class="font-title text-title-md text-light-on-surface">4. Asesmen</h2>
+                <p class="font-body text-body-md text-light-text-secondary">
+                  Asesmen formatif melalui lembar pengamatan LKPD (skor rubrik 1–4) dan 5 soal pemahaman konsep yang terhubung ke Bank Soal LokaAjar.
+                </p>
+              </article>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

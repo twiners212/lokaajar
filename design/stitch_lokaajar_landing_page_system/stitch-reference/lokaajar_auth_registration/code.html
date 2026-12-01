@@ -1,0 +1,429 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk — LokaAjar Ruang Kerja Digital Sekolah</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#1E40AF',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#1E3A8A',
+        'light-on-primary-hover': '#FFFFFF',
+        'light-primary-tint': '#EFF6FF',
+        'light-on-primary-tint': '#1E40AF',
+        'light-surface': '#FAF9F6',
+        'light-on-surface': '#111827',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#111827',
+        'light-surface-subtle': '#F1F3F7',
+        'light-on-surface-subtle': '#111827',
+        'light-text-secondary': '#4B5565',
+        'light-border-hairline': '#DDE2EC',
+        'light-outline': '#DDE2EC',
+        'light-success': '#047857',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECFDF5',
+        'light-on-success-container': '#047857',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFFBEB',
+        'light-on-warning-container': '#B45309',
+        'light-danger': '#B91C1C',
+        'light-on-danger': '#FFFFFF',
+        'light-danger-container': '#FEF2F2',
+        'light-on-danger-container': '#B91C1C',
+        'light-info': '#0369A1',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#F0F9FF',
+        'light-on-info-container': '#0369A1',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0F141E',
+        'dark-primary-hover': '#93C5FD',
+        'dark-on-primary-hover': '#0F141E',
+        'dark-primary-tint': '#172554',
+        'dark-on-primary-tint': '#93C5FD',
+        'dark-surface': '#0F141E',
+        'dark-on-surface': '#F3F5F9',
+        'dark-surface-elevated': '#171F2E',
+        'dark-on-surface-elevated': '#F3F5F9',
+        'dark-surface-subtle': '#1F293B',
+        'dark-on-surface-subtle': '#F3F5F9',
+        'dark-text-secondary': '#A7B4C9',
+        'dark-border-hairline': '#2D3A50',
+        'dark-outline': '#2D3A50',
+        'dark-success': '#34D399',
+        'dark-on-success': '#0F141E',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#0F141E',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FBBF24',
+        'dark-danger': '#FCA5A5',
+        'dark-on-danger': '#0F141E',
+        'dark-danger-container': '#7F1D1D',
+        'dark-on-danger-container': '#FEE2E2',
+        'dark-info': '#38BDF8',
+        'dark-on-info': '#0F141E',
+        'dark-info-container': '#0C4A6E',
+        'dark-on-info-container': '#3DBFF8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        'section': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'letterhead': ['"Instrument Serif"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'letterhead-serif': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col items-center justify-center px-lg py-2xl gap-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Centered 2-column split-card layout (max-w-4xl ~ 896px, 8px radius, 1px #DDE2EC border) -->
+    <main class="w-full max-w-4xl bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline rounded-md overflow-hidden grid grid-cols-1 md:grid-cols-2">
+
+      <!-- Left Column (50% width, #F1F3F7 subtle surface, 1px right border #DDE2EC) -->
+      <aside class="relative bg-light-surface-subtle dark:bg-dark-surface-subtle border-b md:border-b-0 md:border-r border-light-border-hairline dark:border-dark-border-hairline p-2xl flex flex-col justify-center overflow-hidden">
+        <!-- Minimalist dot-matrix map silhouette of Indonesia (Nusantara) -->
+        <svg viewBox="0 0 400 180" fill="none" aria-hidden="true" class="w-full h-auto mb-xl select-none">
+          <!-- Connecting route lines -->
+          <path d="M58 66 L142 126 L210 72 L274 78 L348 102" stroke="#1E40AF" stroke-opacity="0.22" stroke-width="1.25" stroke-dasharray="3 3"></path>
+          <path d="M142 126 L186 136 L222 138" stroke="#1E40AF" stroke-opacity="0.22" stroke-width="1.25" stroke-dasharray="3 3"></path>
+          <path d="M158 78 L210 72" stroke="#1E40AF" stroke-opacity="0.22" stroke-width="1.25"></path>
+
+          <!-- Sumatra dots -->
+          <circle cx="32" cy="40" r="3" fill="#1E40AF" fill-opacity="0.20"></circle>
+          <circle cx="42" cy="48" r="3" fill="#1E40AF" fill-opacity="0.25"></circle>
+          <circle cx="50" cy="58" r="3" fill="#1E40AF" fill-opacity="0.30"></circle>
+          <circle cx="58" cy="66" r="4" fill="#1E40AF" fill-opacity="0.65"></circle>
+          <circle cx="68" cy="76" r="3" fill="#1E40AF" fill-opacity="0.28"></circle>
+          <circle cx="78" cy="86" r="3" fill="#1E40AF" fill-opacity="0.25"></circle>
+          <circle cx="88" cy="96" r="3" fill="#1E40AF" fill-opacity="0.30"></circle>
+          <circle cx="98" cy="106" r="3" fill="#1E40AF" fill-opacity="0.22"></circle>
+          <circle cx="48" cy="72" r="2.5" fill="#1E40AF" fill-opacity="0.18"></circle>
+          <circle cx="62" cy="88" r="2.5" fill="#1E40AF" fill-opacity="0.18"></circle>
+
+          <!-- Java & Bali/Nusa Tenggara dots -->
+          <circle cx="114" cy="122" r="3" fill="#1E40AF" fill-opacity="0.25"></circle>
+          <circle cx="128" cy="124" r="3" fill="#1E40AF" fill-opacity="0.32"></circle>
+          <circle cx="142" cy="126" r="4.5" fill="#1E40AF" fill-opacity="0.75"></circle>
+          <circle cx="156" cy="128" r="3" fill="#1E40AF" fill-opacity="0.35"></circle>
+          <circle cx="170" cy="130" r="3" fill="#1E40AF" fill-opacity="0.28"></circle>
+          <circle cx="186" cy="136" r="3.5" fill="#1E40AF" fill-opacity="0.55"></circle>
+          <circle cx="204" cy="138" r="3" fill="#1E40AF" fill-opacity="0.25"></circle>
+          <circle cx="222" cy="138" r="3" fill="#1E40AF" fill-opacity="0.22"></circle>
+          <circle cx="238" cy="136" r="2.5" fill="#1E40AF" fill-opacity="0.18"></circle>
+
+          <!-- Kalimantan dots -->
+          <circle cx="146" cy="54" r="3" fill="#1E40AF" fill-opacity="0.22"></circle>
+          <circle cx="158" cy="58" r="3" fill="#1E40AF" fill-opacity="0.28"></circle>
+          <circle cx="170" cy="54" r="3" fill="#1E40AF" fill-opacity="0.25"></circle>
+          <circle cx="150" cy="68" r="3" fill="#1E40AF" fill-opacity="0.25"></circle>
+          <circle cx="158" cy="78" r="4" fill="#1E40AF" fill-opacity="0.60"></circle>
+          <circle cx="172" cy="70" r="3" fill="#1E40AF" fill-opacity="0.30"></circle>
+          <circle cx="164" cy="86" r="3" fill="#1E40AF" fill-opacity="0.22"></circle>
+          <circle cx="178" cy="84" r="3" fill="#1E40AF" fill-opacity="0.20"></circle>
+
+          <!-- Sulawesi dots -->
+          <circle cx="204" cy="54" r="3" fill="#1E40AF" fill-opacity="0.25"></circle>
+          <circle cx="216" cy="58" r="3" fill="#1E40AF" fill-opacity="0.28"></circle>
+          <circle cx="210" cy="72" r="4" fill="#1E40AF" fill-opacity="0.65"></circle>
+          <circle cx="206" cy="86" r="3" fill="#1E40AF" fill-opacity="0.28"></circle>
+          <circle cx="220" cy="84" r="3" fill="#1E40AF" fill-opacity="0.22"></circle>
+          <circle cx="226" cy="68" r="2.5" fill="#1E40AF" fill-opacity="0.18"></circle>
+
+          <!-- Maluku dots -->
+          <circle cx="262" cy="66" r="2.5" fill="#1E40AF" fill-opacity="0.22"></circle>
+          <circle cx="274" cy="78" r="3.5" fill="#1E40AF" fill-opacity="0.55"></circle>
+          <circle cx="268" cy="92" r="2.5" fill="#1E40AF" fill-opacity="0.20"></circle>
+
+          <!-- Papua dots -->
+          <circle cx="308" cy="86" r="3" fill="#1E40AF" fill-opacity="0.22"></circle>
+          <circle cx="322" cy="90" r="3" fill="#1E40AF" fill-opacity="0.28"></circle>
+          <circle cx="336" cy="94" r="3" fill="#1E40AF" fill-opacity="0.32"></circle>
+          <circle cx="348" cy="102" r="4" fill="#1E40AF" fill-opacity="0.65"></circle>
+          <circle cx="362" cy="106" r="3" fill="#1E40AF" fill-opacity="0.28"></circle>
+          <circle cx="332" cy="108" r="3" fill="#1E40AF" fill-opacity="0.22"></circle>
+          <circle cx="344" cy="116" r="3" fill="#1E40AF" fill-opacity="0.20"></circle>
+          <circle cx="360" cy="120" r="2.5" fill="#1E40AF" fill-opacity="0.18"></circle>
+        </svg>
+
+        <!-- Centered LokaAjar logo badge, wordmark, subtitle, and 3 trust checkmarks -->
+        <div class="flex flex-col items-start gap-lg relative z-10">
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-sm">
+              <svg width="32" height="32" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                <rect width="28" height="28" rx="6" fill="#1E40AF"></rect>
+                <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF"></rect>
+                <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF"></rect>
+                <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD"></rect>
+              </svg>
+              <span class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">LokaAjar</span>
+            </div>
+            <p class="font-body text-body-md text-light-text-secondary dark:text-dark-text-secondary" data-design-text-token="body-md">
+              Ruang Kerja Digital Sekolah &amp; Bimbel
+            </p>
+          </div>
+
+          <ul class="flex flex-col gap-md pt-md border-t border-light-border-hairline dark:border-dark-border-hairline w-full">
+            <li class="flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-success dark:text-dark-success shrink-0" aria-hidden="true">check_circle</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">1 Email Multi-Peran</span>
+            </li>
+            <li class="flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-success dark:text-dark-success shrink-0" aria-hidden="true">check_circle</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Ujian Siswa Tanpa Aplikasi &amp; Tanpa Akun</span>
+            </li>
+            <li class="flex items-center gap-sm text-light-on-surface dark:text-dark-on-surface">
+              <span class="material-symbols-outlined text-title-md text-light-success dark:text-dark-success shrink-0" aria-hidden="true">check_circle</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">Siap Cetak PDF Berkop &amp; e-Rapor</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Right Column (50% width, #FFFFFF background) -->
+      <div class="bg-light-surface-elevated dark:bg-dark-surface-elevated flex flex-col">
+        <!-- Segmented tab bar at the top with 3 clean tabs -->
+        <div role="tablist" aria-label="Pilihan akses akun" class="flex items-stretch border-b border-light-border-hairline dark:border-dark-border-hairline bg-light-surface-subtle dark:bg-dark-surface-subtle">
+          <button type="button" role="tab" aria-selected="true" id="tab-masuk" onclick="switchAuthTab(&#39;masuk&#39;)" class="px-md py-md font-label text-label-md text-light-primary dark:text-dark-primary bg-light-surface-elevated dark:bg-dark-surface-elevated border-b-2 border-light-primary dark:border-dark-primary transition-colors duration-state-change cursor-pointer shrink-0">
+            <span data-design-text-token="label-md">Masuk</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" id="tab-daftar" onclick="switchAuthTab(&#39;daftar&#39;)" class="flex-1 px-sm py-md font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface border-b-2 border-transparent transition-colors duration-state-change cursor-pointer">
+            <span data-design-text-token="label-sm">Daftar Sekolah (Uji Coba 30 Hari)</span>
+          </button>
+
+          <button type="button" role="tab" aria-selected="false" id="tab-kode" onclick="switchAuthTab(&#39;kode&#39;)" class="px-md py-md font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface border-b-2 border-transparent transition-colors duration-state-change cursor-pointer shrink-0">
+            <span data-design-text-token="label-sm">Gabung via Kode</span>
+          </button>
+        </div>
+
+        <div class="p-2xl flex flex-col gap-xl flex-1 justify-center">
+
+          <!-- Panel 1: Masuk (Active by default) -->
+          <section id="panel-masuk" role="tabpanel" aria-labelledby="tab-masuk" class="flex flex-col gap-lg">
+            <form class="flex flex-col gap-lg" onsubmit="event.preventDefault();">
+              <!-- Email input field labeled "Email Staf / Admin" -->
+              <!-- COMPONENT: input-field-email -->
+              <label data-component-id="input-field-email" data-component-type="input-field" data-component-variant="email" class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Email Staf / Admin</span>
+                <input type="email" placeholder="budi.santoso@smpcahayanusantara.sch.id" inputmode="email" required class="w-full px-md py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-text-secondary dark:placeholder:text-dark-text-secondary focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary focus:outline-none">
+              </label>
+
+              <!-- Password input field labeled "Kata Sandi" with visibility toggle eye icon + right-aligned link "Lupa kata sandi?" -->
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <label for="input-password" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">
+                    Kata Sandi
+                  </label>
+                  <a href="#lupa-sandi" class="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline">
+                    <span data-design-text-token="label-sm">Lupa kata sandi?</span>
+                  </a>
+                </div>
+                <div class="relative flex items-center">
+                  <input id="input-password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required class="w-full pl-md pr-2xl py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-text-secondary dark:placeholder:text-dark-text-secondary focus:border-light-primary dark:focus:border-dark-primary focus:ring-1 focus:ring-light-primary dark:focus:ring-dark-primary focus:outline-none">
+                  <button type="button" onclick="togglePasswordVisibility()" aria-label="Tampilkan atau sembunyikan kata sandi" class="absolute right-sm p-xs rounded text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface cursor-pointer">
+                    <span id="eye-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Helper info strip in subtle Sky tint (#F0F9FF) with info icon -->
+              <div class="flex items-start gap-sm px-md py-md rounded bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container border border-light-border-hairline dark:border-dark-border-hairline">
+                <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">info</span>
+                <p class="font-label text-label-sm text-pretty" data-design-text-token="label-sm">
+                  1 email untuk semua peran — Admin Sekolah, Guru, dan Pengawas bisa berpindah peran langsung tanpa akun kedua.
+                </p>
+              </div>
+
+              <!-- Full-width Deep Cobalt primary button (#1E40AF, 6px radius): "Masuk ke Ruang Kerja" with right arrow -->
+              <!-- COMPONENT: button-with-icon -->
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-hover dark:hover:bg-dark-primary-hover transition-colors duration-state-change cursor-pointer">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Masuk ke Ruang Kerja</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- Panel 2: Daftar Sekolah (Uji Coba 30 Hari) (Hidden by default) -->
+          <section id="panel-daftar" role="tabpanel" aria-labelledby="tab-daftar" class="hidden flex flex-col gap-lg">
+            <form class="flex flex-col gap-md" onsubmit="event.preventDefault();">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Nama Sekolah / Lembaga</span>
+                <input type="text" placeholder="mis. SMP Cahaya Nusantara" required class="w-full px-md py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-text-secondary focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </label>
+              <label data-component-id="input-field-email" data-component-type="input-field" data-component-variant="email" class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Email Admin Sekolah</span>
+                <input type="email" placeholder="admin@smpcahayanusantara.sch.id" inputmode="email" required class="w-full px-md py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-text-secondary focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </label>
+              <button type="submit" class="w-full inline-flex items-center justify-center px-lg py-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-hover transition-colors duration-state-change cursor-pointer">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Ajukan Uji Coba 30 Hari</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- Panel 3: Gabung via Kode (Hidden by default) -->
+          <section id="panel-kode" role="tabpanel" aria-labelledby="tab-kode" class="hidden flex flex-col gap-lg">
+            <form class="flex flex-col gap-md" onsubmit="event.preventDefault();">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Kode Undangan Sekolah</span>
+                <input type="text" placeholder="mis. LOKA-SMPN1-2026" required class="w-full px-md py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface dark:text-dark-on-surface font-body text-body-md placeholder:text-light-text-secondary focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none tabular-nums">
+              </label>
+              <button type="submit" class="w-full inline-flex items-center justify-center px-lg py-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-hover transition-colors duration-state-change cursor-pointer">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Gabung sebagai Guru</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- Subtle horizontal divider with text "Siswa ingin ikut ujian atau game?" -->
+          <div class="flex items-center gap-md">
+            <div class="flex-1 border-t border-light-border-hairline dark:border-dark-border-hairline" aria-hidden="true"></div>
+            <span class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary whitespace-nowrap" data-design-text-token="label-sm">
+              Siswa ingin ikut ujian atau game?
+            </span>
+            <div class="flex-1 border-t border-light-border-hairline dark:border-dark-border-hairline" aria-hidden="true"></div>
+          </div>
+
+          <!-- Secondary outline button with QR icon: "Masuk sebagai Siswa (Kode Sesi / QR)" -->
+          <!-- COMPONENT: button-secondary -->
+          <a href="#gerbang-siswa" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-on-surface dark:text-dark-on-surface border border-light-border-hairline dark:border-dark-border-hairline hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-light-primary dark:text-dark-primary" aria-hidden="true">qr_code_scanner</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Masuk sebagai Siswa (Kode Sesi / QR)</span>
+          </a>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer beneath card: Links "Syarat & Ketentuan", "Kebijakan Privasi", and compact Light/Dark mode toggle icon -->
+    <footer class="w-full max-w-4xl flex items-center justify-between gap-md px-xs">
+      <div class="flex items-center gap-lg">
+        <a href="#syarat" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">Syarat &amp; Ketentuan</span>
+        </a>
+        <a href="#privasi" class="font-label text-label-sm text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">
+          <span data-design-text-token="label-sm">Kebijakan Privasi</span>
+        </a>
+      </div>
+
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" onclick="toggleThemeMode()" aria-label="Ganti tema terang atau gelap" class="inline-flex items-center justify-center w-9 h-9 rounded bg-light-surface-elevated dark:bg-dark-surface-elevated text-light-text-secondary dark:text-dark-text-secondary border border-light-border-hairline dark:border-dark-border-hairline hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change cursor-pointer">
+        <span id="theme-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    function togglePasswordVisibility() {
+      var input = document.getElementById('input-password');
+      var icon = document.getElementById('eye-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    function toggleThemeMode() {
+      var html = document.documentElement;
+      var icon = document.getElementById('theme-icon');
+      html.classList.toggle('dark');
+      icon.textContent = html.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+    }
+
+    function switchAuthTab(tabName) {
+      var tabs = ['masuk', 'daftar', 'kode'];
+      tabs.forEach(function (t) {
+        var btn = document.getElementById('tab-' + t);
+        var panel = document.getElementById('panel-' + t);
+        if (t === tabName) {
+          btn.setAttribute('aria-selected', 'true');
+          btn.classList.add('text-light-primary', 'dark:text-dark-primary', 'bg-light-surface-elevated', 'dark:bg-dark-surface-elevated', 'border-light-primary', 'dark:border-dark-primary');
+          btn.classList.remove('text-light-text-secondary', 'dark:text-dark-text-secondary', 'border-transparent');
+          panel.classList.remove('hidden');
+        } else {
+          btn.setAttribute('aria-selected', 'false');
+          btn.classList.remove('text-light-primary', 'dark:text-dark-primary', 'bg-light-surface-elevated', 'dark:bg-dark-surface-elevated', 'border-light-primary', 'dark:border-dark-primary');
+          btn.classList.add('text-light-text-secondary', 'dark:text-dark-text-secondary', 'border-transparent');
+          panel.classList.add('hidden');
+        }
+      });
+    }
+  </script>
+
+
+</body></html>

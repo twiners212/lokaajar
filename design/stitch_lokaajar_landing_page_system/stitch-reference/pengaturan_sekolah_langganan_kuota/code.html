@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan Sekolah — Langganan &amp; Kuota — LokaAjar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#1E40AF',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#1E3A8A',
+        'light-on-primary-hover': '#FFFFFF',
+        'light-primary-tint': '#EFF6FF',
+        'light-on-primary-tint': '#1E40AF',
+        'light-surface': '#FAF9F6',
+        'light-on-surface': '#111827',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#111827',
+        'light-surface-subtle': '#F1F3F7',
+        'light-on-surface-subtle': '#111827',
+        'light-text-secondary': '#4B5565',
+        'light-border-hairline': '#DDE2EC',
+        'light-outline': '#DDE2EC',
+        'light-success': '#047857',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECFDF5',
+        'light-on-success-container': '#047857',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFFBEB',
+        'light-on-warning-container': '#B45309',
+        'light-danger': '#B91C1C',
+        'light-on-danger': '#FFFFFF',
+        'light-danger-container': '#FEF2F2',
+        'light-on-danger-container': '#B91C1C',
+        'light-info': '#0369A1',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#F0F9FF',
+        'light-on-info-container': '#0369A1',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0F141E',
+        'dark-primary-hover': '#93C5FD',
+        'dark-on-primary-hover': '#0F141E',
+        'dark-primary-tint': '#172554',
+        'dark-on-primary-tint': '#93C5FD',
+        'dark-surface': '#0F141E',
+        'dark-on-surface': '#F3F5F9',
+        'dark-surface-elevated': '#171F2E',
+        'dark-on-surface-elevated': '#F3F5F9',
+        'dark-surface-subtle': '#1F293B',
+        'dark-on-surface-subtle': '#F3F5F9',
+        'dark-text-secondary': '#A7B4C9',
+        'dark-border-hairline': '#2D3A50',
+        'dark-outline': '#2D3A50',
+        'dark-success': '#34D399',
+        'dark-on-success': '#0F141E',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#0F141E',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FBBF24',
+        'dark-danger': '#FCA5A5',
+        'dark-on-danger': '#0F141E',
+        'dark-danger-container': '#7F1D1D',
+        'dark-on-danger-container': '#FEE2E2',
+        'dark-info': '#38BDF8',
+        'dark-on-info': '#0F141E',
+        'dark-info-container': '#0C4A6E',
+        'dark-on-info-container': '#3DBFF8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        'section': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'letterhead': ['"Instrument Serif"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'letterhead-serif': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Level 1 Global Topbar (56px height) -->
+    <header class="sticky top-0 z-30 h-14 bg-light-surface-elevated dark:bg-dark-surface-elevated border-b border-light-border-hairline dark:border-dark-border-hairline">
+      <div class="max-w-7xl mx-auto px-xl h-full flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md shrink-0">
+          <a href="#" class="flex items-center gap-sm">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect width="28" height="28" rx="6" fill="#1E40AF"></rect>
+              <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD"></rect>
+            </svg>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">LokaAjar</span>
+          </a>
+          <span class="hidden sm:inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-subtle border border-light-border-hairline font-label text-label-sm text-light-on-surface-subtle whitespace-nowrap" data-design-text-token="label-sm">
+            SMP Cahaya Nusantara
+          </span>
+        </div>
+
+        <nav aria-label="Pilar Ruang Kerja" class="hidden lg:flex items-center gap-lg">
+          <a href="#kurikulum" class="font-label text-label-md text-light-text-secondary hover:text-light-on-surface whitespace-nowrap"><span data-design-text-token="label-md">Kurikulum &amp; Dokumen</span></a>
+          <a href="#bank-soal" class="font-label text-label-md text-light-text-secondary hover:text-light-on-surface whitespace-nowrap"><span data-design-text-token="label-md">Bank Soal &amp; Ujian</span></a>
+          <a href="#analisis" class="font-label text-label-md text-light-text-secondary hover:text-light-on-surface whitespace-nowrap"><span data-design-text-token="label-md">Analisis &amp; Nilai</span></a>
+          <a href="#permainan" class="font-label text-label-md text-light-text-secondary hover:text-light-on-surface whitespace-nowrap"><span data-design-text-token="label-md">Permainan Kelas</span></a>
+        </nav>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" aria-label="Cari dokumen atau soal" class="hidden md:inline-flex items-center gap-sm px-sm py-xs rounded bg-light-surface-subtle border border-light-border-hairline text-light-text-secondary cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+            <kbd class="font-label text-label-sm px-xs rounded bg-light-surface-elevated border border-light-border-hairline text-light-on-surface">Ctrl+K</kbd>
+          </button>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint border border-light-border-hairline font-label text-label-sm tabular-nums whitespace-nowrap">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-sm">482/500 AI</span>
+          </span>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-light-surface-elevated border border-light-border-hairline font-label text-label-sm text-light-on-surface whitespace-nowrap">
+            Peran: Admin Sekolah
+            <span class="material-symbols-outlined text-label-md text-light-text-secondary" aria-hidden="true">expand_more</span>
+          </span>
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="Ganti tema terang atau gelap" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-elevated text-light-text-secondary border border-light-border-hairline cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="Menu profil Budi Santoso" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm cursor-pointer">BS</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Level 2 Contextual Sub-Tabs (44px height) -->
+    <nav aria-label="Pengaturan Sekolah" class="h-11 bg-light-surface-elevated dark:bg-dark-surface-elevated border-b border-light-border-hairline dark:border-dark-border-hairline">
+      <div class="max-w-7xl mx-auto px-xl h-full flex items-stretch gap-xl overflow-x-auto">
+        <a href="#identitas" class="inline-flex items-center font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap"><span data-design-text-token="label-md">Identitas &amp; Kop</span></a>
+        <a href="#guru-peran" class="inline-flex items-center font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap"><span data-design-text-token="label-md">Guru &amp; Peran</span></a>
+        <a href="#kelas-siswa" class="inline-flex items-center font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap"><span data-design-text-token="label-md">Kelas &amp; Siswa</span></a>
+        <a href="#langganan" aria-current="page" class="inline-flex items-center font-label text-label-md text-light-primary dark:text-dark-primary border-b-2 border-light-primary dark:border-dark-primary whitespace-nowrap"><span data-design-text-token="label-md">Langganan &amp; Kuota</span></a>
+        <a href="#privasi" class="inline-flex items-center font-label text-label-md text-light-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap"><span data-design-text-token="label-md">Privasi &amp; Data</span></a>
+      </div>
+    </nav>
+
+    <!-- Main Content: Langganan & Kuota -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-xl py-2xl flex flex-col gap-2xl">
+
+      <!-- Current Plan Summary Card -->
+      <section class="bg-light-surface-elevated border border-light-border-hairline rounded-md p-xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-center">
+        <div class="lg:col-span-6 flex flex-col gap-xs">
+          <div class="flex items-center gap-sm">
+            <span class="px-sm py-xs rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Langganan Aktif</span>
+            <span class="font-label text-label-sm text-light-text-secondary tabular-nums">Berlaku s.d. 30 Nov 2027</span>
+          </div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">
+            Paket Hemat · Rp990.000/tahun
+          </h1>
+          <p class="font-body text-body-md text-light-text-secondary tabular-nums" data-design-text-token="body-md">
+            ≤10 akun guru · Maks. 60 peserta ujian serentak · Di bawah batas Rp1 Juta BOS
+          </p>
+        </div>
+
+        <div class="lg:col-span-6 flex flex-col sm:flex-row sm:items-center justify-between gap-lg lg:border-l lg:border-light-border-hairline lg:pl-xl">
+          <div class="flex-1 flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-md text-light-on-surface">Kuota AI Bulanan</span>
+              <span class="font-label text-label-sm text-light-text-secondary tabular-nums">482 / 500 tersisa</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-light-surface-subtle overflow-hidden">
+              <div class="h-full bg-light-primary rounded-full" style="width: 96%;"></div>
+            </div>
+          </div>
+
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center px-lg py-md rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover transition-colors duration-state-change cursor-pointer shrink-0 tabular-nums">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">+100 Unit AI (Rp25.000)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3 Tier Comparison Cards -->
+      <section class="flex flex-col gap-lg">
+        <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Pilihan Paket Sekolah</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-xl items-stretch">
+          <!-- Paket Hemat (Current) -->
+          <article class="h-full bg-light-surface-elevated border-2 border-light-primary rounded-md p-xl flex flex-col justify-between gap-lg">
+            <div class="flex flex-col gap-md">
+              <div class="flex items-center justify-between gap-sm">
+                <h3 class="font-title text-title-lg text-light-on-surface">Paket Hemat</h3>
+                <span class="px-sm py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint font-label text-label-sm">Aktif</span>
+              </div>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums">Rp990.000/tahun</p>
+              <ul class="flex flex-col gap-xs font-body text-body-md text-light-text-secondary tabular-nums">
+                <li>≤10 akun guru</li>
+                <li>500 unit AI/bulan</li>
+                <li>Maks. 60 peserta ujian serentak</li>
+              </ul>
+            </div>
+            <button type="button" disabled class="w-full px-lg py-sm rounded bg-light-surface-subtle text-light-text-secondary border border-light-border-hairline font-label text-label-md cursor-not-allowed">
+              Paket Saat Ini
+            </button>
+          </article>
+
+          <!-- Paket Standar -->
+          <article class="h-full bg-light-surface-elevated border border-light-border-hairline rounded-md p-xl flex flex-col justify-between gap-lg">
+            <div class="flex flex-col gap-md">
+              <h3 class="font-title text-title-lg text-light-on-surface">Paket Standar</h3>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums">Rp1.990.000/tahun</p>
+              <ul class="flex flex-col gap-xs font-body text-body-md text-light-text-secondary tabular-nums">
+                <li>≤25 akun guru</li>
+                <li>1.500 unit AI/bulan</li>
+                <li>Maks. 200 peserta ujian serentak</li>
+              </ul>
+            </div>
+            <button type="button" class="w-full px-lg py-sm rounded bg-light-surface-elevated text-light-primary border border-light-border-hairline hover:bg-light-surface-subtle font-label text-label-md transition-colors duration-state-change cursor-pointer">
+              Naik ke Paket Standar
+            </button>
+          </article>
+
+          <!-- Paket Sekolah Besar -->
+          <article class="h-full bg-light-surface-elevated border border-light-border-hairline rounded-md p-xl flex flex-col justify-between gap-lg">
+            <div class="flex flex-col gap-md">
+              <h3 class="font-title text-title-lg text-light-on-surface">Paket Sekolah Besar</h3>
+              <p class="font-headline text-headline-lg text-light-on-surface tabular-nums">Rp3.490.000/tahun</p>
+              <ul class="flex flex-col gap-xs font-body text-body-md text-light-text-secondary tabular-nums">
+                <li>≤50 akun guru</li>
+                <li>3.500 unit AI/bulan</li>
+                <li>Maks. 500 peserta ujian serentak</li>
+              </ul>
+            </div>
+            <button type="button" class="w-full px-lg py-sm rounded bg-light-surface-elevated text-light-primary border border-light-border-hairline hover:bg-light-surface-subtle font-label text-label-md transition-colors duration-state-change cursor-pointer">
+              Naik ke Paket Besar
+            </button>
+          </article>
+        </div>
+      </section>
+
+      <!-- Transaction History Table -->
+      <section class="flex flex-col gap-md">
+        <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">Riwayat Transaksi &amp; Dokumen SPJ</h2>
+        <div class="w-full overflow-x-auto bg-light-surface-elevated border border-light-border-hairline rounded-md">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-light-surface-subtle border-b border-light-border-hairline">
+                <th scope="col" class="px-xl py-md font-label text-label-md text-light-on-surface-subtle">Tanggal</th>
+                <th scope="col" class="px-xl py-md font-label text-label-md text-light-on-surface-subtle">Keterangan</th>
+                <th scope="col" class="px-xl py-md font-label text-label-md text-light-on-surface-subtle">Nominal</th>
+                <th scope="col" class="px-xl py-md font-label text-label-md text-light-on-surface-subtle">Status</th>
+                <th scope="col" class="px-xl py-md font-label text-label-md text-light-on-surface-subtle text-right">Dokumen</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-border-hairline">
+              <tr>
+                <td class="px-xl py-lg font-label text-label-md text-light-text-secondary tabular-nums">01 Des 2026</td>
+                <td class="px-xl py-lg font-title text-title-md text-light-on-surface">Langganan Tahunan Paket Hemat (2026–2027)</td>
+                <td class="px-xl py-lg font-body text-body-md text-light-on-surface tabular-nums">Rp990.000</td>
+                <td class="px-xl py-lg">
+                  <span class="inline-flex items-center px-sm py-xs rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Lunas</span>
+                </td>
+                <td class="px-xl py-lg text-right">
+                  <div class="inline-flex items-center gap-sm">
+                    <button type="button" class="px-md py-xs rounded border border-light-border-hairline bg-light-surface-elevated hover:bg-light-surface-subtle font-label text-label-sm text-light-on-surface cursor-pointer">Unduh Invoice PDF</button>
+                    <button type="button" class="px-md py-xs rounded border border-light-border-hairline bg-light-surface-elevated hover:bg-light-surface-subtle font-label text-label-sm text-light-primary cursor-pointer">Unduh Kwitansi SPJ</button>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="px-xl py-lg font-label text-label-md text-light-text-secondary tabular-nums">15 Nov 2026</td>
+                <td class="px-xl py-lg font-title text-title-md text-light-on-surface">Top-up +100 Unit AI</td>
+                <td class="px-xl py-lg font-body text-body-md text-light-on-surface tabular-nums">Rp25.000</td>
+                <td class="px-xl py-lg">
+                  <span class="inline-flex items-center px-sm py-xs rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Lunas</span>
+                </td>
+                <td class="px-xl py-lg text-right">
+                  <div class="inline-flex items-center gap-sm">
+                    <button type="button" class="px-md py-xs rounded border border-light-border-hairline bg-light-surface-elevated hover:bg-light-surface-subtle font-label text-label-sm text-light-on-surface cursor-pointer">Unduh Invoice PDF</button>
+                    <button type="button" class="px-md py-xs rounded border border-light-border-hairline bg-light-surface-elevated hover:bg-light-surface-subtle font-label text-label-sm text-light-primary cursor-pointer">Unduh Kwitansi SPJ</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

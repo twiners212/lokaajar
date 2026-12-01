@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan Sekolah — Identitas &amp; Kop — LokaAjar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#1E40AF',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#1E3A8A',
+        'light-on-primary-hover': '#FFFFFF',
+        'light-primary-tint': '#EFF6FF',
+        'light-on-primary-tint': '#1E40AF',
+        'light-surface': '#FAF9F6',
+        'light-on-surface': '#111827',
+        'light-surface-elevated': '#FFFFFF',
+        'light-on-surface-elevated': '#111827',
+        'light-surface-subtle': '#F1F3F7',
+        'light-on-surface-subtle': '#111827',
+        'light-text-secondary': '#4B5565',
+        'light-border-hairline': '#DDE2EC',
+        'light-outline': '#DDE2EC',
+        'light-success': '#047857',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#ECFDF5',
+        'light-on-success-container': '#047857',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFFBEB',
+        'light-on-warning-container': '#B45309',
+        'light-danger': '#B91C1C',
+        'light-on-danger': '#FFFFFF',
+        'light-danger-container': '#FEF2F2',
+        'light-on-danger-container': '#B91C1C',
+        'light-info': '#0369A1',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#F0F9FF',
+        'light-on-info-container': '#0369A1',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0F141E',
+        'dark-primary-hover': '#93C5FD',
+        'dark-on-primary-hover': '#0F141E',
+        'dark-primary-tint': '#172554',
+        'dark-on-primary-tint': '#93C5FD',
+        'dark-surface': '#0F141E',
+        'dark-on-surface': '#F3F5F9',
+        'dark-surface-elevated': '#171F2E',
+        'dark-on-surface-elevated': '#F3F5F9',
+        'dark-surface-subtle': '#1F293B',
+        'dark-on-surface-subtle': '#F3F5F9',
+        'dark-text-secondary': '#A7B4C9',
+        'dark-border-hairline': '#2D3A50',
+        'dark-outline': '#2D3A50',
+        'dark-success': '#34D399',
+        'dark-on-success': '#0F141E',
+        'dark-success-container': '#064E3B',
+        'dark-on-success-container': '#34D399',
+        'dark-warning': '#FBBF24',
+        'dark-on-warning': '#0F141E',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FBBF24',
+        'dark-danger': '#FCA5A5',
+        'dark-on-danger': '#0F141E',
+        'dark-danger-container': '#7F1D1D',
+        'dark-on-danger-container': '#FEE2E2',
+        'dark-info': '#38BDF8',
+        'dark-on-info': '#0F141E',
+        'dark-info-container': '#0C4A6E',
+        'dark-on-info-container': '#3DBFF8',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+        'section': '64px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'letterhead': ['"Instrument Serif"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'letterhead-serif': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Level 1 Global Topbar (56px height, #FFFFFF, 1px bottom border #DDE2EC) -->
+    <header class="sticky top-0 z-30 h-14 bg-light-surface-elevated dark:bg-dark-surface-elevated border-b border-light-border-hairline dark:border-dark-border-hairline">
+      <div class="max-w-7xl mx-auto px-xl h-full flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md shrink-0">
+          <a href="#" class="flex items-center gap-sm">
+            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <rect width="28" height="28" rx="6" fill="#1E40AF"></rect>
+              <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD"></rect>
+            </svg>
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">LokaAjar</span>
+          </a>
+          <span class="hidden sm:inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border-hairline dark:border-dark-border-hairline font-label text-label-sm text-light-on-surface-subtle dark:text-dark-on-surface-subtle whitespace-nowrap" data-design-text-token="label-sm">
+            SMP Cahaya Nusantara
+          </span>
+        </div>
+
+        <nav aria-label="Pilar Ruang Kerja" class="hidden lg:flex items-center gap-lg">
+          <a href="#kurikulum" class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface whitespace-nowrap"><span data-design-text-token="label-md">Kurikulum &amp; Dokumen</span></a>
+          <a href="#bank-soal" class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface whitespace-nowrap"><span data-design-text-token="label-md">Bank Soal &amp; Ujian</span></a>
+          <a href="#analisis" class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface whitespace-nowrap"><span data-design-text-token="label-md">Analisis &amp; Nilai</span></a>
+          <a href="#permainan" class="font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface whitespace-nowrap"><span data-design-text-token="label-md">Permainan Kelas</span></a>
+        </nav>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" aria-label="Cari dokumen atau soal" class="hidden md:inline-flex items-center gap-sm px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border-hairline dark:border-dark-border-hairline text-light-text-secondary cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+            <kbd class="font-label text-label-sm px-xs rounded bg-light-surface-elevated border border-light-border-hairline text-light-on-surface">Ctrl+K</kbd>
+          </button>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-primary-tint text-light-on-primary-tint border border-light-border-hairline font-label text-label-sm tabular-nums whitespace-nowrap">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-sm">482/500 AI</span>
+          </span>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-light-surface-elevated border border-light-border-hairline font-label text-label-sm text-light-on-surface whitespace-nowrap">
+            Peran: Admin Sekolah
+            <span class="material-symbols-outlined text-label-md text-light-text-secondary" aria-hidden="true">expand_more</span>
+          </span>
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="Ganti tema terang atau gelap" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface-elevated text-light-text-secondary border border-light-border-hairline cursor-pointer">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+          </button>
+          <button type="button" aria-label="Menu profil Budi Santoso" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm cursor-pointer">BS</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Level 2 Contextual Sub-Tabs (44px height, #FFFFFF, 1px bottom border) -->
+    <nav aria-label="Pengaturan Sekolah" class="h-11 bg-light-surface-elevated dark:bg-dark-surface-elevated border-b border-light-border-hairline dark:border-dark-border-hairline">
+      <div class="max-w-7xl mx-auto px-xl h-full flex items-stretch gap-xl overflow-x-auto">
+        <a href="#identitas" aria-current="page" class="inline-flex items-center font-label text-label-md text-light-primary dark:text-dark-primary border-b-2 border-light-primary dark:border-dark-primary whitespace-nowrap">
+          <span data-design-text-token="label-md">Identitas &amp; Kop</span>
+        </a>
+        <a href="#guru-peran" class="inline-flex items-center font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap">
+          <span data-design-text-token="label-md">Guru &amp; Peran</span>
+        </a>
+        <a href="#kelas-siswa" class="inline-flex items-center font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap">
+          <span data-design-text-token="label-md">Kelas &amp; Siswa</span>
+        </a>
+        <a href="#langganan" class="inline-flex items-center font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap">
+          <span data-design-text-token="label-md">Langganan &amp; Kuota</span>
+        </a>
+        <a href="#privasi" class="inline-flex items-center font-label text-label-md text-light-text-secondary dark:text-dark-text-secondary hover:text-light-on-surface border-b-2 border-transparent whitespace-nowrap">
+          <span data-design-text-token="label-md">Privasi &amp; Data</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Main Content: 2-Column Split Layout -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-xl py-2xl flex flex-col gap-xl">
+      <header>
+        <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">
+          Identitas Sekolah &amp; Kop Surat Resmi
+        </h1>
+        <p class="font-body text-body-md text-light-text-secondary dark:text-dark-text-secondary" data-design-text-token="body-md">
+          Data ini otomatis diisikan ke setiap unduhan Word/PDF Prota, RPM, Berita Acara Ujian, dan Analisis Butir Soal.
+        </p>
+      </header>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-2xl items-start">
+        <!-- Left Form -->
+        <section class="lg:col-span-6 bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline rounded-md p-xl">
+          <form class="flex flex-col gap-lg" onsubmit="event.preventDefault();">
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Nama Sekolah</span>
+              <input type="text" value="SMP Cahaya Nusantara" class="w-full px-md py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">NPSN</span>
+                <input type="text" value="20403185" class="w-full px-md py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </label>
+
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Tahun Ajaran Aktif</span>
+                <select class="w-full px-md py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+                  <option value="2026/2027" selected>2026/2027 (Semester Ganjil)</option>
+                  <option value="2025/2026">2025/2026 (Semester Genap)</option>
+                </select>
+              </label>
+            </div>
+
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Alamat Sekolah</span>
+              <input type="text" value="Jl. Kaliurang Km 5,5, Sleman, DI Yogyakarta 55281" class="w-full px-md py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Nama Kepala Sekolah</span>
+                <input type="text" value="Drs. H. Hendra Wijaya, M.Pd." class="w-full px-md py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </label>
+
+              <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+                <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">NIP Kepala Sekolah</span>
+                <input type="text" value="19680514 199403 1 004" class="w-full px-md py-md rounded bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border-hairline dark:border-dark-border-hairline text-light-on-surface font-body text-body-md tabular-nums focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none">
+              </label>
+            </div>
+
+            <!-- Logo upload -->
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Logo Sekolah (Kop Surat)</span>
+              <div class="flex items-center justify-between gap-md p-md rounded border border-light-border-hairline dark:border-dark-border-hairline bg-light-surface-subtle dark:bg-dark-surface-subtle">
+                <div class="flex items-center gap-md">
+                  <div class="w-12 h-12 rounded bg-light-surface-elevated border border-light-border-hairline flex items-center justify-center">
+                    <span class="material-symbols-outlined text-headline-md text-light-primary" aria-hidden="true">school</span>
+                  </div>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-md text-light-on-surface">logo_smp_cahaya.png</span>
+                    <span class="font-label text-label-sm text-light-text-secondary tabular-nums">PNG / SVG · Maks. 2 MB</span>
+                  </div>
+                </div>
+                <button type="button" class="px-md py-sm rounded bg-light-surface-elevated border border-light-border-hairline font-label text-label-md text-light-on-surface hover:bg-light-surface transition-colors duration-state-change cursor-pointer">
+                  Unggah Logo
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-sm">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center px-xl py-md rounded bg-light-primary text-light-on-primary hover:bg-light-primary-hover transition-colors duration-state-change cursor-pointer">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Simpan Identitas Sekolah</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right Column: Live A4 Print-Style Letterhead Preview using Instrument Serif -->
+        <aside class="lg:col-span-6 flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-light-text-secondary" data-design-text-token="label-md">Pratinjau Kop Surat A4 (Cetak PDF)</span>
+            <span class="px-sm py-xs rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Siap Cetak</span>
+          </div>
+
+          <!-- A4 Paper Container -->
+          <div class="bg-light-surface-elevated border border-light-border-hairline rounded-md p-2xl flex flex-col gap-xl">
+            <!-- Formal School Letterhead Header -->
+            <div class="flex items-center gap-lg pb-lg border-b-2 border-light-on-surface">
+              <div class="w-16 h-16 rounded border border-light-border-hairline bg-light-surface-subtle flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-display-lg-mobile text-light-primary" aria-hidden="true">school</span>
+              </div>
+              <div class="flex-1 text-center">
+                <p class="font-letterhead text-label-lg text-light-text-secondary tracking-wide">
+                  YAYASAN PENDIDIKAN CAHAYA NUSANTARA
+                </p>
+                <h2 class="font-letterhead text-headline-lg text-light-on-surface" data-design-text-token="letterhead-serif">
+                  SMP CAHAYA NUSANTARA
+                </h2>
+                <p class="font-body text-label-sm text-light-text-secondary tabular-nums">
+                  NPSN: 20403185 · Jl. Kaliurang Km 5,5, Sleman, DI Yogyakarta 55281
+                </p>
+              </div>
+            </div>
+
+            <!-- Sample Print Body -->
+            <div class="flex flex-col gap-md">
+              <div class="text-center">
+                <p class="font-title text-title-md text-light-on-surface">BERITA ACARA &amp; ANALISIS BUTIR SOAL</p>
+                <p class="font-label text-label-sm text-light-text-secondary tabular-nums">Tahun Ajaran 2026/2027 · Semester Ganjil</p>
+              </div>
+
+              <div class="border border-light-border-hairline rounded p-md bg-light-surface flex flex-col gap-xs font-label text-label-sm text-light-text-secondary tabular-nums">
+                <div class="flex justify-between">
+                  <span>Mata Pelajaran</span>
+                  <span class="text-light-on-surface">Ilmu Pengetahuan Alam (Fase D)</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>Jumlah Peserta</span>
+                  <span class="text-light-on-surface">32 Siswa (Kelas VIII-A)</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>Reliabilitas Tes (KR-20)</span>
+                  <span class="text-light-on-surface">0,84 (Tinggi)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Signature Block -->
+            <div class="pt-xl flex justify-end">
+              <div class="text-left flex flex-col gap-xs">
+                <p class="font-label text-label-sm text-light-text-secondary">Sleman, 1 Desember 2026</p>
+                <p class="font-label text-label-sm text-light-text-secondary mb-xl">Kepala Sekolah,</p>
+                <p class="font-title text-label-lg text-light-on-surface underline">Drs. H. Hendra Wijaya, M.Pd.</p>
+                <p class="font-label text-label-sm text-light-text-secondary tabular-nums">NIP. 19680514 199403 1 004</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+
+</body></html>
