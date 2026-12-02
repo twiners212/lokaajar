@@ -23,18 +23,18 @@
   --brand-on-tint: #1e40af;
 
   /* Semantic Status Tokens */
-  --status-success: #047857;
+  --status-success: #065f46;
   --status-success-bg: #ecfdf5;
-  --status-success-fg: #047857;
-  --status-warning: #b45309;
+  --status-success-fg: #065f46;
+  --status-warning: #92400e;
   --status-warning-bg: #fffbeb;
-  --status-warning-fg: #b45309;
+  --status-warning-fg: #92400e;
   --status-danger: #b91c1c;
   --status-danger-bg: #fef2f2;
   --status-danger-fg: #b91c1c;
-  --status-info: #0369a1;
+  --status-info: #075985;
   --status-info-bg: #f0f9ff;
-  --status-info-fg: #0369a1;
+  --status-info-fg: #075985;
 
   /* shadcn/ui Variable Mapping */
   --background: var(--surface-canvas);
@@ -69,25 +69,25 @@
   --text-secondary: #a7b4c9;
 
   /* Brand & Action Tokens */
-  --brand-primary: #60a5fa;
+  --brand-primary: #7cb8ff;
   --brand-primary-hover: #93c5fd;
   --brand-primary-foreground: #0f141e;
   --brand-tint: #172554;
-  --brand-on-tint: #93c5fd;
+  --brand-on-tint: #bfdbfe;
 
   /* Semantic Status Tokens */
   --status-success: #34d399;
-  --status-success-bg: #064e3b;
-  --status-success-fg: #34d399;
+  --status-success-bg: #043b2c;
+  --status-success-fg: #6ee7b7;
   --status-warning: #fbbf24;
-  --status-warning-bg: #78350f;
-  --status-warning-fg: #fbbf24;
+  --status-warning-bg: #451a03;
+  --status-warning-fg: #fcd34d;
   --status-danger: #fca5a5;
   --status-danger-bg: #7f1d1d;
   --status-danger-fg: #fee2e2;
-  --status-info: #38bdf8;
-  --status-info-bg: #0c4a6e;
-  --status-info-fg: #38bdf8;
+  --status-info: #7dd3fc;
+  --status-info-bg: #082f49;
+  --status-info-fg: #7dd3fc;
 
   /* shadcn/ui Variable Mapping */
   --background: var(--surface-canvas);

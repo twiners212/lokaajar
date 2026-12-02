@@ -44,7 +44,12 @@ export function ComparisonSection() {
         </p>
       </div>
 
-      <div className="border-hairline bg-elevated w-full overflow-x-auto rounded-lg border">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Tabel perbandingan alur kerja"
+        className="border-hairline bg-elevated focus-visible:outline-ring w-full overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2"
+      >
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-hairline bg-subtle border-b">

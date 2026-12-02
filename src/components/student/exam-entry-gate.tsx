@@ -232,7 +232,7 @@ export function ExamEntryGate() {
             </div>
             <Link
               href="/ruang-ujian"
-              className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex min-h-10 shrink-0 items-center rounded-md px-3 text-xs font-semibold"
+              className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex min-h-11 shrink-0 items-center rounded-md px-3 text-xs font-semibold"
             >
               Lanjutkan
             </Link>
@@ -358,7 +358,7 @@ export function ExamEntryGate() {
                   setErrorMsg(null);
                   setErrorCode(null);
                 }}
-                className="text-brand cursor-pointer text-xs font-semibold underline"
+                className="text-brand inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-md px-2.5 text-xs font-semibold underline"
               >
                 Ganti Kode
               </button>
@@ -497,7 +497,7 @@ export function ExamEntryGate() {
                     setErrorMsg(null);
                     setErrorCode(null);
                   }}
-                  className="text-brand shrink-0 cursor-pointer text-xs font-semibold underline"
+                  className="text-brand inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md px-2.5 text-xs font-semibold underline"
                 >
                   Bukan saya?
                 </button>

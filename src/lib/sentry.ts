@@ -53,6 +53,9 @@ export function redactSentryEvent(event: ErrorEvent, _hint?: EventHint): ErrorEv
     if (req.data !== undefined) {
       req.data = redactPii(req.data);
     }
+    if (typeof req.url === "string") {
+      req.url = scrubSensitiveText(req.url);
+    }
     if (typeof req.query_string === "string") {
       req.query_string = scrubSensitiveText(req.query_string);
     }

@@ -195,10 +195,10 @@ export function TopWorkspaceNav({
           <button
             type="button"
             onClick={onOpenCommandPalette}
-            aria-label="Cari dokumen, referensi CP, atau pengaturan (Ctrl+K)"
             className="border-hairline bg-subtle text-text-secondary hover:text-text-primary hidden h-9 items-center gap-2 rounded-md border px-2.5 text-xs transition-colors duration-100 md:inline-flex"
           >
             <Search className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="sr-only">Cari dokumen, referensi CP, atau pengaturan </span>
             <kbd className="border-hairline bg-elevated text-text-primary rounded border px-1.5 py-0.5 text-[11px] font-medium">
               Ctrl+K
             </kbd>
@@ -266,11 +266,10 @@ export function TopWorkspaceNav({
 
           {/* Profile / Settings Menu */}
           <DropdownMenu>
-            <DropdownMenuTrigger
-              aria-label={`Menu profil ${context.user.name}`}
-              className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-100"
-            >
-              {getUserInitials(context.user.name)}
+            <DropdownMenuTrigger className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-100">
+              <span className="sr-only">Menu profil {context.user.name} (</span>
+              <span>{getUserInitials(context.user.name)}</span>
+              <span className="sr-only">)</span>
             </DropdownMenuTrigger>
 
             <DropdownMenuContent align="end" className="w-64">
