@@ -1,4 +1,7 @@
+import { and, eq } from "drizzle-orm";
 import { createClient } from "@supabase/supabase-js";
+import { withTenantContext } from "../../db";
+import { authUsers, examSessions, tenantMemberships, tenants } from "../../db/schema";
 import { getEnv } from "../../lib/env";
 import { logger } from "../../lib/logger";
 import {
@@ -7,8 +10,16 @@ import {
   MAX_LETTERHEAD_LOGO_BYTES,
 } from "../../lib/storage";
 import { getCurriculumDocument } from "../curriculum-admin/service";
+import { getExamSessionAnalysis } from "../psychometrics-ctt/service";
 import type { VerifiedStaffContext } from "../identity-tenant/session-guard";
 import { exportCurriculumToDocx } from "./docx-exporter";
+import {
+  buildExamAnalysisExportFilename,
+  EXAM_ANALYSIS_MIME_TYPES,
+  generateExamAnalysisPdf,
+  generateExamAnalysisXlsx,
+  type ExamAnalysisExportFormat,
+} from "./exam-analysis-export";
 import { exportCurriculumToPdf } from "./pdf-exporter";
 import {
   buildSafeExportFilename,
@@ -22,6 +33,23 @@ import {
 export * from "./types";
 export { exportCurriculumToDocx } from "./docx-exporter";
 export { exportCurriculumToPdf, PDF_MARGIN_20MM_PT } from "./pdf-exporter";
+export {
+  generateExamPrintPdf,
+  type ExamPrintParticipantRow,
+  type ExamPrintPdfInput,
+  type ExamPrintProctorLogRow,
+} from "./exam-print-pdf";
+export {
+  buildExamAnalysisExportFilename,
+  EXAM_ANALYSIS_EXPORT_FORMATS,
+  EXAM_ANALYSIS_MIME_TYPES,
+  generateExamAnalysisPdf,
+  generateExamAnalysisXlsx,
+  type ExamAnalysisExportFormat,
+  type ExamAnalysisExportInput,
+  type ExamAnalysisExportSchoolMeta,
+  type HydratedExamSessionAnalysis,
+} from "./exam-analysis-export";
 
 export type DocumentLogoLoader = (
   tenantId: string,
@@ -142,6 +170,101 @@ export async function exportCurriculumDocumentById(
     buffer,
     filename: buildSafeExportFilename(document, format),
     mimeType: DOCUMENT_EXPORT_MIME_TYPES[format],
+    format,
+  };
+}
+
+export interface ExportedExamAnalysisFile {
+  buffer: Buffer;
+  filename: string;
+  mimeType: string;
+  format: ExamAnalysisExportFormat;
+}
+
+/**
+ * Exports deterministic CTT psychometrics & KKTP mastery report for an exam session
+ * as an A4 letterhead `.pdf` or multi-sheet `.xlsx` (`FR-014`, `SEC-004`).
+ */
+export async function exportExamSessionAnalysis(
+  staff: VerifiedStaffContext,
+  sessionId: string,
+  format: ExamAnalysisExportFormat
+): Promise<ExportedExamAnalysisFile> {
+  const analysisData = await getExamSessionAnalysis(staff, sessionId);
+
+  const schoolMeta = await withTenantContext(staff.tenantId, async (tx) => {
+    const [row] = await tx
+      .select({
+        tenant_name: tenants.name,
+        tenant_address: tenants.address,
+        tenant_npsn: tenants.npsn,
+        principal_name: tenants.principal_name,
+        principal_nip: tenants.principal_nip,
+        letterhead_logo_path: tenants.letterhead_logo_path,
+        teacher_name: authUsers.name,
+        created_by: examSessions.created_by,
+      })
+      .from(examSessions)
+      .innerJoin(tenants, eq(tenants.id, examSessions.tenant_id))
+      .leftJoin(authUsers, eq(authUsers.id, examSessions.created_by))
+      .where(and(eq(examSessions.id, sessionId), eq(examSessions.tenant_id, staff.tenantId)))
+      .limit(1);
+
+    let teacherNip: string | null = null;
+    if (row?.created_by) {
+      const [membership] = await tx
+        .select({ nip_or_id: tenantMemberships.nip_or_id })
+        .from(tenantMemberships)
+        .where(
+          and(
+            eq(tenantMemberships.tenant_id, staff.tenantId),
+            eq(tenantMemberships.user_id, row.created_by)
+          )
+        )
+        .limit(1);
+      teacherNip = membership?.nip_or_id ?? null;
+    }
+
+    return {
+      name: row?.tenant_name ?? "Satuan Pendidikan",
+      address: row?.tenant_address ?? null,
+      npsn: row?.tenant_npsn ?? null,
+      principal_name: row?.principal_name ?? null,
+      principal_nip: row?.principal_nip ?? null,
+      letterhead_logo_path: row?.letterhead_logo_path ?? null,
+      teacher_name: row?.teacher_name ?? staff.name,
+      teacher_nip: teacherNip,
+    };
+  });
+
+  const logoBytes = await loadTenantLetterheadLogoBytes(
+    staff.tenantId,
+    schoolMeta.letterhead_logo_path
+  );
+
+  const exportInput = {
+    school: {
+      name: schoolMeta.name,
+      address: schoolMeta.address,
+      npsn: schoolMeta.npsn,
+      principal_name: schoolMeta.principal_name,
+      principal_nip: schoolMeta.principal_nip,
+      teacher_name: schoolMeta.teacher_name,
+      teacher_nip: schoolMeta.teacher_nip,
+      logoBytes,
+    },
+    data: analysisData,
+  };
+
+  const buffer =
+    format === "xlsx"
+      ? await generateExamAnalysisXlsx(exportInput)
+      : await generateExamAnalysisPdf(exportInput);
+
+  return {
+    buffer,
+    filename: buildExamAnalysisExportFilename(analysisData.exam_session.title, format),
+    mimeType: EXAM_ANALYSIS_MIME_TYPES[format],
     format,
   };
 }

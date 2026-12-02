@@ -397,4 +397,19 @@ export const studentExamSubmitSchema = z
 
 export type StudentExamSubmitInput = z.infer<typeof studentExamSubmitSchema>;
 
+export const EXAM_PRINT_DOCS = [
+  "participant_cards",
+  "attendance_sheet",
+  "minutes_berita_acara",
+] as const;
+export type ExamPrintDocType = (typeof EXAM_PRINT_DOCS)[number];
+
+export const examPrintQuerySchema = z
+  .object({
+    doc: z.enum(EXAM_PRINT_DOCS).default("minutes_berita_acara"),
+  })
+  .strict();
+
+export type ExamPrintQueryInput = z.infer<typeof examPrintQuerySchema>;
+
 export { parseDateOrDatetimeToUtcDate };

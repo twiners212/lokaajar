@@ -8,13 +8,16 @@ import {
   ArrowRight,
   BarChart3,
   BookOpen,
+  CalendarCheck,
   ClipboardCheck,
+  FileSpreadsheet,
   FileText,
   Gamepad2,
   Info,
   Library,
   MonitorCheck,
   Settings,
+  ShieldCheck,
   Users,
 } from "lucide-react";
 
@@ -60,12 +63,12 @@ const PILAR_INFO_MAP: Record<string, { title: string; description: string }> = {
   "bank-soal": {
     title: "Pilar Bank Soal & Ujian",
     description:
-      "Kelola Bank Soal 4 tipe di /bank-soal dan atur sesi ujian kelas tahan sinyal beserta layar pantau pengawas di /ujian. Orkestrasi PTS/PAS terpadu hadir pada Milestone M5.",
+      "Kelola Bank Soal 4 tipe di /bank-soal, atur Ujian Kelas di /ujian, dan kelola orkestrasi PTS/PAS terpadu di /ujian/pts-pas.",
   },
   analisis: {
     title: "Pilar Analisis & Nilai",
     description:
-      "Analisis Butir Soal (CTT), koreksi esai manual, Buku Nilai, presensi kelas, dan ekspor format e-Rapor tersedia mulai Milestone M5.",
+      "Buka Analisis Butir Soal (CTT) & koreksi esai manual di /analisis, Buku Nilai & e-Rapor di /nilai, serta Presensi Kelas di /nilai/presensi.",
   },
   permainan: {
     title: "Pilar Permainan Kelas",
@@ -256,7 +259,7 @@ export function TaskHubView() {
         </Link>
 
         <Link
-          href={isAdmin ? "/pengaturan?tab=kelas-siswa" : "/beranda?pilar=analisis"}
+          href="/analisis"
           className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
         >
           <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
@@ -265,7 +268,7 @@ export function TaskHubView() {
           <div className="flex flex-col gap-1">
             <h2 className="text-text-primary text-[15px] font-semibold">Analisis &amp; Nilai</h2>
             <p className="text-text-secondary text-xs">
-              Psikometri CTT, KKTP mapel, dan ekspor e-Rapor
+              Psikometri CTT, Buku Nilai, Presensi Kelas, &amp; ekspor e-Rapor
             </p>
           </div>
         </Link>
@@ -314,6 +317,13 @@ export function TaskHubView() {
                     <span>Bank Soal</span>
                   </Link>
                 )}
+                <Link
+                  href="/ujian/pts-pas"
+                  className="text-text-secondary hover:text-brand inline-flex items-center gap-1 text-xs font-medium hover:underline"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>PTS/PAS Sekolah</span>
+                </Link>
                 <Link
                   href="/ujian"
                   className="text-brand inline-flex items-center gap-1 text-xs font-semibold hover:underline"
@@ -405,6 +415,95 @@ export function TaskHubView() {
                   </div>
                 </div>
               )}
+            </CardContent>
+          </Card>
+
+          {/* Analisis, Buku Nilai & Presensi Quick Access */}
+          <Card>
+            <CardHeader className="border-hairline flex flex-col justify-between gap-2 space-y-0 border-b px-5 py-4 sm:flex-row sm:items-center">
+              <CardTitle className="text-base font-semibold">
+                Pintasan Evaluasi, Nilai &amp; Presensi
+              </CardTitle>
+              <Link
+                href="/nilai"
+                className="text-brand inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+              >
+                <span>Buka Buku Nilai</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
+              <Link
+                href="/ujian/pts-pas"
+                className="border-hairline bg-subtle/40 hover:border-brand flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <ShieldCheck className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-text-primary truncate text-sm font-semibold">
+                      PTS/PAS Sekolah
+                    </p>
+                    <p className="text-text-secondary truncate text-xs">
+                      Ruang, token, &amp; cetak Berita Acara
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="text-text-secondary h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+
+              <Link
+                href="/analisis"
+                className="border-hairline bg-subtle/40 hover:border-brand flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <BarChart3 className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-text-primary truncate text-sm font-semibold">
+                      Analisis Butir Soal
+                    </p>
+                    <p className="text-text-secondary truncate text-xs">
+                      Koreksi esai, CTT (P/D), &amp; remedial KKTP
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="text-text-secondary h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+
+              <Link
+                href="/nilai"
+                className="border-hairline bg-subtle/40 hover:border-brand flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <FileSpreadsheet className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-text-primary truncate text-sm font-semibold">
+                      Buku Nilai &amp; e-Rapor
+                    </p>
+                    <p className="text-text-secondary truncate text-xs">
+                      Grid nilai, tarik ujian, &amp; ekspor Excel
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="text-text-secondary h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
+
+              <Link
+                href="/nilai/presensi"
+                className="border-hairline bg-subtle/40 hover:border-brand flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <CalendarCheck className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-text-primary truncate text-sm font-semibold">
+                      Presensi Kelas
+                    </p>
+                    <p className="text-text-secondary truncate text-xs">
+                      Kehadiran H/S/I/A &amp; persentase semester
+                    </p>
+                  </div>
+                </div>
+                <ArrowRight className="text-text-secondary h-4 w-4 shrink-0" aria-hidden="true" />
+              </Link>
             </CardContent>
           </Card>
 

@@ -3,15 +3,19 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
+  BarChart3,
   BookOpen,
   Building2,
+  CalendarCheck,
   ClipboardCheck,
+  FileSpreadsheet,
   FileText,
   Home,
   Library,
   MonitorCheck,
   Search,
   Settings,
+  ShieldCheck,
   Users,
   GraduationCap,
   CornerDownLeft,
@@ -27,7 +31,12 @@ interface CommandItem {
   label: string;
   description: string;
   href: string;
-  group: "Navigasi Utama" | "Kurikulum" | "Bank Soal & Ujian" | "Pengaturan Sekolah";
+  group:
+    | "Navigasi Utama"
+    | "Kurikulum"
+    | "Bank Soal & Ujian"
+    | "Analisis & Nilai"
+    | "Pengaturan Sekolah";
   keywords: string;
   icon: React.ComponentType<{ className?: string }>;
   adminOnly?: boolean;
@@ -90,6 +99,47 @@ const COMMAND_ITEMS: readonly CommandItem[] = [
     group: "Bank Soal & Ujian",
     keywords: "ujian kelas sesi pantau pengawas proktor kode pin qr token 3-strike strict mode",
     icon: MonitorCheck,
+  },
+  {
+    id: "pts-pas-sekolah",
+    label: "PTS/PAS Sekolah",
+    description:
+      "Orkestrasi ruang PTS/PAS, rotasi token 6 karakter, & cetak Kartu Peserta/Daftar Hadir/Berita Acara",
+    href: "/ujian/pts-pas",
+    group: "Bank Soal & Ujian",
+    keywords:
+      "pts pas sekolah orkestrasi ruang pengawas token kartu peserta daftar hadir berita acara",
+    icon: ShieldCheck,
+  },
+  {
+    id: "analisis-butir",
+    label: "Analisis Butir Soal (CTT & Koreksi Esai)",
+    description:
+      "Rekap nilai ujian, koreksi esai manual, tingkat kesukaran P, daya beda D, & remedial KKTP",
+    href: "/analisis",
+    group: "Analisis & Nilai",
+    keywords: "analisis butir soal ctt psikometri kr20 alpha koreksi esai remedial kktp pengecoh",
+    icon: BarChart3,
+  },
+  {
+    id: "buku-nilai",
+    label: "Buku Nilai & e-Rapor",
+    description:
+      "Grid nilai per kelas & mapel, tarik nilai ujian online, & ekspor Excel format e-Rapor",
+    href: "/nilai",
+    group: "Analisis & Nilai",
+    keywords: "buku nilai erapor e-rapor rapor spreadsheet kolom bobot kktp excel ekspor",
+    icon: FileSpreadsheet,
+  },
+  {
+    id: "presensi-kelas",
+    label: "Presensi Kelas",
+    description:
+      "Catat kehadiran pertemuan (H/S/I/A), riwayat sesi, & persentase kehadiran semester",
+    href: "/nilai/presensi",
+    group: "Analisis & Nilai",
+    keywords: "presensi absensi kehadiran hadir sakit izin alpa pertemuan kelas",
+    icon: CalendarCheck,
   },
   {
     id: "settings-identitas",

@@ -380,3 +380,85 @@ export interface EssayAnswerPayload {
 
 export type ExamAnswerPayload =
   McqAnswerPayload | ShortAnswerPayload | MatchingAnswerPayload | EssayAnswerPayload;
+
+export const RELIABILITY_METHODS = ["KR20", "CRONBACH_ALPHA"] as const;
+export type ReliabilityMethod = (typeof RELIABILITY_METHODS)[number];
+
+export const RELIABILITY_PREDICATES = ["Sangat Tinggi", "Tinggi", "Cukup", "Rendah"] as const;
+export type ReliabilityPredicate = (typeof RELIABILITY_PREDICATES)[number];
+
+export const ITEM_DIFFICULTY_CATEGORIES = ["SUKAR", "SEDANG", "MUDAH"] as const;
+export type ItemDifficultyCategory = (typeof ITEM_DIFFICULTY_CATEGORIES)[number];
+
+export const ITEM_DISCRIMINATION_CATEGORIES = ["BAIK", "CUKUP", "REVISI_BURUK"] as const;
+export type ItemDiscriminationCategory = (typeof ITEM_DISCRIMINATION_CATEGORIES)[number];
+
+export const ITEM_RECOMMENDATIONS = ["REUSE", "FIX", "REPLACE"] as const;
+export type ItemRecommendation = (typeof ITEM_RECOMMENDATIONS)[number];
+
+export interface ItemDistractorMetricJson {
+  key: McqOptionKey;
+  count: number;
+  selection_pct: number;
+  is_correct: boolean;
+  is_effective_distractor: boolean | null;
+}
+
+export interface ExamItemMetricJson {
+  session_question_id: string;
+  source_question_id: string | null;
+  order_index: number;
+  question_type: QuestionType;
+  topic_tag: string;
+  weight: number;
+  difficulty_p: number;
+  difficulty_category: ItemDifficultyCategory;
+  discrimination_d: number;
+  discrimination_category: ItemDiscriminationCategory;
+  upper_correct_ratio: number;
+  lower_correct_ratio: number;
+  unanswered_count: number;
+  unanswered_pct: number;
+  distractors: ItemDistractorMetricJson[] | null;
+  all_distractors_effective: boolean | null;
+  ineffective_distractor_keys: McqOptionKey[] | null;
+  recommendation: ItemRecommendation;
+  recommendation_reasons: string[];
+}
+
+export interface TopicMasteryItemJson {
+  topic_tag: string;
+  question_count: number;
+  total_weight: number;
+  avg_mastery_pct: number | null;
+  mastered_student_count: number;
+  remedial_student_count: number;
+}
+
+export interface StudentKktpRecordJson {
+  student_id: string;
+  attempt_id: string;
+  final_score_100: number;
+  mastered_topics: string[];
+  unmastered_topics: string[];
+}
+
+export interface PendingEssayStudentJson {
+  student_id: string;
+  attempt_id: string;
+  auto_score: number;
+}
+
+export interface ExamTopicMasteryJson {
+  kktp_threshold: number;
+  topics: TopicMasteryItemJson[];
+  tuntas_students: StudentKktpRecordJson[];
+  remedial_students: StudentKktpRecordJson[];
+  pending_essay_students: PendingEssayStudentJson[];
+}
+
+export const GRADEBOOK_CATEGORIES = ["HARIAN", "TUGAS", "SUMATIF", "PAS"] as const;
+export type GradebookCategory = (typeof GRADEBOOK_CATEGORIES)[number];
+
+export const ATTENDANCE_STATUSES = ["HADIR", "SAKIT", "IZIN", "ALPA"] as const;
+export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];

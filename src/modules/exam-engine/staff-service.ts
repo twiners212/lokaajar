@@ -18,6 +18,7 @@ import {
   subjects,
   tenantAuditLogs,
   tenantMemberships,
+  tenants,
 } from "../../db/schema";
 import type {
   ExamAttemptStatus,
@@ -30,9 +31,16 @@ import { sanitizePlainText } from "../../lib/sanitize";
 import { generateUuidV7, isValidUuid } from "../../lib/uuid";
 import { IdentityTenantError, type VerifiedStaffContext } from "../identity-tenant/session-guard";
 import {
+  generateExamPrintPdf,
+  loadTenantLetterheadLogoBytes,
+  type ExamPrintParticipantRow,
+  type ExamPrintProctorLogRow,
+} from "../document-export";
+import {
   parseDateOrDatetimeToUtcDate,
   type CreateExamEventInput,
   type CreateExamSessionInput,
+  type ExamPrintDocType,
   type ListExamEventsQueryInput,
   type ListExamSessionsQueryInput,
   type ProctorActionNoteInput,
@@ -1936,4 +1944,210 @@ export async function markExamStudentAbsent(
       marked_at: now.toISOString(),
     };
   });
+}
+
+/**
+ * `GET /api/v1/exam-sessions/:id/print?doc=participant_cards|attendance_sheet|minutes_berita_acara`
+ * Enforces strict PTS/PAS proctor room isolation (`FR-013`, `SEC-001`):
+ * a `PROCTOR` assigned to Room A can print ONLY Room A and receives `403 FORBIDDEN_ROLE` on Room B.
+ */
+export async function printExamSessionDocument(
+  context: VerifiedStaffContext,
+  sessionId: string,
+  docType: ExamPrintDocType
+): Promise<{
+  buffer: Buffer;
+  filename: string;
+  mimeType: "application/pdf";
+}> {
+  assertUuidParam(sessionId, "id", "ID sesi ujian");
+
+  const data = await withTenantContext(context.tenantId, async (tx) => {
+    const [sessionRow] = await tx
+      .select({
+        session: examSessions,
+        classroom_name: classrooms.name,
+        subject_name: subjects.name,
+        event_title: examEvents.title,
+        proctor_name: authUsers.name,
+        tenant_name: tenants.name,
+        tenant_address: tenants.address,
+        tenant_npsn: tenants.npsn,
+        principal_name: tenants.principal_name,
+        principal_nip: tenants.principal_nip,
+        letterhead_logo_path: tenants.letterhead_logo_path,
+      })
+      .from(examSessions)
+      .innerJoin(tenants, eq(tenants.id, examSessions.tenant_id))
+      .innerJoin(classrooms, eq(classrooms.id, examSessions.classroom_id))
+      .innerJoin(subjects, eq(subjects.id, examSessions.subject_id))
+      .leftJoin(examEvents, eq(examEvents.id, examSessions.exam_event_id))
+      .leftJoin(authUsers, eq(authUsers.id, examSessions.proctor_id))
+      .where(and(eq(examSessions.id, sessionId), eq(examSessions.tenant_id, context.tenantId)))
+      .limit(1);
+
+    if (!sessionRow) {
+      throw new IdentityTenantError("NOT_FOUND", "Sesi ujian tidak ditemukan.", 404);
+    }
+
+    assertSessionMonitorable(sessionRow.session, context);
+
+    let proctorNip: string | null = null;
+    if (sessionRow.session.proctor_id) {
+      const [proctorMembership] = await tx
+        .select({ nip_or_id: tenantMemberships.nip_or_id })
+        .from(tenantMemberships)
+        .where(
+          and(
+            eq(tenantMemberships.tenant_id, context.tenantId),
+            eq(tenantMemberships.user_id, sessionRow.session.proctor_id)
+          )
+        )
+        .limit(1);
+      proctorNip = proctorMembership?.nip_or_id ?? null;
+    }
+
+    const rosterStudents = await tx
+      .select({
+        id: students.id,
+        full_name: students.full_name,
+        student_number: students.student_number,
+      })
+      .from(students)
+      .where(
+        and(
+          eq(students.tenant_id, context.tenantId),
+          eq(students.classroom_id, sessionRow.session.classroom_id),
+          eq(students.is_active, true)
+        )
+      )
+      .orderBy(asc(students.full_name));
+
+    const attemptRows = await tx
+      .select({
+        attempt: examAttempts,
+        full_name: students.full_name,
+        student_number: students.student_number,
+      })
+      .from(examAttempts)
+      .innerJoin(students, eq(students.id, examAttempts.student_id))
+      .where(
+        and(
+          eq(examAttempts.tenant_id, context.tenantId),
+          eq(examAttempts.exam_session_id, sessionId)
+        )
+      );
+
+    const attemptByStudentId = new Map(attemptRows.map((row) => [row.attempt.student_id, row]));
+    const seenStudentIds = new Set<string>();
+    const participants: ExamPrintParticipantRow[] = [];
+
+    for (const s of rosterStudents) {
+      seenStudentIds.add(s.id);
+      const att = attemptByStudentId.get(s.id)?.attempt;
+      participants.push({
+        student_id: s.id,
+        full_name: s.full_name,
+        student_number: s.student_number,
+        attempt_status: att?.status ?? "NOT_STARTED",
+        strike_count: att?.strike_count ?? 0,
+        total_away_seconds: att?.total_away_seconds ?? 0,
+        submitted_at: att?.submitted_at?.toISOString() ?? null,
+      });
+    }
+
+    for (const row of attemptRows) {
+      if (!seenStudentIds.has(row.attempt.student_id)) {
+        participants.push({
+          student_id: row.attempt.student_id,
+          full_name: row.full_name,
+          student_number: row.student_number,
+          attempt_status: row.attempt.status,
+          strike_count: row.attempt.strike_count,
+          total_away_seconds: row.attempt.total_away_seconds,
+          submitted_at: row.attempt.submitted_at?.toISOString() ?? null,
+        });
+      }
+    }
+
+    const logRows = await tx
+      .select({
+        student_name: students.full_name,
+        actor_type: examProctorLogs.actor_type,
+        event_type: examProctorLogs.event_type,
+        duration_seconds: examProctorLogs.duration_seconds,
+        note: examProctorLogs.note,
+        created_at: examProctorLogs.created_at,
+      })
+      .from(examProctorLogs)
+      .innerJoin(examAttempts, eq(examAttempts.id, examProctorLogs.attempt_id))
+      .innerJoin(students, eq(students.id, examAttempts.student_id))
+      .where(
+        and(
+          eq(examProctorLogs.tenant_id, context.tenantId),
+          eq(examProctorLogs.exam_session_id, sessionId)
+        )
+      )
+      .orderBy(asc(examProctorLogs.created_at), asc(examProctorLogs.id));
+
+    const proctorLogs: ExamPrintProctorLogRow[] = logRows.map((log) => ({
+      student_name: log.student_name,
+      actor_type: log.actor_type,
+      event_type: log.event_type,
+      duration_seconds: log.duration_seconds,
+      note: log.note,
+      created_at: log.created_at.toISOString(),
+    }));
+
+    return {
+      sessionRow,
+      proctorNip,
+      participants,
+      proctorLogs,
+    };
+  });
+
+  const logoBytes = await loadTenantLetterheadLogoBytes(
+    context.tenantId,
+    data.sessionRow.letterhead_logo_path
+  );
+
+  const nowIso = new Date().toISOString();
+  const buffer = await generateExamPrintPdf({
+    docType,
+    school: {
+      name: data.sessionRow.tenant_name,
+      address: data.sessionRow.tenant_address,
+      npsn: data.sessionRow.tenant_npsn,
+      principal_name: data.sessionRow.principal_name,
+      principal_nip: data.sessionRow.principal_nip,
+      logoBytes,
+    },
+    session: {
+      id: data.sessionRow.session.id,
+      title: data.sessionRow.session.title,
+      event_title: data.sessionRow.event_title,
+      room_label: data.sessionRow.session.room_label,
+      session_code: data.sessionRow.session.session_code,
+      active_token: data.sessionRow.session.active_token,
+      classroom_name: data.sessionRow.classroom_name,
+      subject_name: data.sessionRow.subject_name,
+      proctor_name: data.sessionRow.proctor_name,
+      proctor_nip: data.proctorNip,
+      duration_minutes: data.sessionRow.session.duration_minutes,
+      scheduled_start_at: data.sessionRow.session.scheduled_start_at?.toISOString() ?? null,
+    },
+    participants: data.participants,
+    proctorLogs: data.proctorLogs,
+    generatedAtIso: nowIso,
+  });
+
+  const safeCode = data.sessionRow.session.session_code.toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+  const safeDoc = docType.replace(/_/g, "-");
+
+  return {
+    buffer,
+    filename: `${safeDoc}-${safeCode}.pdf`,
+    mimeType: "application/pdf",
+  };
 }

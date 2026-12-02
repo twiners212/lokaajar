@@ -65,15 +65,35 @@ export function ContextualSubTabs({ activeRole }: ContextualSubTabsProps) {
         id: "ujian-kelas",
         label: "Ujian Kelas",
         href: "/ujian",
-        isActive: pathname.startsWith("/ujian"),
+        isActive: pathname.startsWith("/ujian") && !pathname.startsWith("/ujian/pts-pas"),
       },
       {
         id: "pts-pas",
         label: "PTS/PAS Sekolah",
-        href: "/ujian",
-        isActive: false,
-        disabled: true,
-        badgeText: "M5",
+        href: "/ujian/pts-pas",
+        isActive: pathname.startsWith("/ujian/pts-pas"),
+      },
+    ];
+  } else if (pathname.startsWith("/analisis") || pathname.startsWith("/nilai")) {
+    navLabel = "Analisis & Nilai";
+    items = [
+      {
+        id: "analisis-butir",
+        label: "Analisis Butir Soal",
+        href: "/analisis",
+        isActive: pathname.startsWith("/analisis"),
+      },
+      {
+        id: "buku-nilai",
+        label: "Buku Nilai & e-Rapor",
+        href: "/nilai",
+        isActive: pathname === "/nilai",
+      },
+      {
+        id: "presensi-kelas",
+        label: "Presensi Kelas",
+        href: "/nilai/presensi",
+        isActive: pathname.startsWith("/nilai/presensi"),
       },
     ];
   } else if (pathname.startsWith("/pengaturan") && activeRole === "SCHOOL_ADMIN") {

@@ -49,7 +49,7 @@ const ALLOWED_STANDARD_FONT_PATHS = new Set<string>([
 
 let pdfMakeConfigured = false;
 
-function ensurePdfMakeConfigured(): void {
+export function ensurePdfMakeConfigured(): void {
   if (pdfMakeConfigured) {
     return;
   }
