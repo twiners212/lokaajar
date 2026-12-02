@@ -204,13 +204,13 @@ export function AuthPortal({ defaultTab }: AuthPortalProps) {
             Beranda
           </Link>
           <Link
-            href="/#uji-coba"
+            href="/syarat-ketentuan"
             className="text-text-secondary hover:text-text-primary text-xs font-medium transition-colors duration-150"
           >
             Syarat &amp; Ketentuan
           </Link>
           <Link
-            href="/#tanya-jawab"
+            href="/kebijakan-privasi"
             className="text-text-secondary hover:text-text-primary text-xs font-medium transition-colors duration-150"
           >
             Kebijakan Privasi

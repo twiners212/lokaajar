@@ -73,7 +73,7 @@ const PILAR_INFO_MAP: Record<string, { title: string; description: string }> = {
   permainan: {
     title: "Pilar Permainan Kelas",
     description:
-      "Tiga mode resmi permainan kelas (Kuis Serentak, Tarik Tambang Tim, dan Tantangan Kelas) menggunakan kanal Realtime tersedia mulai Milestone M6.",
+      "Luncurkan dan kendalikan 3 mode resmi permainan kelas (Kuis Serentak, Tarik Tambang Tim, dan Tantangan Kelas) di /permainan dengan arena proyektor 16:9 dan kontroler siswa /main.",
   },
 };
 
@@ -274,7 +274,7 @@ export function TaskHubView() {
         </Link>
 
         <Link
-          href="/beranda?pilar=permainan"
+          href="/permainan"
           className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
         >
           <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">

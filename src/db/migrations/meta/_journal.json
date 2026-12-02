@@ -78,6 +78,20 @@
       "when": 1796182337957,
       "tag": "0010_m5_rls_ctt_gradebook",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796187720432,
+      "tag": "0011_m6_games_payment_deletion",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796187741354,
+      "tag": "0012_m6_rls_games_payment",
+      "breakpoints": true
     }
   ]
 }

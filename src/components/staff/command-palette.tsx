@@ -8,10 +8,13 @@ import {
   Building2,
   CalendarCheck,
   ClipboardCheck,
+  CreditCard,
   FileSpreadsheet,
   FileText,
+  Gamepad2,
   Home,
   Library,
+  Lock,
   MonitorCheck,
   Search,
   Settings,
@@ -36,6 +39,7 @@ interface CommandItem {
     | "Kurikulum"
     | "Bank Soal & Ujian"
     | "Analisis & Nilai"
+    | "Permainan Kelas"
     | "Pengaturan Sekolah";
   keywords: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -142,6 +146,17 @@ const COMMAND_ITEMS: readonly CommandItem[] = [
     icon: CalendarCheck,
   },
   {
+    id: "permainan-kelas",
+    label: "Permainan Kelas (Kuis, Tarik Tambang, Tantangan)",
+    description:
+      "Luncurkan Kuis Serentak, Tarik Tambang Tim, atau Tantangan Kelas dengan proyektor 16:9",
+    href: "/permainan",
+    group: "Permainan Kelas",
+    keywords:
+      "permainan kelas game kuis serentak tarik tambang tim tantangan kelas bos proyektor layar terbagi",
+    icon: Gamepad2,
+  },
+  {
     id: "settings-identitas",
     label: "Pengaturan: Identitas & Kop Surat",
     description: "Ubah nama sekolah, NPSN, kepala sekolah, logo kop, & tahun ajaran",
@@ -169,6 +184,27 @@ const COMMAND_ITEMS: readonly CommandItem[] = [
     group: "Pengaturan Sekolah",
     keywords: "pengaturan kelas rombel mapel mata pelajaran siswa excel xlsx impor",
     icon: GraduationCap,
+    adminOnly: true,
+  },
+  {
+    id: "settings-langganan",
+    label: "Pengaturan: Langganan, Kuota AI & SPJ",
+    description:
+      "Kelola paket langganan, top-up +100 unit AI, checkout sandbox/demo, & unduh SPJ PDF",
+    href: "/pengaturan?tab=langganan",
+    group: "Pengaturan Sekolah",
+    keywords: "pengaturan langganan paket kuota ai topup spj invoice kwitansi penawaran bayar",
+    icon: CreditCard,
+    adminOnly: true,
+  },
+  {
+    id: "settings-privasi",
+    label: "Pengaturan: Privasi & Data Sekolah (UU PDP)",
+    description: "Unduh School DPA PDF, ekspor arsip data sekolah JSON, & hapus tenant (7 hari)",
+    href: "/pengaturan?tab=privasi",
+    group: "Pengaturan Sekolah",
+    keywords: "pengaturan privasi data uu pdp dpa ekspor arsip hapus sekolah right to erasure",
+    icon: Lock,
     adminOnly: true,
   },
   {

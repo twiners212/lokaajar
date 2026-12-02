@@ -4,6 +4,7 @@ import { authAccounts, authSessions, authUsers } from "./group-b-auth";
 import {
   academicYears,
   classrooms,
+  paymentTransactions,
   students,
   subjects,
   tenantAuditLogs,
@@ -32,6 +33,7 @@ import {
   gradebookColumns,
   gradebookEntries,
 } from "./group-f-gradebook-attendance";
+import { gameParticipants, gameResponses, gameSessions } from "./group-f-games";
 
 export const authUsersRelations = relations(authUsers, ({ many }) => ({
   auth_sessions: many(authSessions),
@@ -44,6 +46,9 @@ export const authUsersRelations = relations(authUsers, ({ many }) => ({
   proctored_exam_sessions: many(examSessions, { relationName: "exam_session_proctor" }),
   exam_proctor_logs: many(examProctorLogs),
   attendance_sessions: many(attendanceSessions),
+  requested_tenant_deletions: many(tenants, { relationName: "tenant_deletion_requester" }),
+  payment_transactions: many(paymentTransactions),
+  hosted_game_sessions: many(gameSessions),
 }));
 
 export const authSessionsRelations = relations(authSessions, ({ one }) => ({
@@ -60,13 +65,19 @@ export const authAccountsRelations = relations(authAccounts, ({ one }) => ({
   }),
 }));
 
-export const tenantsRelations = relations(tenants, ({ many }) => ({
+export const tenantsRelations = relations(tenants, ({ one, many }) => ({
+  deletion_requester: one(authUsers, {
+    fields: [tenants.deletion_requested_by],
+    references: [authUsers.id],
+    relationName: "tenant_deletion_requester",
+  }),
   memberships: many(tenantMemberships),
   academic_years: many(academicYears),
   classrooms: many(classrooms),
   subjects: many(subjects),
   students: many(students),
   subscriptions: many(tenantSubscriptions),
+  payment_transactions: many(paymentTransactions),
   audit_logs: many(tenantAuditLogs),
   curriculum_documents: many(curriculumDocuments),
   question_banks: many(questionBanks),
@@ -83,6 +94,9 @@ export const tenantsRelations = relations(tenants, ({ many }) => ({
   gradebook_entries: many(gradebookEntries),
   attendance_sessions: many(attendanceSessions),
   attendance_records: many(attendanceRecords),
+  game_sessions: many(gameSessions),
+  game_participants: many(gameParticipants),
+  game_responses: many(gameResponses),
 }));
 
 export const tenantMembershipsRelations = relations(tenantMemberships, ({ one }) => ({
@@ -438,5 +452,76 @@ export const attendanceRecordsRelations = relations(attendanceRecords, ({ one })
   student: one(students, {
     fields: [attendanceRecords.student_id],
     references: [students.id],
+  }),
+}));
+
+export const paymentTransactionsRelations = relations(paymentTransactions, ({ one }) => ({
+  tenant: one(tenants, {
+    fields: [paymentTransactions.tenant_id],
+    references: [tenants.id],
+  }),
+  subscription: one(tenantSubscriptions, {
+    fields: [paymentTransactions.subscription_id],
+    references: [tenantSubscriptions.id],
+  }),
+  actor: one(authUsers, {
+    fields: [paymentTransactions.actor_user_id],
+    references: [authUsers.id],
+  }),
+}));
+
+export const gameSessionsRelations = relations(gameSessions, ({ one, many }) => ({
+  tenant: one(tenants, {
+    fields: [gameSessions.tenant_id],
+    references: [tenants.id],
+  }),
+  host: one(authUsers, {
+    fields: [gameSessions.host_user_id],
+    references: [authUsers.id],
+  }),
+  bank: one(questionBanks, {
+    fields: [gameSessions.bank_id],
+    references: [questionBanks.id],
+  }),
+  classroom: one(classrooms, {
+    fields: [gameSessions.classroom_id],
+    references: [classrooms.id],
+  }),
+  participants: many(gameParticipants),
+  responses: many(gameResponses),
+}));
+
+export const gameParticipantsRelations = relations(gameParticipants, ({ one, many }) => ({
+  tenant: one(tenants, {
+    fields: [gameParticipants.tenant_id],
+    references: [tenants.id],
+  }),
+  game_session: one(gameSessions, {
+    fields: [gameParticipants.game_session_id],
+    references: [gameSessions.id],
+  }),
+  student: one(students, {
+    fields: [gameParticipants.student_id],
+    references: [students.id],
+  }),
+  responses: many(gameResponses),
+}));
+
+export const gameResponsesRelations = relations(gameResponses, ({ one }) => ({
+  tenant: one(tenants, {
+    fields: [gameResponses.tenant_id],
+    references: [tenants.id],
+  }),
+  game_session: one(gameSessions, {
+    fields: [gameResponses.game_session_id],
+    references: [gameSessions.id],
+  }),
+  participant: one(gameParticipants, {
+    fields: [gameResponses.participant_id],
+    references: [gameParticipants.id],
+  }),
+  question: one(questions, {
+    fields: [gameResponses.question_id],
+    references: [questions.id],
   }),
 }));

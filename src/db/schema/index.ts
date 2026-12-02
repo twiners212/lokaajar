@@ -6,4 +6,5 @@ export * from "./group-c-tenants";
 export * from "./group-d-curriculum-qbank";
 export * from "./group-e-exam-engine";
 export * from "./group-f-gradebook-attendance";
+export * from "./group-f-games";
 export * from "./relations";

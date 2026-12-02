@@ -57,9 +57,8 @@ const PILLAR_ITEMS: readonly PillarNavItem[] = [
   {
     id: "permainan",
     label: "Permainan Kelas",
-    href: "/beranda?pilar=permainan",
+    href: "/permainan",
     matchPrefixes: ["/permainan"],
-    pilarParam: "permainan",
   },
 ];
 

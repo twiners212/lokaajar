@@ -37,6 +37,11 @@ const CANONICAL_MIME: Record<SupportedUploadFileType, string> = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 };
 
+export interface StorageListObjectItem {
+  name: string;
+  id: string | null;
+}
+
 export interface StorageBucketAdapter {
   upload(
     path: string,
@@ -48,6 +53,10 @@ export interface StorageBucketAdapter {
     path: string,
     expiresIn: number
   ): Promise<{ data: { signedUrl: string } | null; error: { message: string } | null }>;
+  list?(
+    path?: string,
+    options?: { limit?: number; offset?: number }
+  ): Promise<{ data: StorageListObjectItem[] | null; error: { message: string } | null }>;
 }
 
 let testStorageAdapterOverride: StorageBucketAdapter | null = null;
@@ -317,4 +326,130 @@ export async function createTenantSignedUrl(
     signedUrl: data.signedUrl,
     expiresInSeconds: ttl,
   };
+}
+
+function isPlaceholderSupabaseConfig(): boolean {
+  const env = getEnv();
+  return (
+    env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder.supabase.co") ||
+    env.SUPABASE_SERVICE_ROLE_KEY.includes("placeholder")
+  );
+}
+
+/**
+ * Lists all object paths strictly inside `tenants/{tenantId}/` recursively (`SEC-006`).
+ */
+export async function listTenantStorageObjects(tenantId: string): Promise<string[]> {
+  if (!isValidUuid(tenantId)) {
+    throw new IdentityTenantError("VALIDATION_ERROR", "ID tenant tidak valid.", 400);
+  }
+
+  if (!testStorageAdapterOverride && isPlaceholderSupabaseConfig()) {
+    return [];
+  }
+
+  const adapter = getStorageBucketAdapter();
+  if (typeof adapter.list !== "function") {
+    return [];
+  }
+
+  const rootPrefix = `tenants/${tenantId}`;
+  const queue: string[] = [rootPrefix];
+  const visitedPrefixes = new Set<string>();
+  const collected = new Set<string>();
+  const pageLimit = 100;
+
+  while (queue.length > 0) {
+    const currentPrefix = queue.shift()!;
+    if (visitedPrefixes.has(currentPrefix)) {
+      continue;
+    }
+    visitedPrefixes.add(currentPrefix);
+
+    let offset = 0;
+    while (true) {
+      const { data, error } = await adapter.list(currentPrefix, {
+        limit: pageLimit,
+        offset,
+      });
+
+      if (error) {
+        throw new IdentityTenantError(
+          "SERVICE_UNAVAILABLE",
+          "Gagal mendaftar objek penyimpanan tenant untuk penghapusan.",
+          503
+        );
+      }
+
+      const items = data ?? [];
+      for (const item of items) {
+        if (!item?.name || item.name === ".emptyFolderPlaceholder") {
+          continue;
+        }
+        const fullPath = `${currentPrefix}/${item.name}`;
+        if (item.id === null) {
+          queue.push(fullPath);
+        } else {
+          collected.add(assertTenantStoragePath(tenantId, fullPath));
+        }
+      }
+
+      if (items.length < pageLimit) {
+        break;
+      }
+      offset += pageLimit;
+    }
+  }
+
+  return Array.from(collected).sort();
+}
+
+/**
+ * Removes ALL storage objects strictly belonging to `tenants/{tenantId}/` during
+ * Right to Erasure (`SEC-006`). Never touches any other tenant prefix.
+ */
+export async function deleteAllTenantStorageObjects(
+  tenantId: string,
+  knownPaths: readonly string[] = []
+): Promise<{ removedPaths: string[] }> {
+  if (!isValidUuid(tenantId)) {
+    throw new IdentityTenantError("VALIDATION_ERROR", "ID tenant tidak valid.", 400);
+  }
+
+  const pathsToRemove = new Set<string>();
+  for (const rawPath of knownPaths) {
+    if (typeof rawPath === "string" && rawPath.trim().length > 0) {
+      pathsToRemove.add(assertTenantStoragePath(tenantId, rawPath));
+    }
+  }
+
+  const listed = await listTenantStorageObjects(tenantId);
+  for (const listedPath of listed) {
+    pathsToRemove.add(assertTenantStoragePath(tenantId, listedPath));
+  }
+
+  const allPaths = Array.from(pathsToRemove).sort();
+  if (allPaths.length === 0) {
+    return { removedPaths: [] };
+  }
+
+  if (!testStorageAdapterOverride && isPlaceholderSupabaseConfig()) {
+    return { removedPaths: [] };
+  }
+
+  const adapter = getStorageBucketAdapter();
+  const batchSize = 100;
+  for (let i = 0; i < allPaths.length; i += batchSize) {
+    const batch = allPaths.slice(i, i + batchSize).map((p) => assertTenantStoragePath(tenantId, p));
+    const { error } = await adapter.remove(batch);
+    if (error) {
+      throw new IdentityTenantError(
+        "SERVICE_UNAVAILABLE",
+        "Gagal menghapus berkas tenant dari penyimpanan privat.",
+        503
+      );
+    }
+  }
+
+  return { removedPaths: allPaths };
 }
