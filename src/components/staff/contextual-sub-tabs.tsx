@@ -52,30 +52,28 @@ export function ContextualSubTabs({ activeRole }: ContextualSubTabsProps) {
         isActive: pathname === "/kurikulum/referensi-cp",
       },
     ];
-  } else if (pathname.startsWith("/bank-soal")) {
+  } else if (pathname.startsWith("/bank-soal") || pathname.startsWith("/ujian")) {
     navLabel = "Bank Soal & Ujian";
     items = [
       {
         id: "bank-soal",
         label: "Bank Soal",
         href: "/bank-soal",
-        isActive: pathname === "/bank-soal",
+        isActive: pathname.startsWith("/bank-soal"),
       },
       {
         id: "ujian-kelas",
         label: "Ujian Kelas",
-        href: "/bank-soal",
-        isActive: false,
-        disabled: true,
-        badgeText: "M4",
+        href: "/ujian",
+        isActive: pathname.startsWith("/ujian"),
       },
       {
         id: "pts-pas",
         label: "PTS/PAS Sekolah",
-        href: "/bank-soal",
+        href: "/ujian",
         isActive: false,
         disabled: true,
-        badgeText: "M4",
+        badgeText: "M5",
       },
     ];
   } else if (pathname.startsWith("/pengaturan") && activeRole === "SCHOOL_ADMIN") {

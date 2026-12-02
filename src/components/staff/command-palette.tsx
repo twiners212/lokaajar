@@ -9,6 +9,7 @@ import {
   FileText,
   Home,
   Library,
+  MonitorCheck,
   Search,
   Settings,
   Users,
@@ -79,6 +80,16 @@ const COMMAND_ITEMS: readonly CommandItem[] = [
     keywords:
       "bank soal pertanyaan pilihan ganda isian singkat menjodohkan esai impor excel word ai",
     icon: ClipboardCheck,
+  },
+  {
+    id: "ujian-kelas",
+    label: "Ujian Kelas & Pengawasan Langsung",
+    description:
+      "Konfigurasi sesi ujian tahan sinyal, terbitkan kode/QR/PIN, & layar pantau pengawas",
+    href: "/ujian",
+    group: "Bank Soal & Ujian",
+    keywords: "ujian kelas sesi pantau pengawas proktor kode pin qr token 3-strike strict mode",
+    icon: MonitorCheck,
   },
   {
     id: "settings-identitas",

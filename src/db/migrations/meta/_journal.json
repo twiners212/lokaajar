@@ -50,6 +50,20 @@
       "when": 1796139125000,
       "tag": "0006_m3_rls_curriculum_docs",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796176022540,
+      "tag": "0007_m4_exam_engine",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796176023919,
+      "tag": "0008_m4_rls_proctor_logs",
+      "breakpoints": true
     }
   ]
 }

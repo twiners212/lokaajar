@@ -13,6 +13,7 @@ import {
   Gamepad2,
   Info,
   Library,
+  MonitorCheck,
   Settings,
   Users,
 } from "lucide-react";
@@ -25,6 +26,11 @@ import {
   formatIndonesianDateTime,
   type CurriculumDocumentListResponse,
 } from "./kurikulum/types";
+import {
+  EXAM_SESSION_STATUS_LABELS,
+  EXAM_SESSION_STATUS_VARIANTS,
+  type ExamSessionListResponse,
+} from "./ujian/types";
 import { fetchApiJson } from "./providers";
 import { useStaffContext } from "./staff-shell";
 
@@ -54,7 +60,7 @@ const PILAR_INFO_MAP: Record<string, { title: string; description: string }> = {
   "bank-soal": {
     title: "Pilar Bank Soal & Ujian",
     description:
-      "Pengelolaan Bank Soal (PG, Isian Singkat, Menjodohkan, Esai), ujian tahan sinyal (IndexedDB), dan layar pantau pengawas tersedia mulai Milestone M2 & M4. Saat ini Anda dapat menyiapkan daftar kelas, mata pelajaran, dan siswa di Pengaturan Sekolah.",
+      "Kelola Bank Soal 4 tipe di /bank-soal dan atur sesi ujian kelas tahan sinyal beserta layar pantau pengawas di /ujian. Orkestrasi PTS/PAS terpadu hadir pada Milestone M5.",
   },
   analisis: {
     title: "Pilar Analisis & Nilai",
@@ -88,6 +94,8 @@ export function TaskHubView() {
   const pilarNotice = selectedPilar ? PILAR_INFO_MAP[selectedPilar] : undefined;
 
   const isAdmin = context.user.active_role === "SCHOOL_ADMIN";
+  const isTeacher = context.user.active_role === "TEACHER";
+  const canReadMasterData = isAdmin || isTeacher;
 
   const membersQuery = useQuery({
     queryKey: ["tenant-members-summary", context.tenant.id],
@@ -98,16 +106,24 @@ export function TaskHubView() {
   const classroomsQuery = useQuery({
     queryKey: ["classrooms-summary", context.tenant.id],
     queryFn: () => fetchApiJson<ClassroomListResponse>("/api/v1/classrooms"),
+    enabled: canReadMasterData,
   });
 
   const subjectsQuery = useQuery({
     queryKey: ["subjects-summary", context.tenant.id],
     queryFn: () => fetchApiJson<SubjectListResponse>("/api/v1/subjects"),
+    enabled: canReadMasterData,
   });
 
   const studentsQuery = useQuery({
     queryKey: ["students-summary", context.tenant.id],
     queryFn: () => fetchApiJson<StudentListResponse>("/api/v1/students"),
+    enabled: canReadMasterData,
+  });
+
+  const examSessionsQuery = useQuery({
+    queryKey: ["exam-sessions-summary", context.tenant.id, context.user.active_role],
+    queryFn: () => fetchApiJson<ExamSessionListResponse>("/api/v1/exam-sessions?limit=10"),
   });
 
   const recentDocsQuery = useQuery({
@@ -119,6 +135,20 @@ export function TaskHubView() {
   });
 
   const recentDocs = recentDocsQuery.data?.documents ?? [];
+  const allExamSessions = React.useMemo(
+    () => examSessionsQuery.data?.exam_sessions ?? [],
+    [examSessionsQuery.data]
+  );
+  const openExamSessions = React.useMemo(
+    () => allExamSessions.filter((s) => s.status === "OPEN"),
+    [allExamSessions]
+  );
+  const highlightedExamSessions = React.useMemo(() => {
+    const active = allExamSessions.filter((s) => s.status === "OPEN");
+    const drafts = allExamSessions.filter((s) => s.status === "DRAFT");
+    const closed = allExamSessions.filter((s) => s.status === "CLOSED");
+    return [...active, ...drafts, ...closed].slice(0, 4);
+  }, [allExamSessions]);
 
   const activeTeachersCount = React.useMemo(() => {
     const rows = membersQuery.data?.members;
@@ -209,7 +239,7 @@ export function TaskHubView() {
         </Link>
 
         <Link
-          href="/bank-soal"
+          href="/ujian"
           className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
         >
           <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
@@ -218,9 +248,9 @@ export function TaskHubView() {
           <div className="flex flex-col gap-1">
             <h2 className="text-text-primary text-[15px] font-semibold">Bank Soal &amp; Ujian</h2>
             <p className="text-text-secondary text-xs">
-              {isAdmin
-                ? "Siapkan daftar kelas & peserta ujian sekolah"
-                : "Bank soal 4 tipe & sesi ujian tahan sinyal"}
+              {context.user.active_role === "PROCTOR"
+                ? "Pantau ruang ujian & pengawasan langsung"
+                : "Kelola Bank Soal, terbitkan Ujian Kelas, & pantau pengawasan"}
             </p>
           </div>
         </Link>
@@ -262,36 +292,119 @@ export function TaskHubView() {
         <div className="flex flex-col gap-6 lg:col-span-8">
           {/* Active & Upcoming Exam Sessions Summary */}
           <Card>
-            <CardHeader className="border-hairline flex flex-row items-center justify-between space-y-0 border-b px-5 py-4">
-              <CardTitle className="text-base font-semibold">
-                Ujian Aktif &amp; Mendatang Hari Ini
-              </CardTitle>
-              <Badge variant="outline" className="tabular-nums">
-                {classroomCount} Kelas Terdaftar
-              </Badge>
-            </CardHeader>
-            <CardContent className="p-5">
-              <div className="border-hairline bg-subtle/60 flex flex-col items-start justify-between gap-4 rounded-md border p-4 sm:flex-row sm:items-center">
-                <div className="flex flex-col gap-1">
-                  <p className="text-text-primary text-sm font-semibold">
-                    Belum ada sesi ujian aktif hari ini
-                  </p>
-                  <p className="text-text-secondary text-xs leading-5">
-                    {studentCount > 0
-                      ? `${studentCount} siswa di ${classroomCount} kelas siap mengikuti sesi ujian ketika Bank Soal & Ujian diaktifkan.`
-                      : "Mulai dengan mendaftarkan kelas dan mengimpor daftar siswa dari file Excel agar siap mengikuti ujian tanpa akun."}
-                  </p>
-                </div>
-                {isAdmin && (
+            <CardHeader className="border-hairline flex flex-col justify-between gap-2 space-y-0 border-b px-5 py-4 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-2">
+                <CardTitle className="text-base font-semibold">
+                  Ujian Aktif &amp; Mendatang Hari Ini
+                </CardTitle>
+                <Badge
+                  variant={openExamSessions.length > 0 ? "success" : "outline"}
+                  className="tabular-nums"
+                >
+                  {openExamSessions.length} Ujian Aktif
+                </Badge>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                {canReadMasterData && (
                   <Link
-                    href="/pengaturan?tab=kelas-siswa"
-                    className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors"
+                    href="/bank-soal"
+                    className="text-text-secondary hover:text-brand inline-flex items-center gap-1 text-xs font-medium hover:underline"
                   >
-                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Kelola Kelas &amp; Siswa</span>
+                    <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Bank Soal</span>
                   </Link>
                 )}
+                <Link
+                  href="/ujian"
+                  className="text-brand inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+                >
+                  <span>Kelola Ujian Kelas</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
               </div>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 p-5">
+              {highlightedExamSessions.length > 0 ? (
+                <div className="flex flex-col gap-2">
+                  {highlightedExamSessions.map((session) => (
+                    <div
+                      key={session.id}
+                      className="border-hairline bg-subtle/40 flex flex-col justify-between gap-3 rounded-md border px-3.5 py-2.5 sm:flex-row sm:items-center"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant={EXAM_SESSION_STATUS_VARIANTS[session.status]}>
+                            {EXAM_SESSION_STATUS_LABELS[session.status]}
+                          </Badge>
+                          <p className="text-text-primary truncate text-sm font-semibold">
+                            {session.title}
+                          </p>
+                        </div>
+                        <p className="text-text-secondary mt-0.5 truncate text-xs tabular-nums">
+                          {session.classroom_name ?? "Kelas"} · {session.subject_name ?? "Mapel"}
+                          {session.room_label ? ` · ${session.room_label}` : ""} · Kode:{" "}
+                          <span className="text-text-primary font-semibold">
+                            {session.session_code}
+                          </span>{" "}
+                          · {session.duration_minutes} mnt
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {session.status === "OPEN" ? (
+                          <Link
+                            href={`/ujian/${session.id}/pantau`}
+                            className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+                          >
+                            <MonitorCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Pantau Langsung</span>
+                          </Link>
+                        ) : (
+                          <Link
+                            href="/ujian"
+                            className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors"
+                          >
+                            <span>Atur Sesi</span>
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="border-hairline bg-subtle/60 flex flex-col items-start justify-between gap-4 rounded-md border p-4 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-1">
+                    <p className="text-text-primary text-sm font-semibold">
+                      Belum ada sesi ujian aktif hari ini
+                    </p>
+                    <p className="text-text-secondary text-xs leading-5">
+                      {studentCount > 0
+                        ? `${studentCount} siswa di ${classroomCount} kelas siap mengikuti sesi ujian tahan sinyal.`
+                        : "Buat sesi ujian kelas dari Bank Soal atau lengkapi daftar kelas dan siswa di Pengaturan Sekolah."}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {canReadMasterData && (
+                      <Link
+                        href="/ujian"
+                        className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors"
+                      >
+                        <MonitorCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Atur Ujian Kelas</span>
+                      </Link>
+                    )}
+                    {isAdmin && (
+                      <Link
+                        href="/pengaturan?tab=kelas-siswa"
+                        className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors"
+                      >
+                        <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Kelola Kelas &amp; Siswa</span>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 

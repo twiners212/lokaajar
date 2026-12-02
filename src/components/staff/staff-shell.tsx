@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 
 import type { StaffRole } from "@/db/schema/types";
+import { cn } from "@/lib/utils";
 import { CommandPalette } from "./command-palette";
 import { ContextualSubTabs } from "./contextual-sub-tabs";
 import { fetchApiJson, StaffProviders, type StaffTenantContext } from "./providers";
@@ -28,8 +30,11 @@ export function useStaffContext(): StaffTenantContext {
 }
 
 function StaffShellInner({ initialContext, children }: StaffShellProps) {
+  const pathname = usePathname();
   const [commandOpen, setCommandOpen] = React.useState(false);
   const [optimisticRole, setOptimisticRole] = React.useState<StaffRole | null>(null);
+
+  const isFullscreenProctor = pathname.startsWith("/ujian/") && pathname.endsWith("/pantau");
 
   const { data: liveContext } = useQuery({
     queryKey: ["tenant-me"],
@@ -57,20 +62,27 @@ function StaffShellInner({ initialContext, children }: StaffShellProps) {
   return (
     <StaffShellContext.Provider value={activeContext}>
       <div className="bg-canvas text-text-primary flex min-h-screen flex-col">
-        <React.Suspense
-          fallback={
-            <div className="border-hairline bg-elevated h-14 border-b" aria-hidden="true" />
-          }
-        >
-          <TopWorkspaceNav
-            context={activeContext}
-            onOpenCommandPalette={() => setCommandOpen(true)}
-            onRoleSwitched={(nextRole) => setOptimisticRole(nextRole)}
-          />
-          <ContextualSubTabs activeRole={activeContext.user.active_role} />
-        </React.Suspense>
+        {!isFullscreenProctor && (
+          <React.Suspense
+            fallback={
+              <div className="border-hairline bg-elevated h-14 border-b" aria-hidden="true" />
+            }
+          >
+            <TopWorkspaceNav
+              context={activeContext}
+              onOpenCommandPalette={() => setCommandOpen(true)}
+              onRoleSwitched={(nextRole) => setOptimisticRole(nextRole)}
+            />
+            <ContextualSubTabs activeRole={activeContext.user.active_role} />
+          </React.Suspense>
+        )}
 
-        <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+        <main
+          className={cn(
+            "flex w-full flex-1 flex-col gap-6",
+            isFullscreenProctor ? "px-0 py-0" : "mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8"
+          )}
+        >
           {children}
         </main>
 

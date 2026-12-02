@@ -178,7 +178,7 @@ export function AuthPortal({ defaultTab }: AuthPortalProps) {
               </div>
 
               <div className="flex flex-col gap-2">
-                <Link href="/ujian" onClick={() => setShowStudentNote(true)}>
+                <Link href="/masuk-ujian" onClick={() => setShowStudentNote(true)}>
                   <Button type="button" variant="secondary" className="w-full">
                     <QrCode className="text-brand h-4 w-4" aria-hidden="true" />
                     <span>Masuk sebagai Siswa (Kode Sesi / QR)</span>
@@ -186,8 +186,8 @@ export function AuthPortal({ defaultTab }: AuthPortalProps) {
                 </Link>
                 <p className="text-text-secondary text-center text-xs">
                   {showStudentNote
-                    ? "Mengarahkan ke gerbang ujian siswa (/ujian)..."
-                    : "Gerbang siswa (/ujian) menerima Kode Sesi & PIN tanpa perlu akun permanen."}
+                    ? "Mengarahkan ke gerbang ujian siswa (/masuk-ujian)..."
+                    : "Gerbang siswa (/masuk-ujian) menerima Kode Sesi & PIN tanpa perlu akun permanen."}
                 </p>
               </div>
             </div>
