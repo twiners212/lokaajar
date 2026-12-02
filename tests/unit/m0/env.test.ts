@@ -135,4 +135,27 @@ describe("M0 env validation (src/lib/env.ts)", () => {
     const third = getEnv();
     expect(third.DB_SCHEMA).toBe("lokaajar_dev");
   });
+
+  it("fails fast when SKIP_ENV_VALIDATION=true with NODE_ENV=production and without NEXT_PHASE=phase-production-build", () => {
+    process.env = {
+      NODE_ENV: "production",
+      SKIP_ENV_VALIDATION: "true",
+      DB_SCHEMA: "lokaajar",
+    };
+
+    expect(() => getEnv()).toThrow(/Environment validation failed/i);
+  });
+
+  it("still uses build-safe defaults when NEXT_PHASE=phase-production-build in production", () => {
+    process.env = {
+      NODE_ENV: "production",
+      NEXT_PHASE: "phase-production-build",
+      DB_SCHEMA: "lokaajar",
+    };
+
+    const env = getEnv();
+    expect(env.NODE_ENV).toBe("production");
+    expect(env.DB_SCHEMA).toBe("lokaajar");
+    expect(env.DATABASE_URL).toContain("postgresql://");
+  });
 });

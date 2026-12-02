@@ -119,12 +119,17 @@ export function TopWorkspaceNav({
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
-      await fetch("/api/auth/sign-out", {
+      const res = await fetch("/api/auth/sign-out", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
       });
+      if (!res.ok) {
+        setRoleError("Gagal keluar dari sesi server; mengalihkan ke halaman masuk.");
+      }
+    } catch {
+      setRoleError("Koneksi terputus saat keluar; mengalihkan ke halaman masuk.");
     } finally {
       queryClient.clear();
       router.push("/masuk");
@@ -293,7 +298,11 @@ export function TopWorkspaceNav({
                 <DropdownMenuItem
                   onClick={async () => {
                     if (context.user.active_role !== "SCHOOL_ADMIN") {
-                      await switchRoleMutation.mutateAsync("SCHOOL_ADMIN");
+                      try {
+                        await switchRoleMutation.mutateAsync("SCHOOL_ADMIN");
+                      } catch {
+                        return;
+                      }
                     }
                     router.push("/pengaturan");
                   }}

@@ -907,6 +907,14 @@ export async function syncStudentExamAttempt(
       throw new IdentityTenantError("NOT_FOUND", "Sesi ujian tidak ditemukan.", 404);
     }
 
+    if (session.status !== "OPEN") {
+      throw new IdentityTenantError(
+        "DUPLICATE_CONFLICT",
+        "Sesi ujian sudah ditutup oleh guru atau pengawas.",
+        409
+      );
+    }
+
     if (!verifyDeviceTokenHashMatch(attempt.device_token_hash, claims.device_token_hash)) {
       throw new IdentityTenantError(
         "DEVICE_MISMATCH",
@@ -1129,6 +1137,14 @@ export async function submitStudentExamAttempt(
 
     if (!session) {
       throw new IdentityTenantError("NOT_FOUND", "Sesi ujian tidak ditemukan.", 404);
+    }
+
+    if (session.status !== "OPEN") {
+      throw new IdentityTenantError(
+        "DUPLICATE_CONFLICT",
+        "Sesi ujian sudah ditutup oleh guru atau pengawas.",
+        409
+      );
     }
 
     if (!verifyDeviceTokenHashMatch(attempt.device_token_hash, claims.device_token_hash)) {

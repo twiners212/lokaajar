@@ -934,4 +934,136 @@ describe("TEST-008 M6A: 3 Official Classroom Game Modes, Server-Authoritative Sc
     expect(rateLimited.status).toBe(429);
     expect(Number(rateLimited.headers.get("retry-after"))).toBeGreaterThan(0);
   }, 45_000);
+
+  it("enforces game participant device-cookie binding on student_id re-join and rejects student_id when classroom_id is null", async () => {
+    // 1. Session tied to classroomAId
+    const classGameRes = await gameSessionsPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/games/sessions",
+        "POST",
+        {
+          bank_id: bankAId,
+          classroom_id: classroomAId,
+          title: "Kuis Pengikatan Perangkat Game",
+          game_mode: "KUIS_SERENTAK",
+          play_mode: "LIVE",
+          allow_nickname: false,
+        },
+        { cookie: teacherACookie }
+      )
+    );
+    expect(classGameRes.status).toBe(201);
+    const classSession = (
+      (await classGameRes.json()) as {
+        data: { game_session: { id: string; room_code: string } };
+      }
+    ).data.game_session;
+
+    // Student 1 joins for the first time
+    const firstJoinRes = await studentGameJoinPost(
+      createJsonRequest("http://localhost:3000/api/v1/student/game/join", "POST", {
+        room_code: classSession.room_code,
+        student_id: student1Id,
+      })
+    );
+    expect(firstJoinRes.status).toBe(200);
+    const student1Cookie = extractSessionCookieHeader(firstJoinRes.headers.getSetCookie());
+    expect(student1Cookie).toContain("lokaajar_game_session=");
+    const firstJoinBody = (await firstJoinRes.json()) as {
+      data: { participant: { id: string; student_id: string | null } };
+    };
+    expect(firstJoinBody.data.participant.student_id).toBe(student1Id);
+
+    // (a) Same student re-joining by student_id WITH their lokaajar_game_session cookie succeeds (200)
+    const rejoinSameDeviceRes = await studentGameJoinPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/student/game/join",
+        "POST",
+        {
+          room_code: classSession.room_code,
+          student_id: student1Id,
+        },
+        { cookie: student1Cookie }
+      )
+    );
+    expect(rejoinSameDeviceRes.status).toBe(200);
+    const rejoinBody = (await rejoinSameDeviceRes.json()) as {
+      data: { participant: { id: string; student_id: string | null } };
+    };
+    expect(rejoinBody.data.participant.id).toBe(firstJoinBody.data.participant.id);
+    expect(rejoinBody.data.participant.student_id).toBe(student1Id);
+
+    // (b) Second device calling join with the same student_id WITHOUT that cookie is rejected (409 DEVICE_MISMATCH)
+    const secondDeviceNoCookieRes = await studentGameJoinPost(
+      createJsonRequest("http://localhost:3000/api/v1/student/game/join", "POST", {
+        room_code: classSession.room_code,
+        student_id: student1Id,
+      })
+    );
+    expect(secondDeviceNoCookieRes.status).toBe(409);
+    expect(((await secondDeviceNoCookieRes.json()) as { error: { code: string } }).error.code).toBe(
+      "DEVICE_MISMATCH"
+    );
+
+    // Also verify another student's valid cookie cannot hijack student1Id
+    const student2JoinRes = await studentGameJoinPost(
+      createJsonRequest("http://localhost:3000/api/v1/student/game/join", "POST", {
+        room_code: classSession.room_code,
+        student_id: student2Id,
+      })
+    );
+    expect(student2JoinRes.status).toBe(200);
+    const student2Cookie = extractSessionCookieHeader(student2JoinRes.headers.getSetCookie());
+
+    const hijackAttemptRes = await gamesJoinPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/games/join",
+        "POST",
+        {
+          room_code: classSession.room_code,
+          student_id: student1Id,
+        },
+        { cookie: student2Cookie }
+      )
+    );
+    expect(hijackAttemptRes.status).toBe(409);
+    expect(((await hijackAttemptRes.json()) as { error: { code: string } }).error.code).toBe(
+      "DEVICE_MISMATCH"
+    );
+
+    // 2. Session with classroom_id === null (open room)
+    const openGameRes = await gameSessionsPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/games/sessions",
+        "POST",
+        {
+          bank_id: bankAId,
+          title: "Kuis Terbuka Tanpa Kelas",
+          game_mode: "KUIS_SERENTAK",
+          play_mode: "LIVE",
+          allow_nickname: true,
+        },
+        { cookie: teacherACookie }
+      )
+    );
+    expect(openGameRes.status).toBe(201);
+    const openSession = (
+      (await openGameRes.json()) as {
+        data: { game_session: { id: string; room_code: string; classroom_id: string | null } };
+      }
+    ).data.game_session;
+    expect(openSession.classroom_id).toBeNull();
+
+    // (c) Calling join with student_id on a session with classroom_id === null is rejected (400 VALIDATION_ERROR)
+    const invalidStudentIdJoinRes = await studentGameJoinPost(
+      createJsonRequest("http://localhost:3000/api/v1/student/game/join", "POST", {
+        room_code: openSession.room_code,
+        student_id: student1Id,
+      })
+    );
+    expect(invalidStudentIdJoinRes.status).toBe(400);
+    expect(((await invalidStudentIdJoinRes.json()) as { error: { code: string } }).error.code).toBe(
+      "VALIDATION_ERROR"
+    );
+  }, 30_000);
 });

@@ -13,6 +13,7 @@ import {
   PATCH as documentPatch,
 } from "@/app/api/v1/curriculum/documents/[id]/route";
 import { POST as documentClonePost } from "@/app/api/v1/curriculum/documents/[id]/clone/route";
+import { GET as documentExportGet } from "@/app/api/v1/curriculum/documents/[id]/export/route";
 import { POST as documentGeneratePost } from "@/app/api/v1/curriculum/documents/generate/route";
 import { POST as subjectsPost } from "@/app/api/v1/subjects/route";
 import { POST as membersPost } from "@/app/api/v1/tenant/members/route";
@@ -636,4 +637,113 @@ describe("TEST-003 & FR-006/FR-008: Curriculum Documents Chain, AI Generate + Ro
     );
     expect(deleteRes.status).toBe(200);
   }, 45_000);
+
+  it("blocks PROCTOR active_role with 403 FORBIDDEN_ROLE on curriculum list, detail, and export even for SHARED_LIBRARY docs", async () => {
+    const sharedRes = await documentsPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/curriculum/documents",
+        "POST",
+        {
+          subject_id: subjectAId,
+          doc_type: "RPM",
+          title: "RPM Bersama Terproteksi Proctor",
+          grade_phase: "D",
+          effective_weeks: 2,
+          jp_per_week: 4,
+          pedagogy_model: "Inkuiri",
+          graduate_dimensions: ["PENALARAN_KRITIS"],
+          visibility: "SHARED_LIBRARY",
+          content_json: buildBaseContent("Energi Terbarukan"),
+        },
+        { cookie: teacherA1Cookie }
+      )
+    );
+    expect(sharedRes.status).toBe(201);
+    const sharedDocId = ((await sharedRes.json()) as { data: { document: { id: string } } }).data
+      .document.id;
+
+    const proctorEmail = `m3-proctor-${runSuffix}@test.lokaajar.id`;
+    createdUserEmails.push(proctorEmail);
+
+    await switchRole(teacherA1Cookie, "SCHOOL_ADMIN");
+    const addProctorRes = await membersPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/tenant/members",
+        "POST",
+        {
+          name: "Pengawas Ujian M3",
+          email: proctorEmail,
+          password: "ProctorPassword!2026",
+          roles: ["PROCTOR"],
+        },
+        { cookie: teacherA1Cookie }
+      )
+    );
+    expect(addProctorRes.status).toBe(201);
+    await switchRole(teacherA1Cookie, "TEACHER");
+
+    const proctorSignInRes = await authPost(
+      createJsonRequest("http://localhost:3000/api/auth/sign-in/email", "POST", {
+        email: proctorEmail,
+        password: "ProctorPassword!2026",
+      })
+    );
+    expect(proctorSignInRes.status).toBe(200);
+    const proctorCookie = extractSessionCookieHeader(proctorSignInRes.headers.getSetCookie());
+
+    const listRes = await documentsGet(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/curriculum/documents?scope=shared_library",
+        "GET",
+        undefined,
+        { cookie: proctorCookie }
+      )
+    );
+    expect(listRes.status).toBe(403);
+    expect(((await listRes.json()) as { error: { code: string } }).error.code).toBe(
+      "FORBIDDEN_ROLE"
+    );
+
+    const detailRes = await documentGet(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/curriculum/documents/${sharedDocId}`,
+        "GET",
+        undefined,
+        { cookie: proctorCookie }
+      ),
+      { params: Promise.resolve({ id: sharedDocId }) }
+    );
+    expect(detailRes.status).toBe(403);
+    expect(((await detailRes.json()) as { error: { code: string } }).error.code).toBe(
+      "FORBIDDEN_ROLE"
+    );
+
+    const exportDocxRes = await documentExportGet(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/curriculum/documents/${sharedDocId}/export?format=docx`,
+        "GET",
+        undefined,
+        { cookie: proctorCookie }
+      ),
+      { params: Promise.resolve({ id: sharedDocId }) }
+    );
+    expect(exportDocxRes.status).toBe(403);
+    expect(((await exportDocxRes.json()) as { error: { code: string } }).error.code).toBe(
+      "FORBIDDEN_ROLE"
+    );
+
+    const exportPdfRes = await documentExportGet(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/curriculum/documents/${sharedDocId}/export?format=pdf`,
+        "GET",
+        undefined,
+        { cookie: proctorCookie }
+      ),
+      { params: Promise.resolve({ id: sharedDocId }) }
+    );
+    expect(exportPdfRes.status).toBe(403);
+    expect(((await exportPdfRes.json()) as { error: { code: string } }).error.code).toBe(
+      "FORBIDDEN_ROLE"
+    );
+  }, 30_000);
 });

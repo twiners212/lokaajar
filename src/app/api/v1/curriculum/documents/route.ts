@@ -21,7 +21,7 @@ export async function GET(request: Request): Promise<Response> {
   let tenantId: string | null = null;
 
   try {
-    const staff = await requireStaffSession(request);
+    const staff = await requireStaffSession(request, { allowedRoles: ["TEACHER", "SCHOOL_ADMIN"] });
     tenantId = staff.tenantId;
 
     const query = parseStrictQueryParams(request.url, listCurriculumDocumentsQuerySchema);

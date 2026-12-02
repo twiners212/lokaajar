@@ -164,18 +164,14 @@ export function StudentGameController() {
     return gameState.current_question;
   }, [gameState, homeworkIndex]);
 
+  const activeQuestionId = activeQuestion?.question_id ?? null;
+
   // Reset per-question selection when active question changes
   React.useEffect(() => {
     setSelectedOption(null);
     setPullTaps(0);
-    if (
-      answerFeedback &&
-      activeQuestion &&
-      answerFeedback.questionId !== activeQuestion.question_id
-    ) {
-      setAnswerFeedback(null);
-    }
-  }, [activeQuestion, answerFeedback]);
+    setAnswerFeedback((prev) => (prev && prev.questionId !== activeQuestionId ? null : prev));
+  }, [activeQuestionId]);
 
   // Countdown timer
   React.useEffect(() => {

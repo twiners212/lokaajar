@@ -18,7 +18,7 @@ export async function GET(
   let tenantId: string | null = null;
 
   try {
-    const staff = await requireStaffSession(request);
+    const staff = await requireStaffSession(request, { allowedRoles: ["TEACHER", "SCHOOL_ADMIN"] });
     tenantId = staff.tenantId;
 
     const { id } = await context.params;

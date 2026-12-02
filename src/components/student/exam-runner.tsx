@@ -645,8 +645,10 @@ export function ExamRunner() {
         return;
       }
 
+      autoSubmittedTimeoutRef.current = false;
       setSubmitError(body.error?.message ?? "Gagal mengumpulkan ujian. Silakan coba lagi.");
     } catch {
+      autoSubmittedTimeoutRef.current = false;
       setNetworkReachable(false);
       setSubmitError(
         "Koneksi terputus saat mengumpulkan ujian. Jawaban Anda aman tersimpan di HP — silakan coba lagi saat sinyal tersambung."

@@ -33,6 +33,30 @@ const SAFETY_RULES: SafetyRule[] = [
     description: 'Reference to shared "auth." schema is forbidden',
   },
   {
+    rule: "FORBIDDEN_PUBLIC_SCHEMA",
+    pattern:
+      /\b(?:ON|IN|ALTER|CREATE|USAGE)\s+SCHEMA\s+(?:IF\s+NOT\s+EXISTS\s+)?"?public"?(?![a-z0-9_])(?!\s*\.)/gi,
+    description: 'Schema-level reference to shared "public" schema is forbidden',
+  },
+  {
+    rule: "FORBIDDEN_AUTH_SCHEMA",
+    pattern:
+      /\b(?:ON|IN|ALTER|CREATE|USAGE)\s+SCHEMA\s+(?:IF\s+NOT\s+EXISTS\s+)?"?auth"?(?![a-z0-9_])(?!\s*\.)/gi,
+    description: 'Schema-level reference to shared "auth" schema is forbidden',
+  },
+  {
+    rule: "FORBIDDEN_PUBLIC_SCHEMA",
+    pattern:
+      /\bSET\s+(?:LOCAL\s+|SESSION\s+)?search_path\s*(?:=|\bTO\b)\s*(?:(?:"?[a-z_][a-z0-9_$]*"?|\$[a-z_]+)\s*,\s*)*"?public"?(?![a-z0-9_])(?!\s*\.)/gi,
+    description: 'Setting search_path to shared "public" schema is forbidden',
+  },
+  {
+    rule: "FORBIDDEN_AUTH_SCHEMA",
+    pattern:
+      /\bSET\s+(?:LOCAL\s+|SESSION\s+)?search_path\s*(?:=|\bTO\b)\s*(?:(?:"?[a-z_][a-z0-9_$]*"?|\$[a-z_]+)\s*,\s*)*"?auth"?(?![a-z0-9_])(?!\s*\.)/gi,
+    description: 'Setting search_path to shared "auth" schema is forbidden',
+  },
+  {
     rule: "FORBIDDEN_DROP_SCHEMA",
     pattern: /\bDROP\s+SCHEMA\b/gi,
     description: "DROP SCHEMA statements are forbidden",

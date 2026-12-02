@@ -46,7 +46,9 @@ import {
 import {
   buildGameSessionSetCookieHeader,
   computeGameJwtExpiryEpochSec,
+  readGameParticipantToken,
   signGameParticipantJwt,
+  verifyGameParticipantJwt,
   type GameParticipantJwtClaims,
 } from "./jwt";
 import {
@@ -1235,6 +1237,8 @@ export async function lookupGameSessionForStudent(input: StudentGameLookupInput)
 }
 
 export async function joinGameSession(input: StudentGameJoinInput, request: Request) {
+  const existingToken = readGameParticipantToken(request);
+  const existingClaims = existingToken ? verifyGameParticipantJwt(existingToken) : null;
   const resolved = await resolveGameSessionByRoomCode(input.room_code);
   const now = new Date();
 
@@ -1295,18 +1299,26 @@ export async function joinGameSession(input: StudentGameJoinInput, request: Requ
     let resolvedStudentId: string | null = null;
 
     if (input.student_id) {
-      const studentConditions = [
-        eq(students.id, input.student_id),
-        eq(students.tenant_id, resolved.tenant_id),
-        eq(students.is_active, true),
-      ];
-      if (session.classroom_id) {
-        studentConditions.push(eq(students.classroom_id, session.classroom_id));
+      if (!session.classroom_id) {
+        throw new IdentityTenantError(
+          "VALIDATION_ERROR",
+          "Sesi permainan ini tidak terhubung ke kelas sehingga tidak mendukung pemilihan siswa.",
+          400,
+          [{ field: "student_id", issue: "Sesi permainan tidak memiliki classroom_id" }]
+        );
       }
+
       const [student] = await tx
         .select({ id: students.id, full_name: students.full_name })
         .from(students)
-        .where(and(...studentConditions))
+        .where(
+          and(
+            eq(students.id, input.student_id),
+            eq(students.tenant_id, resolved.tenant_id),
+            eq(students.classroom_id, session.classroom_id),
+            eq(students.is_active, true)
+          )
+        )
         .limit(1);
 
       if (!student) {
@@ -1320,6 +1332,20 @@ export async function joinGameSession(input: StudentGameJoinInput, request: Requ
       resolvedStudentId = student.id;
       const existingByStudent = existingParticipants.find((p) => p.student_id === student.id);
       if (existingByStudent) {
+        const isSameBoundParticipant =
+          existingClaims !== null &&
+          existingClaims.game_session_id === session.id &&
+          existingClaims.tenant_id === resolved.tenant_id &&
+          existingClaims.participant_id === existingByStudent.id;
+
+        if (!isSameBoundParticipant) {
+          throw new IdentityTenantError(
+            "DEVICE_MISMATCH",
+            "Nama siswa tersebut sudah bergabung dari perangkat lain.",
+            409
+          );
+        }
+
         participantRow = existingByStudent;
       } else {
         const candidateName =

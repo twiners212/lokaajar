@@ -1,3 +1,5 @@
+import { isIP } from "node:net";
+
 export interface RateLimitConfig {
   maxRequests: number;
   windowMs: number;
@@ -47,18 +49,34 @@ function pruneExpiredBuckets(now: number): void {
   }
 }
 
+function normalizeValidIp(raw: string | null | undefined): string | null {
+  if (!raw) {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return null;
+  }
+  return isIP(trimmed) !== 0 ? trimmed : null;
+}
+
 export function extractClientIp(request: Request): string | null {
-  const forwardedFor = request.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(",")[0]?.trim();
-    if (firstIp) {
-      return firstIp;
+  for (const headerName of ["x-vercel-forwarded-for", "cf-connecting-ip", "x-real-ip"]) {
+    const valid = normalizeValidIp(request.headers.get(headerName));
+    if (valid) {
+      return valid;
     }
   }
 
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) {
-    return realIp;
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  if (forwardedFor) {
+    const parts = forwardedFor.split(",");
+    for (let i = parts.length - 1; i >= 0; i -= 1) {
+      const valid = normalizeValidIp(parts[i]);
+      if (valid) {
+        return valid;
+      }
+    }
   }
 
   return null;
@@ -116,7 +134,7 @@ export function checkStaffAuthRateLimit(request: Request, email?: string | null)
 
   if (clientIp) {
     keys.push(`staff_auth:ip:${clientIp}`);
-  } else if (process.env.NODE_ENV === "production") {
+  } else {
     keys.push("staff_auth:ip:direct");
   }
 
@@ -153,19 +171,7 @@ export function checkStaffAuthRateLimit(request: Request, email?: string | null)
  */
 export function checkStudentExamJoinRateLimit(request: Request): RateLimitResult {
   const clientIp = extractClientIp(request);
-  const key = clientIp
-    ? `student_exam_join:ip:${clientIp}`
-    : process.env.NODE_ENV === "production"
-      ? "student_exam_join:ip:direct"
-      : null;
-
-  if (!key) {
-    return {
-      allowed: true,
-      remaining: STUDENT_EXAM_JOIN_RATE_LIMIT.maxRequests,
-      retryAfterSeconds: 0,
-    };
-  }
+  const key = clientIp ? `student_exam_join:ip:${clientIp}` : "student_exam_join:ip:direct";
 
   return consumeRateLimit(key, STUDENT_EXAM_JOIN_RATE_LIMIT);
 }
@@ -182,19 +188,7 @@ export function checkStudentExamSyncRateLimit(attemptId: string): RateLimitResul
  */
 export function checkStudentGameJoinRateLimit(request: Request): RateLimitResult {
   const clientIp = extractClientIp(request);
-  const key = clientIp
-    ? `student_game_join:ip:${clientIp}`
-    : process.env.NODE_ENV === "production"
-      ? "student_game_join:ip:direct"
-      : null;
-
-  if (!key) {
-    return {
-      allowed: true,
-      remaining: STUDENT_GAME_JOIN_RATE_LIMIT.maxRequests,
-      retryAfterSeconds: 0,
-    };
-  }
+  const key = clientIp ? `student_game_join:ip:${clientIp}` : "student_game_join:ip:direct";
 
   return consumeRateLimit(key, STUDENT_GAME_JOIN_RATE_LIMIT);
 }

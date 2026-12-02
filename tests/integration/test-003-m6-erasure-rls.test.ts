@@ -19,6 +19,8 @@ import {
   POST as deletionRequestPost,
 } from "@/app/api/v1/tenant/privacy/deletion-request/route";
 import { GET as privacyExportGet } from "@/app/api/v1/tenant/privacy/export/route";
+import { PATCH as tenantSettingsPatch } from "@/app/api/v1/tenant/settings/route";
+import { POST as joinByCodePost } from "@/app/api/v1/tenants/join-by-code/route";
 import { POST as registerTenantPost } from "@/app/api/v1/tenants/register/route";
 import { closeDbClients, createMigrationDb, getDb, withTenantContext } from "@/db";
 import {
@@ -409,19 +411,26 @@ describe("TEST-003 M6A: M6 FORCE RLS, UU PDP DPA/Export/Deletion Lifecycle & Rig
     const sharedUserId = ((await addSharedBRes.json()) as { data: { member: { user_id: string } } })
       .data.member.user_id;
 
-    const addSharedARes = await membersPost(
+    const joinCodeErasureA = `ERASA-${runSuffix.slice(0, 6).toUpperCase()}`;
+    const enableJoinARes = await tenantSettingsPatch(
       createJsonRequest(
-        "http://localhost:3000/api/v1/tenant/members",
-        "POST",
-        {
-          name: "Guru Lintas Sekolah",
-          email: emailSharedAB,
-          roles: ["TEACHER"],
-        },
+        "http://localhost:3000/api/v1/tenant/settings",
+        "PATCH",
+        { join_code: joinCodeErasureA, join_code_enabled: true },
         { cookie: cookieAdminA }
       )
     );
-    expect(addSharedARes.status).toBe(201);
+    expect(enableJoinARes.status).toBe(200);
+
+    const addSharedARes = await joinByCodePost(
+      createJsonRequest("http://localhost:3000/api/v1/tenants/join-by-code", "POST", {
+        join_code: joinCodeErasureA,
+        name: "Guru Lintas Sekolah",
+        email: emailSharedAB,
+        password: "SharedPassword!2026",
+      })
+    );
+    expect(addSharedARes.status).toBe(200);
 
     // Log shared user in so they have an auth_sessions row pointing to Tenant A
     const sharedSignIn = await authPost(

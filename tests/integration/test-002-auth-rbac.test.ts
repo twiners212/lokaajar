@@ -5,6 +5,8 @@ import { POST as switchRolePost } from "@/app/api/v1/auth/switch-role/route";
 import { GET as tenantMeGet } from "@/app/api/v1/tenant/me/route";
 import { GET as membersGet, POST as membersPost } from "@/app/api/v1/tenant/members/route";
 import { PATCH as memberPatch } from "@/app/api/v1/tenant/members/[id]/route";
+import { PATCH as tenantSettingsPatch } from "@/app/api/v1/tenant/settings/route";
+import { POST as joinByCodePost } from "@/app/api/v1/tenants/join-by-code/route";
 import { POST as registerTenantPost } from "@/app/api/v1/tenants/register/route";
 import { closeDbClients, createMigrationDb, withTenantContext } from "@/db";
 import {
@@ -724,27 +726,52 @@ describe("TEST-002: Isolated Better Auth, 1-Email Multi-Role Switcher & Deactiva
     const membershipAId = addInABody.data.member.id;
     const sharedUserId = addInABody.data.member.user_id;
 
-    // 3. Tenant B links the same existingUser WITHOUT password and gets same user_id
-    const linkInBRes = await membersPost(
+    // 3. Tenant B enables Kode Gabung Sekolah and sharedTeacherEmail joins Tenant B via join-by-code,
+    //    then Admin B assigns PROCTOR + TEACHER roles while keeping same user_id & name
+    const joinCodeB = `JOINB-${runSuffix.slice(0, 6).toUpperCase()}`;
+    const enableJoinBRes = await tenantSettingsPatch(
       createJsonRequest(
-        "http://localhost:3000/api/v1/tenant/members",
-        "POST",
-        {
-          name: "Nama Alias Dari Sekolah B",
-          email: sharedTeacherEmail,
-          roles: ["PROCTOR", "TEACHER"],
-          nip_or_id: "19900101002",
-        },
+        "http://localhost:3000/api/v1/tenant/settings",
+        "PATCH",
+        { join_code: joinCodeB, join_code_enabled: true },
         { cookie: cookieAdminB }
       )
     );
-    expect(linkInBRes.status).toBe(201);
+    expect(enableJoinBRes.status).toBe(200);
+
+    const linkInBRes = await joinByCodePost(
+      createJsonRequest("http://localhost:3000/api/v1/tenants/join-by-code", "POST", {
+        join_code: joinCodeB,
+        name: "Nama Alias Dari Sekolah B",
+        email: sharedTeacherEmail,
+        password: "SharedTeacher!2026",
+        nip_or_id: "19900101002",
+      })
+    );
+    expect(linkInBRes.status).toBe(200);
     const linkInBBody = (await linkInBRes.json()) as {
-      data: { member: { id: string; user_id: string; name: string; roles: string[] } };
+      data: {
+        user: { id: string; name: string };
+        membership: { id: string; roles: string[] };
+      };
     };
-    expect(linkInBBody.data.member.user_id).toBe(sharedUserId);
-    expect(linkInBBody.data.member.name).toBe("Guru Lintas Sekolah");
-    expect(linkInBBody.data.member.roles).toEqual(["PROCTOR", "TEACHER"]);
+    expect(linkInBBody.data.user.id).toBe(sharedUserId);
+    expect(linkInBBody.data.user.name).toBe("Guru Lintas Sekolah");
+
+    const patchRolesInBRes = await memberPatch(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/tenant/members/${linkInBBody.data.membership.id}`,
+        "PATCH",
+        { roles: ["PROCTOR", "TEACHER"] },
+        { cookie: cookieAdminB }
+      ),
+      { params: Promise.resolve({ id: linkInBBody.data.membership.id }) }
+    );
+    expect(patchRolesInBRes.status).toBe(200);
+    const patchRolesInBBody = (await patchRolesInBRes.json()) as {
+      data: { member: { roles: string[] } };
+    };
+    expect(patchRolesInBBody.data.member.roles).toEqual(["PROCTOR", "TEACHER"]);
 
     // Duplicate linking in Tenant B is rejected with 409 DUPLICATE_CONFLICT
     const dupLinkInBRes = await membersPost(
@@ -877,7 +904,8 @@ describe("TEST-002: Isolated Better Auth, 1-Email Multi-Role Switcher & Deactiva
     expect(switchInBBody.data.active_tenant_id).toBe(tenantBId);
     expect(switchInBBody.data.active_role).toBe("PROCTOR");
 
-    // 6. Parallel first-time invitations for the same brand-new email across two tenants both succeed cleanly
+    // 6. Parallel first-time invitations for the same brand-new email across two tenants serialize cleanly:
+    //    exactly one creates the user (201) and the racing tenant gets 409 DUPLICATE_CONFLICT (no silent cross-tenant attach)
     const [concurrentARes, concurrentBRes] = await Promise.all([
       membersPost(
         createJsonRequest(
@@ -907,18 +935,20 @@ describe("TEST-002: Isolated Better Auth, 1-Email Multi-Role Switcher & Deactiva
       ),
     ]);
 
-    expect(concurrentARes.status).toBe(201);
-    expect(concurrentBRes.status).toBe(201);
-
-    const concurrentABody = (await concurrentARes.json()) as {
+    expect([concurrentARes.status, concurrentBRes.status].sort((a, b) => a - b)).toEqual([
+      201, 409,
+    ]);
+    const winningRes = concurrentARes.status === 201 ? concurrentARes : concurrentBRes;
+    const losingRes = concurrentARes.status === 409 ? concurrentARes : concurrentBRes;
+    expect(((await losingRes.json()) as { error: { code: string } }).error.code).toBe(
+      "DUPLICATE_CONFLICT"
+    );
+    const winningBody = (await winningRes.json()) as {
       data: { member: { user_id: string } };
     };
-    const concurrentBBody = (await concurrentBRes.json()) as {
-      data: { member: { user_id: string } };
-    };
-    expect(concurrentABody.data.member.user_id).toBe(concurrentBBody.data.member.user_id);
+    expect(winningBody.data.member.user_id).toBeTruthy();
 
-    // Confirm user created by parallel cross-tenant invites can sign in via Better Auth (case-insensitive email)
+    // Confirm user created by winning invite can sign in via Better Auth (case-insensitive email)
     const concurrentSignInRes = await authPost(
       createJsonRequest("http://localhost:3000/api/auth/sign-in/email", "POST", {
         email: concurrentSharedEmail.toUpperCase(),
@@ -994,19 +1024,40 @@ describe("TEST-002: Isolated Better Auth, 1-Email Multi-Role Switcher & Deactiva
     );
     expect(addInSRes.status).toBe(201);
 
-    const addInARes = await membersPost(
+    const joinCodeA = `JOINA-${runSuffix.slice(0, 6).toUpperCase()}`;
+    const enableJoinARes = await tenantSettingsPatch(
       createJsonRequest(
-        "http://localhost:3000/api/v1/tenant/members",
-        "POST",
-        {
-          name: "Guru Multi Status",
-          email: multiStatusTeacherEmail,
-          roles: ["PROCTOR"],
-        },
+        "http://localhost:3000/api/v1/tenant/settings",
+        "PATCH",
+        { join_code: joinCodeA, join_code_enabled: true },
         { cookie: cookieAdmin1 }
       )
     );
-    expect(addInARes.status).toBe(201);
+    expect(enableJoinARes.status).toBe(200);
+
+    const addInARes = await joinByCodePost(
+      createJsonRequest("http://localhost:3000/api/v1/tenants/join-by-code", "POST", {
+        join_code: joinCodeA,
+        name: "Guru Multi Status",
+        email: multiStatusTeacherEmail,
+        password: "MultiStatus!2026",
+      })
+    );
+    expect(addInARes.status).toBe(200);
+    const addInABody = (await addInARes.json()) as {
+      data: { membership: { id: string } };
+    };
+
+    const setProctorARes = await memberPatch(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/tenant/members/${addInABody.data.membership.id}`,
+        "PATCH",
+        { roles: ["PROCTOR"] },
+        { cookie: cookieAdmin1 }
+      ),
+      { params: Promise.resolve({ id: addInABody.data.membership.id }) }
+    );
+    expect(setProctorARes.status).toBe(200);
 
     // Suspend Tenant S in DB
     await withTenantContext(tenantSId, async (tx) => {
@@ -1274,4 +1325,79 @@ describe("TEST-002: Isolated Better Auth, 1-Email Multi-Role Switcher & Deactiva
     expect(rateLimitedRegRes.status).toBe(429);
     expect(Number(rateLimitedRegRes.headers.get("retry-after"))).toBeGreaterThan(0);
   }, 60_000);
+
+  it("rejects cross-tenant member creation with Tenant B email (409 DUPLICATE_CONFLICT, 0 memberships created, no name leak)", async () => {
+    const adminAEmail = `cross-a-${runSuffix}@test.lokaajar.id`;
+    const adminBEmail = `cross-b-${runSuffix}@test.lokaajar.id`;
+    const secretBName = `Nama Rahasia Tenant B ${runSuffix}`;
+    createdUserEmails.push(adminAEmail, adminBEmail);
+
+    const regARes = await registerTenantPost(
+      createJsonRequest("http://localhost:3000/api/v1/tenants/register", "POST", {
+        institution_name: `SMP Lintas A ${runSuffix}`,
+        institution_type: "SEKOLAH",
+        levels: ["SMP"],
+        admin_name: "Admin Sekolah A",
+        admin_email: adminAEmail,
+        password: "StrongPassword!2026",
+      })
+    );
+    expect(regARes.status).toBe(201);
+    const tenantAId = ((await regARes.json()) as { data: { tenant: { id: string } } }).data.tenant
+      .id;
+    createdTenantIds.push(tenantAId);
+    const cookieAdminA = extractSessionCookieHeader(regARes.headers.getSetCookie());
+
+    const regBRes = await registerTenantPost(
+      createJsonRequest("http://localhost:3000/api/v1/tenants/register", "POST", {
+        institution_name: `SMP Lintas B ${runSuffix}`,
+        institution_type: "SEKOLAH",
+        levels: ["SMP"],
+        admin_name: secretBName,
+        admin_email: adminBEmail,
+        password: "StrongPassword!2026",
+      })
+    );
+    expect(regBRes.status).toBe(201);
+    const tenantBId = ((await regBRes.json()) as { data: { tenant: { id: string } } }).data.tenant
+      .id;
+    createdTenantIds.push(tenantBId);
+
+    const crossAddRes = await membersPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/tenant/members",
+        "POST",
+        {
+          name: "Guru Impor Lintas Sekolah",
+          email: adminBEmail,
+          password: "TeacherPassword!2026",
+          roles: ["TEACHER"],
+        },
+        { cookie: cookieAdminA }
+      )
+    );
+    expect(crossAddRes.status).toBe(409);
+
+    const crossAddRaw = await crossAddRes.text();
+    expect(crossAddRaw).not.toContain(secretBName);
+    const crossAddBody = JSON.parse(crossAddRaw) as {
+      ok: boolean;
+      error: { code: string };
+    };
+    expect(crossAddBody.ok).toBe(false);
+    expect(crossAddBody.error.code).toBe("DUPLICATE_CONFLICT");
+
+    const tenantAMemberships = await withTenantContext(tenantAId, async (tx) =>
+      tx
+        .select({
+          id: tenantMemberships.id,
+          email: authUsers.email,
+        })
+        .from(tenantMemberships)
+        .innerJoin(authUsers, eq(authUsers.id, tenantMemberships.user_id))
+        .where(eq(tenantMemberships.tenant_id, tenantAId))
+    );
+    expect(tenantAMemberships).toHaveLength(1);
+    expect(tenantAMemberships[0]?.email).toBe(adminAEmail);
+  }, 30_000);
 });

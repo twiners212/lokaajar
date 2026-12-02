@@ -86,4 +86,31 @@ describe("M0 migration safety guard (scripts/migration-safety-guard.ts)", () => 
     ]);
     expect(result.violations.map((v) => v.line)).toEqual([1, 2, 3]);
   });
+
+  it("flags schema-level public/auth statements while keeping REVOKE ALL ON SCHEMA ... FROM PUBLIC safe", () => {
+    const unsafeSql = [
+      "SET search_path = public;",
+      "GRANT USAGE ON SCHEMA auth TO lokaajar_app;",
+      "ALTER SCHEMA public OWNER TO postgres;",
+    ].join("\n");
+
+    const unsafeResult = inspectSqlSafety(unsafeSql, "schema_escape.sql");
+    expect(unsafeResult.safe).toBe(false);
+    expect(unsafeResult.violations.length).toBeGreaterThanOrEqual(3);
+    expect(unsafeResult.violations.map((v) => v.line)).toEqual([1, 2, 3]);
+
+    const safeRevokeSql = [
+      "REVOKE ALL ON SCHEMA lokaajar_dev FROM PUBLIC;",
+      "REVOKE ALL ON SCHEMA lokaajar_test FROM PUBLIC;",
+    ].join("\n");
+    const safeResult = inspectSqlSafety(safeRevokeSql, "revoke_public_role.sql");
+    expect(safeResult.safe).toBe(true);
+    expect(safeResult.violations).toEqual([]);
+
+    const bootstrapPath = path.resolve(process.cwd(), "scripts/supabase-bootstrap.sql");
+    const bootstrapSql = fs.readFileSync(bootstrapPath, "utf8");
+    const bootstrapResult = inspectSqlSafety(bootstrapSql, "scripts/supabase-bootstrap.sql");
+    expect(bootstrapResult.safe).toBe(true);
+    expect(bootstrapResult.violations).toEqual([]);
+  });
 });

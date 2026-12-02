@@ -105,7 +105,7 @@ export function PrivasiDataTab() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ tenant_id: context.tenant.id }),
+          body: JSON.stringify({}),
         }
       ),
     onSuccess: async () => {

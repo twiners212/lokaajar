@@ -125,6 +125,7 @@ export function LanggananKuotaTab() {
 
   const [billingCycle, setBillingCycle] = React.useState<PaidBillingCycle>("YEARLY");
   const [checkoutIntent, setCheckoutIntent] = React.useState<PendingCheckoutIntent | null>(null);
+  const [intentIdempotencyKey, setIntentIdempotencyKey] = React.useState<string | null>(null);
   const [selectedChannel, setSelectedChannel] = React.useState<PaymentChannel>("DEMO_SIMULATION");
   const [topupPacks, setTopupPacks] = React.useState(1);
   const [activeTx, setActiveTx] = React.useState<BillingTransactionDto | null>(null);
@@ -140,12 +141,16 @@ export function LanggananKuotaTab() {
   });
 
   const planCheckoutMutation = useMutation({
-    mutationFn: (params: { plan_code: UpgradeablePlanCode; billing_cycle: PaidBillingCycle }) =>
+    mutationFn: (params: {
+      plan_code: UpgradeablePlanCode;
+      billing_cycle: PaidBillingCycle;
+      idempotency_key: string;
+    }) =>
       fetchApiJson<BillingCheckoutResultDto>("/api/v1/billing/checkout", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Idempotency-Key": `ui-plan-${context.tenant.id}-${params.plan_code}-${params.billing_cycle}-${Date.now()}`,
+          "Idempotency-Key": `ui-plan-${context.tenant.id}-${params.plan_code}-${params.billing_cycle}-${params.idempotency_key}`,
         },
         body: JSON.stringify({
           plan_code: params.plan_code,
@@ -155,6 +160,7 @@ export function LanggananKuotaTab() {
       }),
     onSuccess: async (data) => {
       setCheckoutError(null);
+      setIntentIdempotencyKey(null);
       setActiveTx(data.transaction);
       setActiveInstructions(data.payment_instructions);
       await queryClient.invalidateQueries({ queryKey: ["billing-summary"] });
@@ -167,20 +173,21 @@ export function LanggananKuotaTab() {
   });
 
   const topupMutation = useMutation({
-    mutationFn: (packs: number) =>
+    mutationFn: (params: { packs: number; idempotency_key: string }) =>
       fetchApiJson<BillingTopupAiResultDto>("/api/v1/billing/topup-ai", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Idempotency-Key": `ui-topup-${context.tenant.id}-${packs}-${Date.now()}`,
+          "Idempotency-Key": `ui-topup-${context.tenant.id}-${params.packs}-${params.idempotency_key}`,
         },
         body: JSON.stringify({
-          quantity_packs: packs,
+          quantity_packs: params.packs,
           payment_channel: selectedChannel,
         }),
       }),
     onSuccess: async (data) => {
       setCheckoutError(null);
+      setIntentIdempotencyKey(null);
       setActiveTx(data.transaction);
       setActiveInstructions(data.payment_instructions);
       await queryClient.invalidateQueries({ queryKey: ["billing-summary"] });
@@ -201,6 +208,7 @@ export function LanggananKuotaTab() {
       }),
     onSuccess: async (data) => {
       setCheckoutError(null);
+      setIntentIdempotencyKey(null);
       setActiveTx(data.transaction);
       setCheckoutIntent(null);
       setActiveInstructions(null);
@@ -240,6 +248,7 @@ export function LanggananKuotaTab() {
     setActiveTx(null);
     setActiveInstructions(null);
     setTopupPacks(1);
+    setIntentIdempotencyKey(crypto.randomUUID());
     setCheckoutIntent({ kind: "TOPUP" });
   };
 
@@ -247,11 +256,13 @@ export function LanggananKuotaTab() {
     setCheckoutError(null);
     setActiveTx(null);
     setActiveInstructions(null);
+    setIntentIdempotencyKey(crypto.randomUUID());
     setCheckoutIntent({ kind: "PLAN", planCode, planName, amountIdr });
   };
 
   const openExistingPendingModal = (tx: BillingTransactionDto) => {
     setCheckoutError(null);
+    setIntentIdempotencyKey(null);
     setActiveTx(tx);
     const maybeInstructions = tx.metadata?.payment_instructions as
       PaymentInstructionDto | undefined;
@@ -586,6 +597,7 @@ export function LanggananKuotaTab() {
         onOpenChange={(nextOpen) => {
           if (!nextOpen) {
             setCheckoutIntent(null);
+            setIntentIdempotencyKey(null);
             setActiveTx(null);
             setActiveInstructions(null);
             setCheckoutError(null);
@@ -665,19 +677,32 @@ export function LanggananKuotaTab() {
                 </div>
 
                 <DialogFooter>
-                  <Button type="button" variant="secondary" onClick={() => setCheckoutIntent(null)}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => {
+                      setCheckoutIntent(null);
+                      setIntentIdempotencyKey(null);
+                      setCheckoutError(null);
+                    }}
+                  >
                     Batal
                   </Button>
                   <Button
                     type="button"
                     disabled={planCheckoutMutation.isPending || topupMutation.isPending}
                     onClick={() => {
+                      const key = intentIdempotencyKey ?? crypto.randomUUID();
+                      if (!intentIdempotencyKey) {
+                        setIntentIdempotencyKey(key);
+                      }
                       if (checkoutIntent?.kind === "TOPUP") {
-                        topupMutation.mutate(topupPacks);
+                        topupMutation.mutate({ packs: topupPacks, idempotency_key: key });
                       } else if (checkoutIntent?.kind === "PLAN") {
                         planCheckoutMutation.mutate({
                           plan_code: checkoutIntent.planCode,
                           billing_cycle: billingCycle,
+                          idempotency_key: key,
                         });
                       }
                     }}

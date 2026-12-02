@@ -166,22 +166,27 @@ export function GameArenaView({ sessionId }: GameArenaViewProps) {
     setSplitAnsweredTeams((prev) => (prev.questionId === qId ? prev : { questionId: qId }));
   }, [currentQuestion?.question_id]);
 
+  const sessionRecordId = session?.id ?? null;
+  const sessionStatus = session?.status ?? null;
+  const sessionPlayMode = session?.play_mode ?? null;
+  const sessionRoundEndsAtUtc = session?.round_ends_at_utc ?? null;
+
   // Live countdown timer from server round_ends_at_utc
   React.useEffect(() => {
-    if (!session || session.status !== "RUNNING" || session.play_mode === "HOMEWORK") {
+    if (sessionStatus !== "RUNNING" || sessionPlayMode === "HOMEWORK") {
       setSecondsLeft(null);
       return;
     }
-    setSecondsLeft(computeSecondsLeft(session.round_ends_at_utc));
+    setSecondsLeft(computeSecondsLeft(sessionRoundEndsAtUtc));
     const timer = window.setInterval(() => {
-      setSecondsLeft(computeSecondsLeft(session.round_ends_at_utc));
+      setSecondsLeft(computeSecondsLeft(sessionRoundEndsAtUtc));
     }, 500);
     return () => window.clearInterval(timer);
-  }, [session?.status, session?.play_mode, session?.round_ends_at_utc, session]);
+  }, [sessionStatus, sessionPlayMode, sessionRoundEndsAtUtc]);
 
   // Supabase Realtime channel `lokaajar:game:{sessionId}` with automatic unsubscribe()
   React.useEffect(() => {
-    if (!session || session.status === "FINISHED") {
+    if (!sessionRecordId || sessionStatus === "FINISHED") {
       setRealtimeConnected(false);
       return;
     }
@@ -225,7 +230,7 @@ export function GameArenaView({ sessionId }: GameArenaViewProps) {
       void handle.unsubscribe();
       setRealtimeConnected(false);
     };
-  }, [session?.id, session?.status, sessionId, queryClient, session]);
+  }, [sessionRecordId, sessionStatus, sessionId, queryClient]);
 
   const controlMutation = useMutation({
     mutationFn: (payload: {

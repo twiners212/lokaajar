@@ -840,7 +840,7 @@ export function BankSoalWorkspace() {
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline" className="bg-elevated">
-                  Siap dipilih untuk Ujian Kelas (M4)
+                  Siap digunakan untuk Ujian &amp; Permainan
                 </Badge>
                 <Button
                   type="button"
