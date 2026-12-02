@@ -1,0 +1,4840 @@
+{
+  "id": "81824d3a-511f-401a-97a9-f44e44c8e4cf",
+  "prevId": "43ebd08c-78ab-4963-be2d-c07104acd43f",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "lokaajar_dev.curriculum_cp_references": {
+      "name": "curriculum_cp_references",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "regulation_code": {
+          "name": "regulation_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PERMENDIKDASMEN_13_2025'"
+        },
+        "education_level": {
+          "name": "education_level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phase": {
+          "name": "phase",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_name": {
+          "name": "subject_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "element_name": {
+          "name": "element_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cp_text": {
+          "name": "cp_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "graduate_dimensions": {
+          "name": "graduate_dimensions",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version": {
+          "name": "version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'2025.1'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "curriculum_cp_references_natural_uidx": {
+          "name": "curriculum_cp_references_natural_uidx",
+          "columns": [
+            {
+              "expression": "regulation_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "education_level",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "phase",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "subject_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "element_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "version",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "curriculum_cp_references_lookup_idx": {
+          "name": "curriculum_cp_references_lookup_idx",
+          "columns": [
+            {
+              "expression": "education_level",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "phase",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "subject_name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "curriculum_cp_references_level_chk": {
+          "name": "curriculum_cp_references_level_chk",
+          "value": "\"lokaajar_dev\".\"curriculum_cp_references\".\"education_level\" IN ('SD', 'SMP', 'SMA', 'SMK')"
+        },
+        "curriculum_cp_references_phase_chk": {
+          "name": "curriculum_cp_references_phase_chk",
+          "value": "\"lokaajar_dev\".\"curriculum_cp_references\".\"phase\" IN ('A', 'B', 'C', 'D', 'E', 'F')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.subscription_plans": {
+      "name": "subscription_plans",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_monthly_idr": {
+          "name": "price_monthly_idr",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_yearly_idr": {
+          "name": "price_yearly_idr",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "max_teachers": {
+          "name": "max_teachers",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monthly_ai_units": {
+          "name": "monthly_ai_units",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "max_concurrent_exam": {
+          "name": "max_concurrent_exam",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_active": {
+          "name": "is_active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "subscription_plans_code_unique": {
+          "name": "subscription_plans_code_unique",
+          "nullsNotDistinct": false,
+          "columns": ["code"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "subscription_plans_code_chk": {
+          "name": "subscription_plans_code_chk",
+          "value": "\"lokaajar_dev\".\"subscription_plans\".\"code\" IN ('TRIAL', 'HEMAT', 'STANDAR', 'BESAR')"
+        },
+        "subscription_plans_non_negative_chk": {
+          "name": "subscription_plans_non_negative_chk",
+          "value": "\"lokaajar_dev\".\"subscription_plans\".\"price_monthly_idr\" >= 0 AND \"lokaajar_dev\".\"subscription_plans\".\"price_yearly_idr\" >= 0 AND \"lokaajar_dev\".\"subscription_plans\".\"max_teachers\" > 0 AND \"lokaajar_dev\".\"subscription_plans\".\"monthly_ai_units\" >= 0 AND \"lokaajar_dev\".\"subscription_plans\".\"max_concurrent_exam\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.auth_accounts": {
+      "name": "auth_accounts",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "provider_id": {
+          "name": "provider_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token": {
+          "name": "access_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token": {
+          "name": "refresh_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id_token": {
+          "name": "id_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "access_token_expires_at": {
+          "name": "access_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "refresh_token_expires_at": {
+          "name": "refresh_token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "auth_accounts_provider_account_uidx": {
+          "name": "auth_accounts_provider_account_uidx",
+          "columns": [
+            {
+              "expression": "provider_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "auth_accounts_user_id_idx": {
+          "name": "auth_accounts_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "auth_accounts_user_id_auth_users_id_fk": {
+          "name": "auth_accounts_user_id_auth_users_id_fk",
+          "tableFrom": "auth_accounts",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.auth_sessions": {
+      "name": "auth_sessions",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active_tenant_id": {
+          "name": "active_tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active_role": {
+          "name": "active_role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "auth_sessions_user_id_idx": {
+          "name": "auth_sessions_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "auth_sessions_expires_at_idx": {
+          "name": "auth_sessions_expires_at_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "auth_sessions_user_id_auth_users_id_fk": {
+          "name": "auth_sessions_user_id_auth_users_id_fk",
+          "tableFrom": "auth_sessions",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "auth_sessions_token_hash_unique": {
+          "name": "auth_sessions_token_hash_unique",
+          "nullsNotDistinct": false,
+          "columns": ["token_hash"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "auth_sessions_active_role_chk": {
+          "name": "auth_sessions_active_role_chk",
+          "value": "\"lokaajar_dev\".\"auth_sessions\".\"active_role\" IS NULL OR \"lokaajar_dev\".\"auth_sessions\".\"active_role\" IN ('SCHOOL_ADMIN', 'TEACHER', 'PROCTOR')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.auth_users": {
+      "name": "auth_users",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email_verified": {
+          "name": "email_verified",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "avatar_path": {
+          "name": "avatar_path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "auth_users_email_unique": {
+          "name": "auth_users_email_unique",
+          "nullsNotDistinct": false,
+          "columns": ["email"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.auth_verifications": {
+      "name": "auth_verifications",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value_hash": {
+          "name": "value_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "auth_verifications_identifier_idx": {
+          "name": "auth_verifications_identifier_idx",
+          "columns": [
+            {
+              "expression": "identifier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.academic_years": {
+      "name": "academic_years",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active_semester": {
+          "name": "active_semester",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "is_current": {
+          "name": "is_current",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "academic_years_tenant_label_uidx": {
+          "name": "academic_years_tenant_label_uidx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "label",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "academic_years_one_current_uidx": {
+          "name": "academic_years_one_current_uidx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"lokaajar_dev\".\"academic_years\".\"is_current\" = true",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "academic_years_tenant_id_tenants_id_fk": {
+          "name": "academic_years_tenant_id_tenants_id_fk",
+          "tableFrom": "academic_years",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "academic_years_semester_chk": {
+          "name": "academic_years_semester_chk",
+          "value": "\"lokaajar_dev\".\"academic_years\".\"active_semester\" IN (1, 2)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.classrooms": {
+      "name": "classrooms",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "academic_year_id": {
+          "name": "academic_year_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grade_level": {
+          "name": "grade_level",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phase": {
+          "name": "phase",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "homeroom_teacher_id": {
+          "name": "homeroom_teacher_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "classrooms_tenant_year_name_uidx": {
+          "name": "classrooms_tenant_year_name_uidx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "academic_year_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "classrooms_tenant_year_idx": {
+          "name": "classrooms_tenant_year_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "academic_year_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "classrooms_tenant_id_tenants_id_fk": {
+          "name": "classrooms_tenant_id_tenants_id_fk",
+          "tableFrom": "classrooms",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "classrooms_academic_year_id_academic_years_id_fk": {
+          "name": "classrooms_academic_year_id_academic_years_id_fk",
+          "tableFrom": "classrooms",
+          "tableTo": "academic_years",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["academic_year_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "classrooms_homeroom_teacher_id_auth_users_id_fk": {
+          "name": "classrooms_homeroom_teacher_id_auth_users_id_fk",
+          "tableFrom": "classrooms",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["homeroom_teacher_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "classrooms_phase_chk": {
+          "name": "classrooms_phase_chk",
+          "value": "\"lokaajar_dev\".\"classrooms\".\"phase\" IN ('A', 'B', 'C', 'D', 'E', 'F')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.students": {
+      "name": "students",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "classroom_id": {
+          "name": "classroom_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_number": {
+          "name": "student_number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gender": {
+          "name": "gender",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_active": {
+          "name": "is_active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "students_tenant_number_uidx": {
+          "name": "students_tenant_number_uidx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "student_number",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"lokaajar_dev\".\"students\".\"student_number\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "students_tenant_classroom_active_idx": {
+          "name": "students_tenant_classroom_active_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "classroom_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "is_active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "students_tenant_id_tenants_id_fk": {
+          "name": "students_tenant_id_tenants_id_fk",
+          "tableFrom": "students",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "students_classroom_id_classrooms_id_fk": {
+          "name": "students_classroom_id_classrooms_id_fk",
+          "tableFrom": "students",
+          "tableTo": "classrooms",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["classroom_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "students_gender_chk": {
+          "name": "students_gender_chk",
+          "value": "\"lokaajar_dev\".\"students\".\"gender\" IS NULL OR \"lokaajar_dev\".\"students\".\"gender\" IN ('L', 'P')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.subjects": {
+      "name": "subjects",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "default_kktp": {
+          "name": "default_kktp",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'75.00'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "subjects_tenant_name_uidx": {
+          "name": "subjects_tenant_name_uidx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "name",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "subjects_tenant_code_idx": {
+          "name": "subjects_tenant_code_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "subjects_tenant_id_tenants_id_fk": {
+          "name": "subjects_tenant_id_tenants_id_fk",
+          "tableFrom": "subjects",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.tenant_audit_logs": {
+      "name": "tenant_audit_logs",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_user_id": {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_entity": {
+          "name": "target_entity",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "target_id": {
+          "name": "target_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "metadata": {
+          "name": "metadata",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "tenant_audit_logs_tenant_created_idx": {
+          "name": "tenant_audit_logs_tenant_created_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tenant_audit_logs_tenant_id_tenants_id_fk": {
+          "name": "tenant_audit_logs_tenant_id_tenants_id_fk",
+          "tableFrom": "tenant_audit_logs",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tenant_audit_logs_actor_user_id_auth_users_id_fk": {
+          "name": "tenant_audit_logs_actor_user_id_auth_users_id_fk",
+          "tableFrom": "tenant_audit_logs",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "tenant_audit_logs_action_nonempty_chk": {
+          "name": "tenant_audit_logs_action_nonempty_chk",
+          "value": "length(\"lokaajar_dev\".\"tenant_audit_logs\".\"action\") > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.tenant_memberships": {
+      "name": "tenant_memberships",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "roles": {
+          "name": "roles",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nip_or_id": {
+          "name": "nip_or_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_active": {
+          "name": "is_active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "tenant_memberships_tenant_user_uidx": {
+          "name": "tenant_memberships_tenant_user_uidx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "tenant_memberships_tenant_active_idx": {
+          "name": "tenant_memberships_tenant_active_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "is_active",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "tenant_memberships_user_id_idx": {
+          "name": "tenant_memberships_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tenant_memberships_tenant_id_tenants_id_fk": {
+          "name": "tenant_memberships_tenant_id_tenants_id_fk",
+          "tableFrom": "tenant_memberships",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tenant_memberships_user_id_auth_users_id_fk": {
+          "name": "tenant_memberships_user_id_auth_users_id_fk",
+          "tableFrom": "tenant_memberships",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "tenant_memberships_roles_valid_chk": {
+          "name": "tenant_memberships_roles_valid_chk",
+          "value": "cardinality(\"lokaajar_dev\".\"tenant_memberships\".\"roles\") >= 1 AND \"lokaajar_dev\".\"tenant_memberships\".\"roles\" <@ ARRAY['SCHOOL_ADMIN', 'TEACHER', 'PROCTOR']::text[]"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.tenant_subscriptions": {
+      "name": "tenant_subscriptions",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plan_id": {
+          "name": "plan_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "billing_cycle": {
+          "name": "billing_cycle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "current_period_start": {
+          "name": "current_period_start",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "current_period_end": {
+          "name": "current_period_end",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ai_units_balance": {
+          "name": "ai_units_balance",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "auto_renew": {
+          "name": "auto_renew",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "tenant_subscriptions_one_active_uidx": {
+          "name": "tenant_subscriptions_one_active_uidx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"lokaajar_dev\".\"tenant_subscriptions\".\"status\" = 'ACTIVE'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "tenant_subscriptions_tenant_status_idx": {
+          "name": "tenant_subscriptions_tenant_status_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "tenant_subscriptions_tenant_id_tenants_id_fk": {
+          "name": "tenant_subscriptions_tenant_id_tenants_id_fk",
+          "tableFrom": "tenant_subscriptions",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "tenant_subscriptions_plan_id_subscription_plans_id_fk": {
+          "name": "tenant_subscriptions_plan_id_subscription_plans_id_fk",
+          "tableFrom": "tenant_subscriptions",
+          "tableTo": "subscription_plans",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["plan_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "tenant_subscriptions_billing_cycle_chk": {
+          "name": "tenant_subscriptions_billing_cycle_chk",
+          "value": "\"lokaajar_dev\".\"tenant_subscriptions\".\"billing_cycle\" IN ('TRIAL', 'MONTHLY', 'YEARLY')"
+        },
+        "tenant_subscriptions_status_chk": {
+          "name": "tenant_subscriptions_status_chk",
+          "value": "\"lokaajar_dev\".\"tenant_subscriptions\".\"status\" IN ('ACTIVE', 'EXPIRED', 'CANCELLED')"
+        },
+        "tenant_subscriptions_ai_units_chk": {
+          "name": "tenant_subscriptions_ai_units_chk",
+          "value": "\"lokaajar_dev\".\"tenant_subscriptions\".\"ai_units_balance\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.tenants": {
+      "name": "tenants",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "institution_type": {
+          "name": "institution_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "levels": {
+          "name": "levels",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "npsn": {
+          "name": "npsn",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "principal_name": {
+          "name": "principal_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "principal_nip": {
+          "name": "principal_nip",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "letterhead_logo_path": {
+          "name": "letterhead_logo_path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "join_code": {
+          "name": "join_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "join_code_enabled": {
+          "name": "join_code_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ACTIVE'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "tenants_join_code_unique": {
+          "name": "tenants_join_code_unique",
+          "nullsNotDistinct": false,
+          "columns": ["join_code"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "tenants_institution_type_chk": {
+          "name": "tenants_institution_type_chk",
+          "value": "\"lokaajar_dev\".\"tenants\".\"institution_type\" IN ('SEKOLAH', 'BIMBEL')"
+        },
+        "tenants_status_chk": {
+          "name": "tenants_status_chk",
+          "value": "\"lokaajar_dev\".\"tenants\".\"status\" IN ('ACTIVE', 'SUSPENDED', 'DELETION_PENDING')"
+        },
+        "tenants_levels_nonempty_chk": {
+          "name": "tenants_levels_nonempty_chk",
+          "value": "cardinality(\"lokaajar_dev\".\"tenants\".\"levels\") >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.ai_quota_ledger": {
+      "name": "ai_quota_ledger",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "delta_units": {
+          "name": "delta_units",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reference_id": {
+          "name": "reference_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "ai_quota_ledger_tenant_created_idx": {
+          "name": "ai_quota_ledger_tenant_created_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "ai_quota_ledger_tenant_idempotency_uidx": {
+          "name": "ai_quota_ledger_tenant_idempotency_uidx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "idempotency_key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"lokaajar_dev\".\"ai_quota_ledger\".\"idempotency_key\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "ai_quota_ledger_tenant_id_tenants_id_fk": {
+          "name": "ai_quota_ledger_tenant_id_tenants_id_fk",
+          "tableFrom": "ai_quota_ledger",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "ai_quota_ledger_user_id_auth_users_id_fk": {
+          "name": "ai_quota_ledger_user_id_auth_users_id_fk",
+          "tableFrom": "ai_quota_ledger",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ai_quota_ledger_delta_nonzero_chk": {
+          "name": "ai_quota_ledger_delta_nonzero_chk",
+          "value": "\"lokaajar_dev\".\"ai_quota_ledger\".\"delta_units\" <> 0"
+        },
+        "ai_quota_ledger_reason_chk": {
+          "name": "ai_quota_ledger_reason_chk",
+          "value": "\"lokaajar_dev\".\"ai_quota_ledger\".\"reason\" IN ('DOC_GEN', 'QUESTION_GEN', 'GAME_GEN', 'ROLLBACK_FAILURE', 'TOPUP', 'CYCLE_RESET')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.curriculum_documents": {
+      "name": "curriculum_documents",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "author_id": {
+          "name": "author_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "academic_year_id": {
+          "name": "academic_year_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cp_reference_id": {
+          "name": "cp_reference_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "parent_doc_id": {
+          "name": "parent_doc_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "doc_type": {
+          "name": "doc_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grade_phase": {
+          "name": "grade_phase",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "effective_weeks": {
+          "name": "effective_weeks",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jp_per_week": {
+          "name": "jp_per_week",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total_jp": {
+          "name": "total_jp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pedagogy_model": {
+          "name": "pedagogy_model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "graduate_dimensions": {
+          "name": "graduate_dimensions",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "facility_context": {
+          "name": "facility_context",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "content_json": {
+          "name": "content_json",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_ai_draft": {
+          "name": "is_ai_draft",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "reviewed_by_teacher": {
+          "name": "reviewed_by_teacher",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "visibility": {
+          "name": "visibility",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PRIVATE'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "curriculum_documents_tenant_vis_type_updated_idx": {
+          "name": "curriculum_documents_tenant_vis_type_updated_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "visibility",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "doc_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "curriculum_documents_tenant_author_type_idx": {
+          "name": "curriculum_documents_tenant_author_type_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "author_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "doc_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "curriculum_documents_tenant_parent_idx": {
+          "name": "curriculum_documents_tenant_parent_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "parent_doc_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "curriculum_documents_tenant_id_tenants_id_fk": {
+          "name": "curriculum_documents_tenant_id_tenants_id_fk",
+          "tableFrom": "curriculum_documents",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "curriculum_documents_author_id_auth_users_id_fk": {
+          "name": "curriculum_documents_author_id_auth_users_id_fk",
+          "tableFrom": "curriculum_documents",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["author_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "curriculum_documents_academic_year_id_academic_years_id_fk": {
+          "name": "curriculum_documents_academic_year_id_academic_years_id_fk",
+          "tableFrom": "curriculum_documents",
+          "tableTo": "academic_years",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["academic_year_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "curriculum_documents_subject_id_subjects_id_fk": {
+          "name": "curriculum_documents_subject_id_subjects_id_fk",
+          "tableFrom": "curriculum_documents",
+          "tableTo": "subjects",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["subject_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "curriculum_documents_cp_reference_id_curriculum_cp_references_id_fk": {
+          "name": "curriculum_documents_cp_reference_id_curriculum_cp_references_id_fk",
+          "tableFrom": "curriculum_documents",
+          "tableTo": "curriculum_cp_references",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["cp_reference_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "curriculum_documents_parent_doc_id_fk": {
+          "name": "curriculum_documents_parent_doc_id_fk",
+          "tableFrom": "curriculum_documents",
+          "tableTo": "curriculum_documents",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["parent_doc_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "curriculum_documents_doc_type_chk": {
+          "name": "curriculum_documents_doc_type_chk",
+          "value": "\"lokaajar_dev\".\"curriculum_documents\".\"doc_type\" IN ('PROTA', 'PROMES', 'ATP', 'RPM', 'MODUL_AJAR', 'LKPD')"
+        },
+        "curriculum_documents_title_nonempty_chk": {
+          "name": "curriculum_documents_title_nonempty_chk",
+          "value": "length(trim(\"lokaajar_dev\".\"curriculum_documents\".\"title\")) > 0"
+        },
+        "curriculum_documents_grade_phase_chk": {
+          "name": "curriculum_documents_grade_phase_chk",
+          "value": "\"lokaajar_dev\".\"curriculum_documents\".\"grade_phase\" IN ('A', 'B', 'C', 'D', 'E', 'F')"
+        },
+        "curriculum_documents_jp_deterministic_chk": {
+          "name": "curriculum_documents_jp_deterministic_chk",
+          "value": "\"lokaajar_dev\".\"curriculum_documents\".\"effective_weeks\" > 0 AND \"lokaajar_dev\".\"curriculum_documents\".\"jp_per_week\" > 0 AND \"lokaajar_dev\".\"curriculum_documents\".\"total_jp\" = (\"lokaajar_dev\".\"curriculum_documents\".\"effective_weeks\" * \"lokaajar_dev\".\"curriculum_documents\".\"jp_per_week\")"
+        },
+        "curriculum_documents_visibility_chk": {
+          "name": "curriculum_documents_visibility_chk",
+          "value": "\"lokaajar_dev\".\"curriculum_documents\".\"visibility\" IN ('PRIVATE', 'SHARED_LIBRARY')"
+        },
+        "curriculum_documents_graduate_dims_valid_chk": {
+          "name": "curriculum_documents_graduate_dims_valid_chk",
+          "value": "\"lokaajar_dev\".\"curriculum_documents\".\"graduate_dimensions\" <@ ARRAY['KEIMANAN_KETAKWAAN', 'KEWARGAAN', 'PENALARAN_KRITIS', 'KREATIVITAS', 'KOLABORASI', 'KEMANDIRIAN', 'KESEHATAN', 'KOMUNIKASI']::text[]"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.question_banks": {
+      "name": "question_banks",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "author_id": {
+          "name": "author_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grade_phase": {
+          "name": "grade_phase",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "visibility": {
+          "name": "visibility",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'PRIVATE'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "question_banks_tenant_vis_subject_idx": {
+          "name": "question_banks_tenant_vis_subject_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "visibility",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "question_banks_tenant_author_idx": {
+          "name": "question_banks_tenant_author_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "author_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "question_banks_tenant_id_tenants_id_fk": {
+          "name": "question_banks_tenant_id_tenants_id_fk",
+          "tableFrom": "question_banks",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "question_banks_author_id_auth_users_id_fk": {
+          "name": "question_banks_author_id_auth_users_id_fk",
+          "tableFrom": "question_banks",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["author_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "question_banks_subject_id_subjects_id_fk": {
+          "name": "question_banks_subject_id_subjects_id_fk",
+          "tableFrom": "question_banks",
+          "tableTo": "subjects",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["subject_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "question_banks_title_nonempty_chk": {
+          "name": "question_banks_title_nonempty_chk",
+          "value": "length(trim(\"lokaajar_dev\".\"question_banks\".\"title\")) > 0"
+        },
+        "question_banks_grade_phase_chk": {
+          "name": "question_banks_grade_phase_chk",
+          "value": "\"lokaajar_dev\".\"question_banks\".\"grade_phase\" IN ('A', 'B', 'C', 'D', 'E', 'F')"
+        },
+        "question_banks_visibility_chk": {
+          "name": "question_banks_visibility_chk",
+          "value": "\"lokaajar_dev\".\"question_banks\".\"visibility\" IN ('PRIVATE', 'SHARED_LIBRARY')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.questions": {
+      "name": "questions",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bank_id": {
+          "name": "bank_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "question_type": {
+          "name": "question_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "topic_tag": {
+          "name": "topic_tag",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "difficulty_label": {
+          "name": "difficulty_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'MEDIUM'"
+        },
+        "weight": {
+          "name": "weight",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'1.00'"
+        },
+        "stem_html": {
+          "name": "stem_html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "media_path": {
+          "name": "media_path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "options_json": {
+          "name": "options_json",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "answer_key_json": {
+          "name": "answer_key_json",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rubric_text": {
+          "name": "rubric_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'MANUAL'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "questions_tenant_bank_type_idx": {
+          "name": "questions_tenant_bank_type_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "bank_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "question_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "questions_tenant_topic_idx": {
+          "name": "questions_tenant_topic_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "topic_tag",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "questions_tenant_bank_difficulty_idx": {
+          "name": "questions_tenant_bank_difficulty_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "bank_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "difficulty_label",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "questions_tenant_id_tenants_id_fk": {
+          "name": "questions_tenant_id_tenants_id_fk",
+          "tableFrom": "questions",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "questions_bank_id_question_banks_id_fk": {
+          "name": "questions_bank_id_question_banks_id_fk",
+          "tableFrom": "questions",
+          "tableTo": "question_banks",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["bank_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "questions_type_chk": {
+          "name": "questions_type_chk",
+          "value": "\"lokaajar_dev\".\"questions\".\"question_type\" IN ('MCQ', 'SHORT_ANSWER', 'MATCHING', 'ESSAY')"
+        },
+        "questions_topic_nonempty_chk": {
+          "name": "questions_topic_nonempty_chk",
+          "value": "length(trim(\"lokaajar_dev\".\"questions\".\"topic_tag\")) > 0"
+        },
+        "questions_stem_nonempty_chk": {
+          "name": "questions_stem_nonempty_chk",
+          "value": "length(trim(\"lokaajar_dev\".\"questions\".\"stem_html\")) > 0"
+        },
+        "questions_difficulty_chk": {
+          "name": "questions_difficulty_chk",
+          "value": "\"lokaajar_dev\".\"questions\".\"difficulty_label\" IN ('EASY', 'MEDIUM', 'HARD')"
+        },
+        "questions_weight_positive_chk": {
+          "name": "questions_weight_positive_chk",
+          "value": "\"lokaajar_dev\".\"questions\".\"weight\" > 0"
+        },
+        "questions_source_chk": {
+          "name": "questions_source_chk",
+          "value": "\"lokaajar_dev\".\"questions\".\"source\" IN ('MANUAL', 'IMPORT_EXCEL', 'IMPORT_WORD', 'AI_DRAFT')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.exam_answers": {
+      "name": "exam_answers",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attempt_id": {
+          "name": "attempt_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_question_id": {
+          "name": "session_question_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "client_seq": {
+          "name": "client_seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "answer_payload": {
+          "name": "answer_payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_flagged_unsure": {
+          "name": "is_flagged_unsure",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "is_correct": {
+          "name": "is_correct",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "score_awarded": {
+          "name": "score_awarded",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "synced_at": {
+          "name": "synced_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "exam_answers_attempt_question_uidx": {
+          "name": "exam_answers_attempt_question_uidx",
+          "columns": [
+            {
+              "expression": "attempt_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "session_question_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_answers_tenant_attempt_idx": {
+          "name": "exam_answers_tenant_attempt_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "attempt_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "exam_answers_tenant_id_tenants_id_fk": {
+          "name": "exam_answers_tenant_id_tenants_id_fk",
+          "tableFrom": "exam_answers",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_answers_attempt_id_exam_attempts_id_fk": {
+          "name": "exam_answers_attempt_id_exam_attempts_id_fk",
+          "tableFrom": "exam_answers",
+          "tableTo": "exam_attempts",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["attempt_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_answers_session_question_id_exam_session_questions_id_fk": {
+          "name": "exam_answers_session_question_id_exam_session_questions_id_fk",
+          "tableFrom": "exam_answers",
+          "tableTo": "exam_session_questions",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["session_question_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "exam_answers_client_seq_nonneg_chk": {
+          "name": "exam_answers_client_seq_nonneg_chk",
+          "value": "\"lokaajar_dev\".\"exam_answers\".\"client_seq\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.exam_attempts": {
+      "name": "exam_attempts",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "exam_session_id": {
+          "name": "exam_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_id": {
+          "name": "student_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'NOT_STARTED'"
+        },
+        "device_token_hash": {
+          "name": "device_token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "question_order_seed": {
+          "name": "question_order_seed",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "server_started_at": {
+          "name": "server_started_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "server_ends_at": {
+          "name": "server_ends_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "extra_time_seconds": {
+          "name": "extra_time_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "submitted_at": {
+          "name": "submitted_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "submission_reason": {
+          "name": "submission_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "strike_count": {
+          "name": "strike_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "total_away_seconds": {
+          "name": "total_away_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "is_away": {
+          "name": "is_away",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "last_heartbeat_at": {
+          "name": "last_heartbeat_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "auto_score": {
+          "name": "auto_score",
+          "type": "numeric(6, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "manual_essay_score": {
+          "name": "manual_essay_score",
+          "type": "numeric(6, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "final_score_100": {
+          "name": "final_score_100",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "essay_review_status": {
+          "name": "essay_review_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'NOT_REQUIRED'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "exam_attempts_session_student_uidx": {
+          "name": "exam_attempts_session_student_uidx",
+          "columns": [
+            {
+              "expression": "exam_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "student_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_attempts_tenant_session_status_idx": {
+          "name": "exam_attempts_tenant_session_status_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "exam_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_attempts_session_heartbeat_idx": {
+          "name": "exam_attempts_session_heartbeat_idx",
+          "columns": [
+            {
+              "expression": "exam_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "last_heartbeat_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "exam_attempts_tenant_id_tenants_id_fk": {
+          "name": "exam_attempts_tenant_id_tenants_id_fk",
+          "tableFrom": "exam_attempts",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_attempts_exam_session_id_exam_sessions_id_fk": {
+          "name": "exam_attempts_exam_session_id_exam_sessions_id_fk",
+          "tableFrom": "exam_attempts",
+          "tableTo": "exam_sessions",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["exam_session_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_attempts_student_id_students_id_fk": {
+          "name": "exam_attempts_student_id_students_id_fk",
+          "tableFrom": "exam_attempts",
+          "tableTo": "students",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["student_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "exam_attempts_status_chk": {
+          "name": "exam_attempts_status_chk",
+          "value": "\"lokaajar_dev\".\"exam_attempts\".\"status\" IN ('NOT_STARTED', 'IN_PROGRESS', 'LOCKED', 'SUBMITTED', 'ABSENT')"
+        },
+        "exam_attempts_submission_reason_chk": {
+          "name": "exam_attempts_submission_reason_chk",
+          "value": "\"lokaajar_dev\".\"exam_attempts\".\"submission_reason\" IS NULL OR \"lokaajar_dev\".\"exam_attempts\".\"submission_reason\" IN ('STUDENT', 'TIMEOUT', 'PROCTOR_FORCE')"
+        },
+        "exam_attempts_essay_review_chk": {
+          "name": "exam_attempts_essay_review_chk",
+          "value": "\"lokaajar_dev\".\"exam_attempts\".\"essay_review_status\" IN ('NOT_REQUIRED', 'PENDING', 'COMPLETED')"
+        },
+        "exam_attempts_non_negative_chk": {
+          "name": "exam_attempts_non_negative_chk",
+          "value": "\"lokaajar_dev\".\"exam_attempts\".\"extra_time_seconds\" >= 0 AND \"lokaajar_dev\".\"exam_attempts\".\"strike_count\" >= 0 AND \"lokaajar_dev\".\"exam_attempts\".\"total_away_seconds\" >= 0 AND \"lokaajar_dev\".\"exam_attempts\".\"question_order_seed\" >= 1"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.exam_events": {
+      "name": "exam_events",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "academic_year_id": {
+          "name": "academic_year_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "start_date": {
+          "name": "start_date",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "end_date": {
+          "name": "end_date",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'DRAFT'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "exam_events_tenant_year_status_idx": {
+          "name": "exam_events_tenant_year_status_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "academic_year_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "exam_events_tenant_id_tenants_id_fk": {
+          "name": "exam_events_tenant_id_tenants_id_fk",
+          "tableFrom": "exam_events",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_events_academic_year_id_academic_years_id_fk": {
+          "name": "exam_events_academic_year_id_academic_years_id_fk",
+          "tableFrom": "exam_events",
+          "tableTo": "academic_years",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["academic_year_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "exam_events_title_nonempty_chk": {
+          "name": "exam_events_title_nonempty_chk",
+          "value": "length(trim(\"lokaajar_dev\".\"exam_events\".\"title\")) > 0"
+        },
+        "exam_events_status_chk": {
+          "name": "exam_events_status_chk",
+          "value": "\"lokaajar_dev\".\"exam_events\".\"status\" IN ('DRAFT', 'ACTIVE', 'COMPLETED')"
+        },
+        "exam_events_dates_chk": {
+          "name": "exam_events_dates_chk",
+          "value": "\"lokaajar_dev\".\"exam_events\".\"end_date\" >= \"lokaajar_dev\".\"exam_events\".\"start_date\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.exam_item_analyses": {
+      "name": "exam_item_analyses",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "exam_session_id": {
+          "name": "exam_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sample_size_n": {
+          "name": "sample_size_n",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "small_sample_warning": {
+          "name": "small_sample_warning",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mean_score": {
+          "name": "mean_score",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "highest_score": {
+          "name": "highest_score",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lowest_score": {
+          "name": "lowest_score",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pass_rate_pct": {
+          "name": "pass_rate_pct",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reliability_coeff": {
+          "name": "reliability_coeff",
+          "type": "numeric(5, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reliability_method": {
+          "name": "reliability_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "items_metrics_json": {
+          "name": "items_metrics_json",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "topic_mastery_json": {
+          "name": "topic_mastery_json",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "computed_at": {
+          "name": "computed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "exam_item_analyses_session_uidx": {
+          "name": "exam_item_analyses_session_uidx",
+          "columns": [
+            {
+              "expression": "exam_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_item_analyses_tenant_session_idx": {
+          "name": "exam_item_analyses_tenant_session_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "exam_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "exam_item_analyses_tenant_id_tenants_id_fk": {
+          "name": "exam_item_analyses_tenant_id_tenants_id_fk",
+          "tableFrom": "exam_item_analyses",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_item_analyses_exam_session_id_exam_sessions_id_fk": {
+          "name": "exam_item_analyses_exam_session_id_exam_sessions_id_fk",
+          "tableFrom": "exam_item_analyses",
+          "tableTo": "exam_sessions",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["exam_session_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "exam_item_analyses_sample_size_chk": {
+          "name": "exam_item_analyses_sample_size_chk",
+          "value": "\"lokaajar_dev\".\"exam_item_analyses\".\"sample_size_n\" >= 0"
+        },
+        "exam_item_analyses_reliability_method_chk": {
+          "name": "exam_item_analyses_reliability_method_chk",
+          "value": "\"lokaajar_dev\".\"exam_item_analyses\".\"reliability_method\" IN ('KR20', 'CRONBACH_ALPHA')"
+        },
+        "exam_item_analyses_pass_rate_chk": {
+          "name": "exam_item_analyses_pass_rate_chk",
+          "value": "\"lokaajar_dev\".\"exam_item_analyses\".\"pass_rate_pct\" IS NULL OR (\"lokaajar_dev\".\"exam_item_analyses\".\"pass_rate_pct\" >= 0 AND \"lokaajar_dev\".\"exam_item_analyses\".\"pass_rate_pct\" <= 100)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.exam_proctor_logs": {
+      "name": "exam_proctor_logs",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "exam_session_id": {
+          "name": "exam_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attempt_id": {
+          "name": "attempt_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_type": {
+          "name": "actor_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_user_id": {
+          "name": "actor_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "client_event_id": {
+          "name": "client_event_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "duration_seconds": {
+          "name": "duration_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "exam_proctor_logs_tenant_session_created_idx": {
+          "name": "exam_proctor_logs_tenant_session_created_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "exam_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_proctor_logs_attempt_created_idx": {
+          "name": "exam_proctor_logs_attempt_created_idx",
+          "columns": [
+            {
+              "expression": "attempt_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_proctor_logs_attempt_client_event_uidx": {
+          "name": "exam_proctor_logs_attempt_client_event_uidx",
+          "columns": [
+            {
+              "expression": "attempt_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "client_event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"lokaajar_dev\".\"exam_proctor_logs\".\"client_event_id\" IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "exam_proctor_logs_tenant_id_tenants_id_fk": {
+          "name": "exam_proctor_logs_tenant_id_tenants_id_fk",
+          "tableFrom": "exam_proctor_logs",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_proctor_logs_exam_session_id_exam_sessions_id_fk": {
+          "name": "exam_proctor_logs_exam_session_id_exam_sessions_id_fk",
+          "tableFrom": "exam_proctor_logs",
+          "tableTo": "exam_sessions",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["exam_session_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_proctor_logs_attempt_id_exam_attempts_id_fk": {
+          "name": "exam_proctor_logs_attempt_id_exam_attempts_id_fk",
+          "tableFrom": "exam_proctor_logs",
+          "tableTo": "exam_attempts",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["attempt_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_proctor_logs_actor_user_id_auth_users_id_fk": {
+          "name": "exam_proctor_logs_actor_user_id_auth_users_id_fk",
+          "tableFrom": "exam_proctor_logs",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["actor_user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "exam_proctor_logs_actor_type_chk": {
+          "name": "exam_proctor_logs_actor_type_chk",
+          "value": "\"lokaajar_dev\".\"exam_proctor_logs\".\"actor_type\" IN ('STUDENT_CLIENT', 'PROCTOR', 'SYSTEM')"
+        },
+        "exam_proctor_logs_event_type_chk": {
+          "name": "exam_proctor_logs_event_type_chk",
+          "value": "\"lokaajar_dev\".\"exam_proctor_logs\".\"event_type\" IN ('PAGE_EXIT', 'LOCKED', 'UNLOCKED', 'DEVICE_RESET', 'EXTRA_TIME', 'FORCE_SUBMIT', 'MARKED_ABSENT', 'LATE_CUTOFF')"
+        },
+        "exam_proctor_logs_duration_nonneg_chk": {
+          "name": "exam_proctor_logs_duration_nonneg_chk",
+          "value": "\"lokaajar_dev\".\"exam_proctor_logs\".\"duration_seconds\" IS NULL OR \"lokaajar_dev\".\"exam_proctor_logs\".\"duration_seconds\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.exam_session_questions": {
+      "name": "exam_session_questions",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "exam_session_id": {
+          "name": "exam_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_question_id": {
+          "name": "source_question_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "order_index": {
+          "name": "order_index",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "question_snapshot_json": {
+          "name": "question_snapshot_json",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "weight": {
+          "name": "weight",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "exam_session_questions_session_order_uidx": {
+          "name": "exam_session_questions_session_order_uidx",
+          "columns": [
+            {
+              "expression": "exam_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "order_index",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_session_questions_tenant_session_idx": {
+          "name": "exam_session_questions_tenant_session_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "exam_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "exam_session_questions_tenant_id_tenants_id_fk": {
+          "name": "exam_session_questions_tenant_id_tenants_id_fk",
+          "tableFrom": "exam_session_questions",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_session_questions_exam_session_id_exam_sessions_id_fk": {
+          "name": "exam_session_questions_exam_session_id_exam_sessions_id_fk",
+          "tableFrom": "exam_session_questions",
+          "tableTo": "exam_sessions",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["exam_session_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_session_questions_source_question_id_questions_id_fk": {
+          "name": "exam_session_questions_source_question_id_questions_id_fk",
+          "tableFrom": "exam_session_questions",
+          "tableTo": "questions",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["source_question_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "exam_session_questions_order_chk": {
+          "name": "exam_session_questions_order_chk",
+          "value": "\"lokaajar_dev\".\"exam_session_questions\".\"order_index\" >= 1"
+        },
+        "exam_session_questions_weight_chk": {
+          "name": "exam_session_questions_weight_chk",
+          "value": "\"lokaajar_dev\".\"exam_session_questions\".\"weight\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.exam_sessions": {
+      "name": "exam_sessions",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "exam_event_id": {
+          "name": "exam_event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "classroom_id": {
+          "name": "classroom_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "question_bank_id": {
+          "name": "question_bank_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "proctor_id": {
+          "name": "proctor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "room_label": {
+          "name": "room_label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "session_code": {
+          "name": "session_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pin_hash": {
+          "name": "pin_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active_token": {
+          "name": "active_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "duration_minutes": {
+          "name": "duration_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "grace_window_sec": {
+          "name": "grace_window_sec",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 30
+        },
+        "scheduled_start_at": {
+          "name": "scheduled_start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "scheduled_end_at": {
+          "name": "scheduled_end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "strict_mode": {
+          "name": "strict_mode",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "max_strikes": {
+          "name": "max_strikes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 3
+        },
+        "shuffle_questions": {
+          "name": "shuffle_questions",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "shuffle_options": {
+          "name": "shuffle_options",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "show_score_to_student": {
+          "name": "show_score_to_student",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "kktp_threshold": {
+          "name": "kktp_threshold",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'75.00'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'DRAFT'"
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "exam_sessions_session_code_uidx": {
+          "name": "exam_sessions_session_code_uidx",
+          "columns": [
+            {
+              "expression": "session_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_sessions_tenant_status_start_idx": {
+          "name": "exam_sessions_tenant_status_start_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "scheduled_start_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_sessions_tenant_classroom_idx": {
+          "name": "exam_sessions_tenant_classroom_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "classroom_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_sessions_tenant_proctor_idx": {
+          "name": "exam_sessions_tenant_proctor_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "proctor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "exam_sessions_tenant_event_idx": {
+          "name": "exam_sessions_tenant_event_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "exam_event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "exam_sessions_tenant_id_tenants_id_fk": {
+          "name": "exam_sessions_tenant_id_tenants_id_fk",
+          "tableFrom": "exam_sessions",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_sessions_exam_event_id_exam_events_id_fk": {
+          "name": "exam_sessions_exam_event_id_exam_events_id_fk",
+          "tableFrom": "exam_sessions",
+          "tableTo": "exam_events",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["exam_event_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "exam_sessions_classroom_id_classrooms_id_fk": {
+          "name": "exam_sessions_classroom_id_classrooms_id_fk",
+          "tableFrom": "exam_sessions",
+          "tableTo": "classrooms",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["classroom_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_sessions_subject_id_subjects_id_fk": {
+          "name": "exam_sessions_subject_id_subjects_id_fk",
+          "tableFrom": "exam_sessions",
+          "tableTo": "subjects",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["subject_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_sessions_question_bank_id_question_banks_id_fk": {
+          "name": "exam_sessions_question_bank_id_question_banks_id_fk",
+          "tableFrom": "exam_sessions",
+          "tableTo": "question_banks",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["question_bank_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "exam_sessions_created_by_auth_users_id_fk": {
+          "name": "exam_sessions_created_by_auth_users_id_fk",
+          "tableFrom": "exam_sessions",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "exam_sessions_proctor_id_auth_users_id_fk": {
+          "name": "exam_sessions_proctor_id_auth_users_id_fk",
+          "tableFrom": "exam_sessions",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["proctor_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "exam_sessions_title_nonempty_chk": {
+          "name": "exam_sessions_title_nonempty_chk",
+          "value": "length(trim(\"lokaajar_dev\".\"exam_sessions\".\"title\")) > 0"
+        },
+        "exam_sessions_code_len_chk": {
+          "name": "exam_sessions_code_len_chk",
+          "value": "length(\"lokaajar_dev\".\"exam_sessions\".\"session_code\") BETWEEN 6 AND 12"
+        },
+        "exam_sessions_active_token_chk": {
+          "name": "exam_sessions_active_token_chk",
+          "value": "\"lokaajar_dev\".\"exam_sessions\".\"active_token\" IS NULL OR length(\"lokaajar_dev\".\"exam_sessions\".\"active_token\") = 6"
+        },
+        "exam_sessions_duration_chk": {
+          "name": "exam_sessions_duration_chk",
+          "value": "\"lokaajar_dev\".\"exam_sessions\".\"duration_minutes\" BETWEEN 5 AND 480"
+        },
+        "exam_sessions_grace_window_chk": {
+          "name": "exam_sessions_grace_window_chk",
+          "value": "\"lokaajar_dev\".\"exam_sessions\".\"grace_window_sec\" BETWEEN 30 AND 60"
+        },
+        "exam_sessions_max_strikes_chk": {
+          "name": "exam_sessions_max_strikes_chk",
+          "value": "\"lokaajar_dev\".\"exam_sessions\".\"max_strikes\" BETWEEN 1 AND 10"
+        },
+        "exam_sessions_kktp_chk": {
+          "name": "exam_sessions_kktp_chk",
+          "value": "\"lokaajar_dev\".\"exam_sessions\".\"kktp_threshold\" >= 0 AND \"lokaajar_dev\".\"exam_sessions\".\"kktp_threshold\" <= 100"
+        },
+        "exam_sessions_status_chk": {
+          "name": "exam_sessions_status_chk",
+          "value": "\"lokaajar_dev\".\"exam_sessions\".\"status\" IN ('DRAFT', 'OPEN', 'CLOSED', 'ARCHIVED')"
+        },
+        "exam_sessions_schedule_chk": {
+          "name": "exam_sessions_schedule_chk",
+          "value": "\"lokaajar_dev\".\"exam_sessions\".\"scheduled_start_at\" IS NULL OR \"lokaajar_dev\".\"exam_sessions\".\"scheduled_end_at\" IS NULL OR \"lokaajar_dev\".\"exam_sessions\".\"scheduled_end_at\" > \"lokaajar_dev\".\"exam_sessions\".\"scheduled_start_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.attendance_records": {
+      "name": "attendance_records",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attendance_session_id": {
+          "name": "attendance_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_id": {
+          "name": "student_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "attendance_records_session_student_uidx": {
+          "name": "attendance_records_session_student_uidx",
+          "columns": [
+            {
+              "expression": "attendance_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "student_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "attendance_records_tenant_session_idx": {
+          "name": "attendance_records_tenant_session_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "attendance_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "attendance_records_tenant_student_idx": {
+          "name": "attendance_records_tenant_student_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "student_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "attendance_records_tenant_id_tenants_id_fk": {
+          "name": "attendance_records_tenant_id_tenants_id_fk",
+          "tableFrom": "attendance_records",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "attendance_records_attendance_session_id_attendance_sessions_id_fk": {
+          "name": "attendance_records_attendance_session_id_attendance_sessions_id_fk",
+          "tableFrom": "attendance_records",
+          "tableTo": "attendance_sessions",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["attendance_session_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "attendance_records_student_id_students_id_fk": {
+          "name": "attendance_records_student_id_students_id_fk",
+          "tableFrom": "attendance_records",
+          "tableTo": "students",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["student_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "attendance_records_status_chk": {
+          "name": "attendance_records_status_chk",
+          "value": "\"lokaajar_dev\".\"attendance_records\".\"status\" IN ('HADIR', 'SAKIT', 'IZIN', 'ALPA')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.attendance_sessions": {
+      "name": "attendance_sessions",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "classroom_id": {
+          "name": "classroom_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "teacher_id": {
+          "name": "teacher_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "session_date": {
+          "name": "session_date",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "topic_note": {
+          "name": "topic_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "attendance_sessions_tenant_classroom_date_idx": {
+          "name": "attendance_sessions_tenant_classroom_date_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "classroom_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "session_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "attendance_sessions_tenant_subject_date_idx": {
+          "name": "attendance_sessions_tenant_subject_date_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "session_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "attendance_sessions_tenant_teacher_date_idx": {
+          "name": "attendance_sessions_tenant_teacher_date_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "teacher_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "session_date",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "attendance_sessions_tenant_id_tenants_id_fk": {
+          "name": "attendance_sessions_tenant_id_tenants_id_fk",
+          "tableFrom": "attendance_sessions",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "attendance_sessions_classroom_id_classrooms_id_fk": {
+          "name": "attendance_sessions_classroom_id_classrooms_id_fk",
+          "tableFrom": "attendance_sessions",
+          "tableTo": "classrooms",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["classroom_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "attendance_sessions_subject_id_subjects_id_fk": {
+          "name": "attendance_sessions_subject_id_subjects_id_fk",
+          "tableFrom": "attendance_sessions",
+          "tableTo": "subjects",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["subject_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "attendance_sessions_teacher_id_auth_users_id_fk": {
+          "name": "attendance_sessions_teacher_id_auth_users_id_fk",
+          "tableFrom": "attendance_sessions",
+          "tableTo": "auth_users",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["teacher_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.gradebook_columns": {
+      "name": "gradebook_columns",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "classroom_id": {
+          "name": "classroom_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "academic_year_id": {
+          "name": "academic_year_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "semester": {
+          "name": "semester",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "weight": {
+          "name": "weight",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'1.00'"
+        },
+        "source_exam_session_id": {
+          "name": "source_exam_session_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "gradebook_columns_tenant_scope_idx": {
+          "name": "gradebook_columns_tenant_scope_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "classroom_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "academic_year_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "semester",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "gradebook_columns_tenant_exam_session_idx": {
+          "name": "gradebook_columns_tenant_exam_session_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "source_exam_session_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "gradebook_columns_tenant_id_tenants_id_fk": {
+          "name": "gradebook_columns_tenant_id_tenants_id_fk",
+          "tableFrom": "gradebook_columns",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "gradebook_columns_classroom_id_classrooms_id_fk": {
+          "name": "gradebook_columns_classroom_id_classrooms_id_fk",
+          "tableFrom": "gradebook_columns",
+          "tableTo": "classrooms",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["classroom_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "gradebook_columns_subject_id_subjects_id_fk": {
+          "name": "gradebook_columns_subject_id_subjects_id_fk",
+          "tableFrom": "gradebook_columns",
+          "tableTo": "subjects",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["subject_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "gradebook_columns_academic_year_id_academic_years_id_fk": {
+          "name": "gradebook_columns_academic_year_id_academic_years_id_fk",
+          "tableFrom": "gradebook_columns",
+          "tableTo": "academic_years",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["academic_year_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "gradebook_columns_source_exam_session_id_exam_sessions_id_fk": {
+          "name": "gradebook_columns_source_exam_session_id_exam_sessions_id_fk",
+          "tableFrom": "gradebook_columns",
+          "tableTo": "exam_sessions",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["source_exam_session_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "gradebook_columns_semester_chk": {
+          "name": "gradebook_columns_semester_chk",
+          "value": "\"lokaajar_dev\".\"gradebook_columns\".\"semester\" IN (1, 2)"
+        },
+        "gradebook_columns_category_chk": {
+          "name": "gradebook_columns_category_chk",
+          "value": "\"lokaajar_dev\".\"gradebook_columns\".\"category\" IN ('HARIAN', 'TUGAS', 'SUMATIF', 'PAS')"
+        },
+        "gradebook_columns_title_nonempty_chk": {
+          "name": "gradebook_columns_title_nonempty_chk",
+          "value": "length(trim(\"lokaajar_dev\".\"gradebook_columns\".\"title\")) > 0"
+        },
+        "gradebook_columns_weight_positive_chk": {
+          "name": "gradebook_columns_weight_positive_chk",
+          "value": "\"lokaajar_dev\".\"gradebook_columns\".\"weight\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "lokaajar_dev.gradebook_entries": {
+      "name": "gradebook_entries",
+      "schema": "lokaajar_dev",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_id": {
+          "name": "tenant_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "column_id": {
+          "name": "column_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "student_id": {
+          "name": "student_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "score": {
+          "name": "score",
+          "type": "numeric(5, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "gradebook_entries_column_student_uidx": {
+          "name": "gradebook_entries_column_student_uidx",
+          "columns": [
+            {
+              "expression": "column_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "student_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "gradebook_entries_tenant_column_idx": {
+          "name": "gradebook_entries_tenant_column_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "column_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "gradebook_entries_tenant_student_idx": {
+          "name": "gradebook_entries_tenant_student_idx",
+          "columns": [
+            {
+              "expression": "tenant_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "student_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "gradebook_entries_tenant_id_tenants_id_fk": {
+          "name": "gradebook_entries_tenant_id_tenants_id_fk",
+          "tableFrom": "gradebook_entries",
+          "tableTo": "tenants",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["tenant_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "gradebook_entries_column_id_gradebook_columns_id_fk": {
+          "name": "gradebook_entries_column_id_gradebook_columns_id_fk",
+          "tableFrom": "gradebook_entries",
+          "tableTo": "gradebook_columns",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["column_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "gradebook_entries_student_id_students_id_fk": {
+          "name": "gradebook_entries_student_id_students_id_fk",
+          "tableFrom": "gradebook_entries",
+          "tableTo": "students",
+          "schemaTo": "lokaajar_dev",
+          "columnsFrom": ["student_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "gradebook_entries_score_range_chk": {
+          "name": "gradebook_entries_score_range_chk",
+          "value": "\"lokaajar_dev\".\"gradebook_entries\".\"score\" IS NULL OR (\"lokaajar_dev\".\"gradebook_entries\".\"score\" >= 0 AND \"lokaajar_dev\".\"gradebook_entries\".\"score\" <= 100)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {
+    "lokaajar_dev": "lokaajar_dev"
+  },
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

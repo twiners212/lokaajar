@@ -21,11 +21,14 @@ import type {
   ExamAnswerPayload,
   ExamAttemptStatus,
   ExamEventStatus,
+  ExamItemMetricJson,
   ExamProctorActorType,
   ExamProctorEventType,
   ExamQuestionSnapshotJson,
   ExamSessionStatus,
   ExamSubmissionReason,
+  ExamTopicMasteryJson,
+  ReliabilityMethod,
 } from "./types";
 
 /**
@@ -320,6 +323,48 @@ export const examProctorLogs = lokaajarSchema.table(
     check(
       "exam_proctor_logs_duration_nonneg_chk",
       sql`${table.duration_seconds} IS NULL OR ${table.duration_seconds} >= 0`
+    ),
+  ]
+);
+
+/**
+ * Group E — Deterministic CTT psychometrics & KKTP mastery analysis per exam session (`FR-014`, FORCE RLS on tenant_id).
+ */
+export const examItemAnalyses = lokaajarSchema.table(
+  "exam_item_analyses",
+  {
+    id: uuid("id").primaryKey(),
+    tenant_id: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    exam_session_id: uuid("exam_session_id")
+      .notNull()
+      .references(() => examSessions.id, { onDelete: "cascade" }),
+    sample_size_n: integer("sample_size_n").notNull(),
+    small_sample_warning: boolean("small_sample_warning").notNull(),
+    mean_score: numeric("mean_score", { precision: 5, scale: 2 }),
+    highest_score: numeric("highest_score", { precision: 5, scale: 2 }),
+    lowest_score: numeric("lowest_score", { precision: 5, scale: 2 }),
+    pass_rate_pct: numeric("pass_rate_pct", { precision: 5, scale: 2 }),
+    reliability_coeff: numeric("reliability_coeff", { precision: 5, scale: 4 }),
+    reliability_method: text("reliability_method").$type<ReliabilityMethod>().notNull(),
+    items_metrics_json: jsonb("items_metrics_json").$type<ExamItemMetricJson[]>().notNull(),
+    topic_mastery_json: jsonb("topic_mastery_json").$type<ExamTopicMasteryJson>().notNull(),
+    computed_at: timestamp("computed_at", { withTimezone: true }).notNull().defaultNow(),
+    created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("exam_item_analyses_session_uidx").on(table.exam_session_id),
+    index("exam_item_analyses_tenant_session_idx").on(table.tenant_id, table.exam_session_id),
+    check("exam_item_analyses_sample_size_chk", sql`${table.sample_size_n} >= 0`),
+    check(
+      "exam_item_analyses_reliability_method_chk",
+      sql`${table.reliability_method} IN ('KR20', 'CRONBACH_ALPHA')`
+    ),
+    check(
+      "exam_item_analyses_pass_rate_chk",
+      sql`${table.pass_rate_pct} IS NULL OR (${table.pass_rate_pct} >= 0 AND ${table.pass_rate_pct} <= 100)`
     ),
   ]
 );

@@ -50,8 +50,8 @@ const PILLAR_ITEMS: readonly PillarNavItem[] = [
   {
     id: "analisis",
     label: "Analisis & Nilai",
-    href: "/beranda?pilar=analisis",
-    matchPrefixes: ["/analisis"],
+    href: "/analisis",
+    matchPrefixes: ["/analisis", "/nilai"],
     pilarParam: "analisis",
   },
   {

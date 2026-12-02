@@ -64,6 +64,20 @@
       "when": 1796176023919,
       "tag": "0008_m4_rls_proctor_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796182329382,
+      "tag": "0009_m5_ctt_gradebook_attendance",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796182337957,
+      "tag": "0010_m5_rls_ctt_gradebook",
+      "breakpoints": true
     }
   ]
 }
