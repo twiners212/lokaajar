@@ -19,6 +19,9 @@ import type {
   BillingCycle,
   CurriculumPhase,
   InstitutionType,
+  PaymentChannel,
+  PaymentTxStatus,
+  PaymentTxType,
   StaffRole,
   StudentGender,
   SubscriptionStatus,
@@ -45,16 +48,29 @@ export const tenants = lokaajarSchema.table(
     join_code: text("join_code").unique(),
     join_code_enabled: boolean("join_code_enabled").notNull().default(false),
     status: text("status").$type<TenantStatus>().notNull().default("ACTIVE"),
+    deletion_requested_at: timestamp("deletion_requested_at", { withTimezone: true }),
+    deletion_scheduled_for: timestamp("deletion_scheduled_for", { withTimezone: true }),
+    deletion_requested_by: uuid("deletion_requested_by").references(() => authUsers.id, {
+      onDelete: "set null",
+    }),
+    deletion_reason: text("deletion_reason"),
     created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    index("tenants_deletion_pending_idx")
+      .on(table.status, table.deletion_scheduled_for)
+      .where(sql`${table.status} = 'DELETION_PENDING'`),
     check("tenants_institution_type_chk", sql`${table.institution_type} IN ('SEKOLAH', 'BIMBEL')`),
     check(
       "tenants_status_chk",
       sql`${table.status} IN ('ACTIVE', 'SUSPENDED', 'DELETION_PENDING')`
     ),
     check("tenants_levels_nonempty_chk", sql`cardinality(${table.levels}) >= 1`),
+    check(
+      "tenants_deletion_window_chk",
+      sql`${table.deletion_requested_at} IS NULL OR ${table.deletion_scheduled_for} IS NULL OR ${table.deletion_scheduled_for} >= ${table.deletion_requested_at}`
+    ),
   ]
 );
 
@@ -262,5 +278,60 @@ export const tenantAuditLogs = lokaajarSchema.table(
   (table) => [
     index("tenant_audit_logs_tenant_created_idx").on(table.tenant_id, table.created_at),
     check("tenant_audit_logs_action_nonempty_chk", sql`length(${table.action}) > 0`),
+  ]
+);
+
+/**
+ * Group C — Billing & SPJ payment transactions (`FR-005`, FORCE RLS on tenant_id).
+ */
+export const paymentTransactions = lokaajarSchema.table(
+  "payment_transactions",
+  {
+    id: uuid("id").primaryKey(),
+    tenant_id: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    subscription_id: uuid("subscription_id").references(() => tenantSubscriptions.id, {
+      onDelete: "set null",
+    }),
+    actor_user_id: uuid("actor_user_id").references(() => authUsers.id, {
+      onDelete: "set null",
+    }),
+    invoice_number: text("invoice_number").notNull(),
+    tx_type: text("tx_type").$type<PaymentTxType>().notNull(),
+    amount_idr: integer("amount_idr").notNull(),
+    payment_channel: text("payment_channel").$type<PaymentChannel>().notNull(),
+    status: text("status").$type<PaymentTxStatus>().notNull().default("PENDING"),
+    idempotency_key: text("idempotency_key"),
+    paid_at: timestamp("paid_at", { withTimezone: true }),
+    expires_at: timestamp("expires_at", { withTimezone: true }),
+    metadata: jsonb("metadata").$type<Record<string, unknown>>().notNull().default({}),
+    created_at: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updated_at: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("payment_transactions_invoice_number_uidx").on(table.invoice_number),
+    uniqueIndex("payment_transactions_tenant_idempotency_uidx")
+      .on(table.tenant_id, table.idempotency_key)
+      .where(sql`${table.idempotency_key} IS NOT NULL`),
+    index("payment_transactions_tenant_created_idx").on(table.tenant_id, table.created_at.desc()),
+    index("payment_transactions_tenant_status_idx").on(table.tenant_id, table.status),
+    check(
+      "payment_transactions_invoice_nonempty_chk",
+      sql`length(trim(${table.invoice_number})) > 0`
+    ),
+    check(
+      "payment_transactions_tx_type_chk",
+      sql`${table.tx_type} IN ('SUBSCRIPTION', 'AI_TOPUP')`
+    ),
+    check("payment_transactions_amount_positive_chk", sql`${table.amount_idr} > 0`),
+    check(
+      "payment_transactions_channel_chk",
+      sql`${table.payment_channel} IN ('VA_SANDBOX', 'QRIS_SANDBOX', 'DEMO_SIMULATION')`
+    ),
+    check(
+      "payment_transactions_status_chk",
+      sql`${table.status} IN ('PENDING', 'PAID', 'EXPIRED', 'FAILED')`
+    ),
   ]
 );

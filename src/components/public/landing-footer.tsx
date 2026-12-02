@@ -15,18 +15,18 @@ export function LandingFooter() {
           >
             Masuk Ruang Kerja
           </Link>
-          <a
-            href="#uji-coba"
+          <Link
+            href="/syarat-ketentuan"
             className="text-text-secondary hover:text-text-primary text-[13px] font-medium transition-colors duration-150"
           >
             Syarat &amp; Ketentuan
-          </a>
-          <a
-            href="#tanya-jawab"
+          </Link>
+          <Link
+            href="/kebijakan-privasi"
             className="text-text-secondary hover:text-text-primary text-[13px] font-medium transition-colors duration-150"
           >
             Kebijakan Privasi (UU PDP)
-          </a>
+          </Link>
         </div>
       </div>
     </footer>

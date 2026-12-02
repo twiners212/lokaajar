@@ -96,6 +96,16 @@ export function ContextualSubTabs({ activeRole }: ContextualSubTabsProps) {
         isActive: pathname.startsWith("/nilai/presensi"),
       },
     ];
+  } else if (pathname.startsWith("/permainan")) {
+    navLabel = "Permainan Kelas";
+    items = [
+      {
+        id: "arena-peluncuran",
+        label: "Arena & Peluncuran",
+        href: "/permainan",
+        isActive: pathname.startsWith("/permainan"),
+      },
+    ];
   } else if (pathname.startsWith("/pengaturan") && activeRole === "SCHOOL_ADMIN") {
     const activeTab = searchParams.get("tab") ?? "identitas";
     navLabel = "Pengaturan Sekolah";

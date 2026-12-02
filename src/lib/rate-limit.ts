@@ -31,6 +31,11 @@ export const STUDENT_EXAM_SYNC_RATE_LIMIT: RateLimitConfig = {
   windowMs: 60 * 1000,
 };
 
+export const STUDENT_GAME_JOIN_RATE_LIMIT: RateLimitConfig = {
+  maxRequests: 30,
+  windowMs: 5 * 60 * 1000,
+};
+
 function pruneExpiredBuckets(now: number): void {
   if (rateLimitStore.size < 500) {
     return;
@@ -170,6 +175,28 @@ export function checkStudentExamJoinRateLimit(request: Request): RateLimitResult
  */
 export function checkStudentExamSyncRateLimit(attemptId: string): RateLimitResult {
   return consumeRateLimit(`student_exam_sync:attempt:${attemptId}`, STUDENT_EXAM_SYNC_RATE_LIMIT);
+}
+
+/**
+ * Enforces `SEC-004` public game lookup/join limit (30 req / 5 min per IP).
+ */
+export function checkStudentGameJoinRateLimit(request: Request): RateLimitResult {
+  const clientIp = extractClientIp(request);
+  const key = clientIp
+    ? `student_game_join:ip:${clientIp}`
+    : process.env.NODE_ENV === "production"
+      ? "student_game_join:ip:direct"
+      : null;
+
+  if (!key) {
+    return {
+      allowed: true,
+      remaining: STUDENT_GAME_JOIN_RATE_LIMIT.maxRequests,
+      retryAfterSeconds: 0,
+    };
+  }
+
+  return consumeRateLimit(key, STUDENT_GAME_JOIN_RATE_LIMIT);
 }
 
 export function resetRateLimitStore(): void {

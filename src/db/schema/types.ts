@@ -32,6 +32,8 @@ export const TENANT_AUDIT_ACTIONS = [
   "ROLE_UPDATED",
   "DATA_EXPORTED",
   "TENANT_DELETION_REQUESTED",
+  "TENANT_DELETION_CANCELLED",
+  "TENANT_DELETION_EXECUTED",
   "SUBSCRIPTION_CHANGED",
 ] as const;
 export type TenantAuditAction = (typeof TENANT_AUDIT_ACTIONS)[number] | (string & {});
@@ -462,3 +464,70 @@ export type GradebookCategory = (typeof GRADEBOOK_CATEGORIES)[number];
 
 export const ATTENDANCE_STATUSES = ["HADIR", "SAKIT", "IZIN", "ALPA"] as const;
 export type AttendanceStatus = (typeof ATTENDANCE_STATUSES)[number];
+
+export const PAYMENT_TX_TYPES = ["SUBSCRIPTION", "AI_TOPUP"] as const;
+export type PaymentTxType = (typeof PAYMENT_TX_TYPES)[number];
+
+export const PAYMENT_CHANNELS = ["VA_SANDBOX", "QRIS_SANDBOX", "DEMO_SIMULATION"] as const;
+export type PaymentChannel = (typeof PAYMENT_CHANNELS)[number];
+
+export const PAYMENT_TX_STATUSES = ["PENDING", "PAID", "EXPIRED", "FAILED"] as const;
+export type PaymentTxStatus = (typeof PAYMENT_TX_STATUSES)[number];
+
+/**
+ * Strictly ONLY the 3 official Phase 1 MVP classroom game modes (`FR-016`, `PDR-001`, `PDR-002`).
+ */
+export const GAME_MODES = ["KUIS_SERENTAK", "TARIK_TAMBANG_TIM", "TANTANGAN_KELAS"] as const;
+export type GameMode = (typeof GAME_MODES)[number];
+
+export const GAME_PLAY_MODES = ["LIVE", "HOMEWORK", "SPLIT_SCREEN"] as const;
+export type GamePlayMode = (typeof GAME_PLAY_MODES)[number];
+
+export const GAME_SESSION_STATUSES = ["LOBBY", "RUNNING", "PAUSED", "FINISHED"] as const;
+export type GameSessionStatus = (typeof GAME_SESSION_STATUSES)[number];
+
+export const GAME_TEAM_SIDES = ["A", "B", "COOP"] as const;
+export type GameTeamSide = (typeof GAME_TEAM_SIDES)[number];
+
+export interface GameQuestionSnapshot {
+  question_id: string;
+  order_index: number;
+  topic_tag: string;
+  stem_html: string;
+  media_path: string | null;
+  options: McqOptionItem[];
+  correct_key: McqOptionKey;
+}
+
+export interface GameTugOfWarConfigJson {
+  rope_position: number;
+  base_pull_force: number;
+  win_threshold: number;
+  winner_team: "A" | "B" | "DRAW" | null;
+}
+
+export interface GameCoopBossConfigJson {
+  boss_name: string;
+  hp_per_question_per_participant: number;
+  damage_per_correct: number;
+  critical_multiplier: number;
+  boss_hp_max: number;
+  boss_hp_current: number;
+  boss_defeated: boolean;
+}
+
+export interface GameSessionConfigJson {
+  question_snapshots: GameQuestionSnapshot[];
+  time_per_question_sec: number;
+  max_participants: number;
+  allow_nickname: boolean;
+  shuffle_questions: boolean;
+  shuffle_options: boolean;
+  shuffle_seed: number;
+  points_per_correct: number;
+  round_started_at_utc: string | null;
+  round_ends_at_utc: string | null;
+  paused_remaining_ms: number | null;
+  tug_of_war?: GameTugOfWarConfigJson;
+  coop_boss?: GameCoopBossConfigJson;
+}
