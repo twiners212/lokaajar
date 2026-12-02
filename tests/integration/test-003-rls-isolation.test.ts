@@ -26,6 +26,7 @@ import {
   cleanupTestFixtures,
   createJsonRequest,
   ensureTestDatabaseReady,
+  expectPgRejection,
   extractSessionCookieHeader,
 } from "./helpers/db-setup";
 
@@ -352,7 +353,7 @@ describe("TEST-003: Multi-Tenant FORCE RLS Isolation, NOBYPASSRLS, Audit Immutab
     });
 
     // Cross-tenant INSERT spoofing Tenant A's tenant_id is rejected by RLS WITH CHECK
-    await expect(
+    await expectPgRejection(
       withTenantContext(tenantBId, async (tx) =>
         tx.insert(subjects).values({
           id: generateUuidV7(),
@@ -360,8 +361,9 @@ describe("TEST-003: Multi-Tenant FORCE RLS Isolation, NOBYPASSRLS, Audit Immutab
           code: "SPOOF",
           name: "Spoofed Subject",
         })
-      )
-    ).rejects.toThrow(/row-level security/);
+      ),
+      /row-level security/
+    );
 
     // Confirm app.current_tenant_id did NOT leak outside transaction on Supavisor connection
     const sqlClient = getSqlClient();
@@ -411,16 +413,18 @@ describe("TEST-003: Multi-Tenant FORCE RLS Isolation, NOBYPASSRLS, Audit Immutab
 
     const migrationHandle = createMigrationDb(process.env.DATABASE_MIGRATION_URL);
     try {
-      await expect(
+      await expectPgRejection(
         migrationHandle.db
           .update(tenantAuditLogs)
           .set({ action: "OWNER_TAMPER" })
-          .where(eq(tenantAuditLogs.tenant_id, tenantAId))
-      ).rejects.toThrow(/append-only/);
+          .where(eq(tenantAuditLogs.tenant_id, tenantAId)),
+        /append-only/
+      );
 
-      await expect(
-        migrationHandle.db.delete(tenantAuditLogs).where(eq(tenantAuditLogs.tenant_id, tenantAId))
-      ).rejects.toThrow(/append-only/);
+      await expectPgRejection(
+        migrationHandle.db.delete(tenantAuditLogs).where(eq(tenantAuditLogs.tenant_id, tenantAId)),
+        /append-only/
+      );
     } finally {
       await migrationHandle.close();
     }

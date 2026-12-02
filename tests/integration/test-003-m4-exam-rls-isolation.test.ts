@@ -48,6 +48,7 @@ import {
   cleanupTestFixtures,
   createJsonRequest,
   ensureTestDatabaseReady,
+  expectPgRejection,
   extractSessionCookieHeader,
 } from "./helpers/db-setup";
 
@@ -718,16 +719,18 @@ describe("TEST-003 & TEST-002 M4A: Exam Engine FORCE RLS, Proctor Room Isolation
 
     const migrationHandle = createMigrationDb(process.env.DATABASE_MIGRATION_URL);
     try {
-      await expect(
+      await expectPgRejection(
         migrationHandle.db
           .update(examProctorLogs)
           .set({ note: "OWNER_TAMPER" })
-          .where(eq(examProctorLogs.tenant_id, tenantAId))
-      ).rejects.toThrow(/append-only/);
+          .where(eq(examProctorLogs.tenant_id, tenantAId)),
+        /append-only/
+      );
 
-      await expect(
-        migrationHandle.db.delete(examProctorLogs).where(eq(examProctorLogs.tenant_id, tenantAId))
-      ).rejects.toThrow(/append-only/);
+      await expectPgRejection(
+        migrationHandle.db.delete(examProctorLogs).where(eq(examProctorLogs.tenant_id, tenantAId)),
+        /append-only/
+      );
     } finally {
       await migrationHandle.close();
     }
