@@ -186,3 +186,40 @@ export function createJsonRequest(
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   });
 }
+
+function extractCombinedErrorText(error: unknown, depth = 0): string {
+  if (!error || depth > 5) {
+    return "";
+  }
+  if (typeof error === "string") {
+    return error;
+  }
+  if (typeof error !== "object") {
+    return String(error);
+  }
+  const msg =
+    "message" in error && typeof (error as { message?: unknown }).message === "string"
+      ? (error as { message: string }).message
+      : "";
+  const causeText =
+    "cause" in error
+      ? extractCombinedErrorText((error as { cause?: unknown }).cause, depth + 1)
+      : "";
+  return [msg, causeText].filter(Boolean).join("\n");
+}
+
+/**
+ * Asserts a promise rejects with an error whose message or nested `cause` matches `pattern`.
+ */
+export async function expectPgRejection(promise: Promise<unknown>, pattern: RegExp): Promise<void> {
+  try {
+    await promise;
+  } catch (err) {
+    const combined = extractCombinedErrorText(err);
+    if (!pattern.test(combined)) {
+      throw new Error(`Expected error matching ${pattern.toString()}, got:\n${combined}`);
+    }
+    return;
+  }
+  throw new Error(`Expected promise to reject matching ${pattern.toString()}, but it resolved.`);
+}

@@ -50,6 +50,7 @@ import {
   cleanupTestFixtures,
   createJsonRequest,
   ensureTestDatabaseReady,
+  expectPgRejection,
   extractSessionCookieHeader,
 } from "./helpers/db-setup";
 
@@ -1345,7 +1346,7 @@ describe("TEST-002 & TEST-003 M5A Integration: CTT Grading/Analysis, Strict PTS/
       expect(await tx.select().from(attendanceSessions)).toHaveLength(0);
     });
 
-    await expect(
+    await expectPgRejection(
       withTenantContext(tenantBId, async (tx) =>
         tx.insert(gradebookColumns).values({
           id: generateUuidV7(),
@@ -1358,8 +1359,9 @@ describe("TEST-002 & TEST-003 M5A Integration: CTT Grading/Analysis, Strict PTS/
           title: "Spoof",
           weight: "1.00",
         })
-      )
-    ).rejects.toThrow(/row-level security/);
+      ),
+      /row-level security/
+    );
 
     // Right to Erasure: deleting Tenant A cascades cleanly across all 5 M5 tables while Tenant B remains intact
     await withTenantContext(tenantAId, async (tx) => {

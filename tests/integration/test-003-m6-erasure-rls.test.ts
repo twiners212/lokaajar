@@ -67,6 +67,7 @@ import {
   cleanupTestFixtures,
   createJsonRequest,
   ensureTestDatabaseReady,
+  expectPgRejection,
   extractSessionCookieHeader,
 } from "./helpers/db-setup";
 
@@ -299,7 +300,7 @@ describe("TEST-003 M6A: M6 FORCE RLS, UU PDP DPA/Export/Deletion Lifecycle & Rig
       expect(delGame).toHaveLength(0);
     });
 
-    await expect(
+    await expectPgRejection(
       withTenantContext(tenantBId, async (tx) =>
         tx.insert(paymentTransactions).values({
           id: generateUuidV7(),
@@ -309,8 +310,9 @@ describe("TEST-003 M6A: M6 FORCE RLS, UU PDP DPA/Export/Deletion Lifecycle & Rig
           amount_idr: 50000,
           payment_channel: "DEMO_SIMULATION",
         })
-      )
-    ).rejects.toThrow(/row-level security/);
+      ),
+      /row-level security/
+    );
   }, 45_000);
 
   it("executes UU PDP DPA download, full tenant export, 7-day DELETION_PENDING + cancellation, and complete Right to Erasure leaving Tenant B intact", async () => {
