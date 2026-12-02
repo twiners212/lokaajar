@@ -149,7 +149,12 @@ export function RegisterSchoolForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3.5" noValidate>
+    <form
+      method="post"
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-3.5"
+      noValidate
+    >
       {serverError && (
         <div
           role="alert"
@@ -248,7 +253,7 @@ export function RegisterSchoolForm() {
             id="register-admin-email"
             type="email"
             inputMode="email"
-            placeholder="admin@smpcahayanusantara.sch.id"
+            placeholder="admin@sekolah.sch.id"
             aria-invalid={Boolean(errors.admin_email)}
             {...register("admin_email")}
           />

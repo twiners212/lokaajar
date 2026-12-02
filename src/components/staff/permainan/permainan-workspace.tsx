@@ -122,13 +122,13 @@ export function PermainanWorkspace() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="flex flex-col gap-4">
+      <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-text-primary text-2xl font-semibold tracking-tight">
             Permainan Kelas Interaktif
           </h1>
-          <p className="text-text-secondary mt-1 text-sm">
+          <p className="text-text-secondary mt-0.5 text-sm">
             Pilih salah satu dari 3 mode resmi berbasis Bank Soal Pilihan Ganda untuk proyektor
             kelas atau mode PR mandiri.
           </p>
@@ -143,16 +143,16 @@ export function PermainanWorkspace() {
       {/* 3 Official Phase 1 MVP Modes */}
       <section
         aria-label="Tiga mode permainan resmi"
-        className="grid grid-cols-1 gap-4 md:grid-cols-3"
+        className="grid grid-cols-1 gap-3.5 md:grid-cols-3"
       >
         {GAME_MODES.map((mode) => {
           const Icon = MODE_ICON_MAP[mode];
           return (
             <Card key={mode} className="flex flex-col justify-between">
-              <CardContent className="flex flex-1 flex-col justify-between gap-4 p-5">
-                <div className="flex flex-col gap-2">
+              <CardContent className="flex flex-1 flex-col justify-between gap-3 p-4">
+                <div className="flex flex-col gap-1.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="bg-brand-tint text-brand flex h-9 w-9 shrink-0 items-center justify-center rounded-md">
+                    <span className="bg-brand-tint text-brand flex h-8 w-8 shrink-0 items-center justify-center rounded-md">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <h2 className="text-text-primary text-base font-semibold">
@@ -191,7 +191,7 @@ export function PermainanWorkspace() {
 
       {/* Session History & Active Rooms */}
       <Card>
-        <CardHeader className="border-hairline flex flex-col justify-between gap-3 space-y-0 border-b px-5 py-4 sm:flex-row sm:items-center">
+        <CardHeader className="border-hairline flex flex-col justify-between gap-3 space-y-0 border-b px-4 py-3 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2">
             <Gamepad2 className="text-brand h-4 w-4" aria-hidden="true" />
             <CardTitle className="text-base font-semibold">
@@ -199,7 +199,7 @@ export function PermainanWorkspace() {
             </CardTitle>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             <Select
               aria-label="Filter mode permainan"
               value={modeFilter}
@@ -232,9 +232,9 @@ export function PermainanWorkspace() {
 
         <CardContent className="p-0">
           {sessionsQuery.isLoading ? (
-            <div className="text-text-secondary p-6 text-sm">Memuat daftar sesi permainan...</div>
+            <div className="text-text-secondary p-5 text-sm">Memuat daftar sesi permainan...</div>
           ) : sessions.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 p-8 text-center">
+            <div className="flex flex-col items-center justify-center gap-2 p-6 text-center">
               <p className="text-text-primary text-sm font-semibold">
                 Belum ada sesi permainan kelas
               </p>
@@ -244,7 +244,7 @@ export function PermainanWorkspace() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="max-h-[210px] overflow-x-auto overflow-y-auto">
               <Table>
                 <TableHeader>
                   <TableRow>

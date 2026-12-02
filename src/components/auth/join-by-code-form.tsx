@@ -115,7 +115,12 @@ export function JoinByCodeForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-3.5" noValidate>
+    <form
+      method="post"
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col gap-3.5"
+      noValidate
+    >
       {serverError && (
         <div
           role="alert"

@@ -77,7 +77,7 @@ export function HeroSection() {
           </ul>
         </div>
 
-        <div className="relative pb-6 md:pb-12 lg:col-span-6">
+        <div className="flex flex-col gap-4 lg:col-span-6">
           <div className="border-hairline bg-elevated overflow-hidden rounded-lg border">
             <div className="border-hairline bg-elevated flex items-center justify-between gap-2 border-b px-4 py-2.5">
               <div className="flex items-center gap-2">
@@ -155,7 +155,7 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="border-hairline bg-elevated z-10 mt-4 w-full overflow-hidden rounded-lg border md:absolute md:right-4 md:bottom-0 md:mt-0 md:w-64">
+          <div className="border-hairline bg-elevated w-full overflow-hidden rounded-lg border md:w-72 md:self-end">
             <div className="border-hairline bg-elevated flex items-center justify-between gap-2 border-b px-3 py-2">
               <span className="text-text-primary text-xs font-semibold tabular-nums">
                 No. 18 · 42:15
