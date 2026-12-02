@@ -108,6 +108,17 @@ export function TopWorkspaceNav({
     onSuccess: async (data) => {
       setRoleError(null);
       onRoleSwitched?.(data.active_role);
+      queryClient.setQueryData<StaffTenantContext>(["tenant-me"], (prev) => {
+        const base = prev ?? context;
+        return {
+          ...base,
+          user: {
+            ...base.user,
+            active_role: data.active_role,
+            available_roles: data.available_roles,
+          },
+        };
+      });
       await queryClient.invalidateQueries({ queryKey: ["tenant-me"] });
       router.refresh();
     },
@@ -165,14 +176,14 @@ export function TopWorkspaceNav({
           </Link>
           <span
             title={context.tenant.name}
-            className="border-hairline bg-subtle text-text-primary hidden max-w-[200px] truncate rounded-full border px-2.5 py-0.5 text-xs font-medium sm:inline-flex"
+            className="border-hairline bg-subtle text-text-primary hidden max-w-[160px] truncate rounded-full border px-2.5 py-0.5 text-xs font-medium xl:inline-flex"
           >
             {context.tenant.name}
           </span>
         </div>
 
         {/* Center: 4 horizontal pillars */}
-        <nav aria-label="Pilar Ruang Kerja" className="hidden items-center gap-5 lg:flex">
+        <nav aria-label="Pilar Ruang Kerja" className="hidden items-center gap-4 lg:flex xl:gap-5">
           {PILLAR_ITEMS.map((pillar) => {
             const isActive =
               pillar.matchPrefixes.some((prefix) => pathname.startsWith(prefix)) ||

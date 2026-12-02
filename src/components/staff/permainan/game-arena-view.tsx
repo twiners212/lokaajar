@@ -778,12 +778,12 @@ export function GameArenaView({ sessionId }: GameArenaViewProps) {
       )}
 
       {/* Main 16:9 1280x720 Zero-Scroll Projector Stage */}
-      <main className="mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col justify-between gap-3 overflow-hidden px-5 py-4">
+      <main className="mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col justify-between gap-2.5 overflow-hidden px-5 py-3">
         {session.status === "LOBBY" ? (
           /* LOBBY VIEW */
-          <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-12">
             {/* Left: Giant Join QR + Room Code */}
-            <section className="border-hairline bg-elevated flex flex-col items-center justify-center gap-4 rounded-lg border p-6 text-center lg:col-span-5">
+            <section className="border-hairline bg-elevated flex min-h-0 flex-col items-center justify-center gap-3 rounded-lg border p-5 text-center lg:col-span-5">
               <span className="text-text-secondary text-sm font-medium">
                 {isSplitScreen
                   ? "Mode Layar Terbagi — Dimainkan Langsung di Layar Guru"
@@ -793,7 +793,7 @@ export function GameArenaView({ sessionId }: GameArenaViewProps) {
               {!isSplitScreen && (
                 <QrSvg
                   value={fullJoinUrl}
-                  size={176}
+                  size={160}
                   label={`Kode QR bergabung ke permainan ${session.room_code}`}
                 />
               )}
@@ -968,11 +968,11 @@ export function GameArenaView({ sessionId }: GameArenaViewProps) {
             {/* Upper Arena Zone */}
             <section
               aria-label="Arena soal permainan kelas"
-              className="border-hairline bg-elevated flex min-h-0 flex-1 flex-col justify-between gap-3 rounded-lg border p-5"
+              className="border-hairline bg-elevated flex min-h-0 flex-1 flex-col justify-between gap-2.5 overflow-hidden rounded-lg border p-4"
             >
               {/* Question Stem + Counter */}
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0 flex-1">
+              <div className="flex min-h-0 items-start justify-between gap-4">
+                <div className="max-h-32 min-w-0 flex-1 overflow-y-auto pr-1">
                   {currentQuestion ? (
                     <div className="flex flex-col gap-2">
                       <SafeRichHtml
@@ -986,7 +986,7 @@ export function GameArenaView({ sessionId }: GameArenaViewProps) {
                           width={480}
                           height={240}
                           unoptimized
-                          className="border-hairline max-h-32 w-auto self-start rounded border object-contain"
+                          className="border-hairline max-h-24 w-auto self-start rounded border object-contain"
                         />
                       )}
                     </div>

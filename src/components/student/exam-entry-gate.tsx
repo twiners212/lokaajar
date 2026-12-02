@@ -316,8 +316,8 @@ export function ExamEntryGate() {
                     autoComplete="off"
                     value={activeToken}
                     onChange={(e) => setActiveToken(e.target.value.toUpperCase())}
-                    placeholder="6 karakter (khusus PTS/PAS bertoken)"
-                    className="border-hairline bg-elevated text-text-primary placeholder:text-text-secondary focus:border-brand min-h-12 w-full rounded-md border px-3 text-base tracking-wider uppercase"
+                    placeholder="6 karakter (khusus PTS/PAS)"
+                    className="border-hairline bg-elevated text-text-primary placeholder:text-text-secondary focus:border-brand min-h-12 w-full rounded-md border px-3 text-base tracking-wider uppercase placeholder:tracking-normal placeholder:normal-case"
                   />
                 </div>
 

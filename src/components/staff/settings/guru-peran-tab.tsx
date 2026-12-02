@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/table";
 import { STAFF_ROLES, type StaffRole } from "@/db/schema/types";
 import { validatePasswordStrength } from "@/modules/identity-tenant/password-policy";
-import { ApiClientError, fetchApiJson, ROLE_LABELS } from "../providers";
+import { ApiClientError, fetchApiJson, ROLE_LABELS, type StaffTenantContext } from "../providers";
 import { useStaffContext } from "../staff-shell";
 import type { TenantSettingsResponse } from "./identitas-kop-tab";
 
@@ -164,8 +164,12 @@ export function GuruPeranTab() {
       setActionError(null);
       setAddOpen(false);
       addForm.reset({ name: "", email: "", password: "", nip_or_id: "", roles: ["TEACHER"] });
-      await queryClient.invalidateQueries({ queryKey: ["tenant-members"] });
-      await queryClient.invalidateQueries({ queryKey: ["tenant-members-summary"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["tenant-members"] }),
+        queryClient.invalidateQueries({ queryKey: ["tenant-members-summary"] }),
+        queryClient.invalidateQueries({ queryKey: ["tenant-me"] }),
+      ]);
+      router.refresh();
     },
     onError: (err) => {
       setActionError(
@@ -206,12 +210,26 @@ export function GuruPeranTab() {
         }),
       });
     },
-    onSuccess: async () => {
+    onSuccess: async (data) => {
       setActionError(null);
       setEditingMember(null);
-      await queryClient.invalidateQueries({ queryKey: ["tenant-members"] });
-      await queryClient.invalidateQueries({ queryKey: ["tenant-members-summary"] });
-      await queryClient.invalidateQueries({ queryKey: ["tenant-me"] });
+      if (data.member.user_id === context.user.id) {
+        queryClient.setQueryData<StaffTenantContext>(["tenant-me"], (prev) => {
+          const base = prev ?? context;
+          return {
+            ...base,
+            user: {
+              ...base.user,
+              available_roles: data.member.roles,
+            },
+          };
+        });
+      }
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["tenant-members"] }),
+        queryClient.invalidateQueries({ queryKey: ["tenant-members-summary"] }),
+        queryClient.invalidateQueries({ queryKey: ["tenant-me"] }),
+      ]);
       router.refresh();
     },
     onError: (err) => {
@@ -229,8 +247,12 @@ export function GuruPeranTab() {
     },
     onSuccess: async () => {
       setActionError(null);
-      await queryClient.invalidateQueries({ queryKey: ["tenant-members"] });
-      await queryClient.invalidateQueries({ queryKey: ["tenant-members-summary"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["tenant-members"] }),
+        queryClient.invalidateQueries({ queryKey: ["tenant-members-summary"] }),
+        queryClient.invalidateQueries({ queryKey: ["tenant-me"] }),
+      ]);
+      router.refresh();
     },
     onError: (err) => {
       setActionError(
