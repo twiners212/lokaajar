@@ -1235,22 +1235,22 @@ export async function generateAiQuestionsForBank(
     };
   }
 
-  const sanitizedDrafts = aiResult.questions.slice(0, 20).map((draft) => {
-    const parsed = createQuestionSchema.parse({
-      question_type: draft.question_type,
-      topic_tag: draft.topic_tag,
-      difficulty_label: draft.difficulty_label,
-      weight: Number(draft.weight),
-      stem_html: draft.stem_html,
-      options_json: draft.options_json,
-      answer_key_json: draft.answer_key_json,
-      rubric_text: draft.rubric_text,
-    });
-    return sanitizeQuestionPayload(parsed);
-  });
-
   let insertedRows: QuestionDbRow[];
   try {
+    const sanitizedDrafts = aiResult.questions.slice(0, 20).map((draft) => {
+      const parsed = createQuestionSchema.parse({
+        question_type: draft.question_type,
+        topic_tag: draft.topic_tag,
+        difficulty_label: draft.difficulty_label,
+        weight: Number(draft.weight),
+        stem_html: draft.stem_html,
+        options_json: draft.options_json,
+        answer_key_json: draft.answer_key_json,
+        rubric_text: draft.rubric_text,
+      });
+      return sanitizeQuestionPayload(parsed);
+    });
+
     insertedRows = await withTenantContext(context.tenantId, async (tx) => {
       const values = sanitizedDrafts.map((draft) => ({
         id: generateUuidV7(),
@@ -1294,7 +1294,18 @@ export async function generateAiQuestionsForBank(
       tenantId: context.tenantId,
       userId: context.userId,
       reservationLedgerId: aiResult.ledgerId,
-    }).catch(() => undefined);
+    }).catch((refundError) => {
+      logger.warn({
+        module: "question-bank",
+        event: "ai_quota_refund_failed",
+        tenant_id: context.tenantId,
+        metadata: {
+          bank_id: bankId,
+          ledger_id: aiResult.ledgerId,
+        },
+        error: refundError,
+      });
+    });
     throw error;
   }
 

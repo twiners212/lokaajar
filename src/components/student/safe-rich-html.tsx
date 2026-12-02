@@ -43,7 +43,13 @@ interface HtmlNode {
   children: HtmlNode[];
 }
 
-function decodeHtmlEntities(input: string): string {
+function isValidCodePoint(code: number): boolean {
+  return (
+    Number.isInteger(code) && code >= 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff)
+  );
+}
+
+export function decodeHtmlEntities(input: string): string {
   return input.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (full, entity: string) => {
     switch (entity) {
       case "amp":
@@ -62,11 +68,11 @@ function decodeHtmlEntities(input: string): string {
       default: {
         if (entity.startsWith("#x") || entity.startsWith("#X")) {
           const code = Number.parseInt(entity.slice(2), 16);
-          return Number.isFinite(code) ? String.fromCodePoint(code) : full;
+          return isValidCodePoint(code) ? String.fromCodePoint(code) : full;
         }
         if (entity.startsWith("#")) {
           const code = Number.parseInt(entity.slice(1), 10);
-          return Number.isFinite(code) ? String.fromCodePoint(code) : full;
+          return isValidCodePoint(code) ? String.fromCodePoint(code) : full;
         }
         return full;
       }

@@ -536,8 +536,6 @@ export async function createTenantMember(context: VerifiedStaffContext, input: C
     const [existingUser] = await tx
       .select({
         id: authUsers.id,
-        name: authUsers.name,
-        email: authUsers.email,
       })
       .from(authUsers)
       .where(eq(authUsers.email, input.email))
@@ -566,9 +564,11 @@ export async function createTenantMember(context: VerifiedStaffContext, input: C
         );
       }
 
-      await assertTeacherQuotaAvailable(tx, context.tenantId);
-      targetUserId = existingUser.id;
-      targetName = existingUser.name;
+      throw new IdentityTenantError(
+        "DUPLICATE_CONFLICT",
+        "Email sudah terdaftar pada akun LokaAjar lain. Minta pengguna tersebut bergabung melalui Kode Gabung Sekolah.",
+        409
+      );
     } else {
       if (!passwordHash) {
         throw new IdentityTenantError(
@@ -608,37 +608,37 @@ export async function createTenantMember(context: VerifiedStaffContext, input: C
         const [concurrentUser] = await tx
           .select({
             id: authUsers.id,
-            name: authUsers.name,
           })
           .from(authUsers)
           .where(eq(authUsers.email, input.email))
           .limit(1);
 
-        if (!concurrentUser) {
-          throw new IdentityTenantError("DUPLICATE_CONFLICT", "Email sudah terdaftar.", 409);
-        }
-
-        const [concurrentMembership] = await tx
-          .select({ id: tenantMemberships.id })
-          .from(tenantMemberships)
-          .where(
-            and(
-              eq(tenantMemberships.tenant_id, context.tenantId),
-              eq(tenantMemberships.user_id, concurrentUser.id)
+        if (concurrentUser) {
+          const [concurrentMembership] = await tx
+            .select({ id: tenantMemberships.id })
+            .from(tenantMemberships)
+            .where(
+              and(
+                eq(tenantMemberships.tenant_id, context.tenantId),
+                eq(tenantMemberships.user_id, concurrentUser.id)
+              )
             )
-          )
-          .limit(1);
+            .limit(1);
 
-        if (concurrentMembership) {
-          throw new IdentityTenantError(
-            "DUPLICATE_CONFLICT",
-            "Pengguna dengan email tersebut sudah terdaftar di sekolah ini.",
-            409
-          );
+          if (concurrentMembership) {
+            throw new IdentityTenantError(
+              "DUPLICATE_CONFLICT",
+              "Pengguna dengan email tersebut sudah terdaftar di sekolah ini.",
+              409
+            );
+          }
         }
 
-        targetUserId = concurrentUser.id;
-        targetName = concurrentUser.name;
+        throw new IdentityTenantError(
+          "DUPLICATE_CONFLICT",
+          "Email sudah terdaftar pada akun LokaAjar lain. Minta pengguna tersebut bergabung melalui Kode Gabung Sekolah.",
+          409
+        );
       }
     }
 

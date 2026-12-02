@@ -827,4 +827,123 @@ describe("TEST-005 (M2 Question Bank 4-Type CRUD, XSS, Media <=1MB, .xlsx/.docx 
       ledgerSnapshot.ledgerRows.some((r) => r.reason === "ROLLBACK_FAILURE" && r.delta_units === 1)
     ).toBe(true);
   }, 30_000);
+
+  it("atomically refunds reserved AI unit (+1 ROLLBACK_FAILURE) when AI draft fails createQuestionSchema or sanitizeQuestionPayload", async () => {
+    const bankRes = await questionBanksPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/question-banks",
+        "POST",
+        {
+          subject_id: tenantASubjectId,
+          title: "Bank Uji Rollback Sanitasi AI",
+          grade_phase: "D",
+          visibility: "PRIVATE",
+        },
+        { cookie: tenantACookie }
+      )
+    );
+    expect(bankRes.status).toBe(201);
+    const rollbackBankId = ((await bankRes.json()) as { data: { question_bank: { id: string } } })
+      .data.question_bank.id;
+
+    const snapshotBefore = await withTenantContext(tenantAId, async (tx) => {
+      const [sub] = await tx
+        .select({ ai_units_balance: tenantSubscriptions.ai_units_balance })
+        .from(tenantSubscriptions)
+        .where(eq(tenantSubscriptions.tenant_id, tenantAId))
+        .limit(1);
+      const ledgerRows = await tx
+        .select({
+          delta_units: aiQuotaLedger.delta_units,
+          reason: aiQuotaLedger.reason,
+        })
+        .from(aiQuotaLedger)
+        .where(eq(aiQuotaLedger.tenant_id, tenantAId));
+      return {
+        balance: sub?.ai_units_balance ?? -1,
+        qgenCount: ledgerRows.filter((r) => r.reason === "QUESTION_GEN").length,
+        rollbackCount: ledgerRows.filter((r) => r.reason === "ROLLBACK_FAILURE").length,
+      };
+    });
+
+    // AI draft passes AI schema normalization, then fails sanitizeQuestionPayload (topic becomes empty after XSS stripping)
+    setQuestionBankAiAdapterForTests(
+      createMockAiProvider(async () => ({
+        questions: [
+          {
+            question_type: "MCQ",
+            topic_tag: "<script>alert(1)</script>",
+            difficulty_label: "MEDIUM",
+            stem_text: "Pertanyaan uji validasi sanitasi draf AI.",
+            options: [
+              { key: "A", text: "Opsi A" },
+              { key: "B", text: "Opsi B" },
+              { key: "C", text: "Opsi C" },
+              { key: "D", text: "Opsi D" },
+            ],
+            correct_key: "A",
+          },
+        ],
+      }))
+    );
+
+    const invalidDraftRes = await generateAiPost(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/question-banks/${rollbackBankId}/generate-ai`,
+        "POST",
+        {
+          topic: "Uji Sanitasi",
+          question_count: 1,
+          question_types: ["MCQ"],
+          difficulty_label: "MEDIUM",
+        },
+        {
+          cookie: tenantACookie,
+          "idempotency-key": `m2-qgen-sanitize-fail-${runSuffix}`,
+        }
+      ),
+      { params: Promise.resolve({ bankId: rollbackBankId }) }
+    );
+    expect(invalidDraftRes.status).toBe(400);
+    const invalidDraftBody = (await invalidDraftRes.json()) as { error: { code: string } };
+    expect(invalidDraftBody.error.code).toBe("VALIDATION_ERROR");
+
+    const snapshotAfter = await withTenantContext(tenantAId, async (tx) => {
+      const [sub] = await tx
+        .select({ ai_units_balance: tenantSubscriptions.ai_units_balance })
+        .from(tenantSubscriptions)
+        .where(eq(tenantSubscriptions.tenant_id, tenantAId))
+        .limit(1);
+      const ledgerRows = await tx
+        .select({
+          delta_units: aiQuotaLedger.delta_units,
+          reason: aiQuotaLedger.reason,
+        })
+        .from(aiQuotaLedger)
+        .where(eq(aiQuotaLedger.tenant_id, tenantAId));
+      return {
+        balance: sub?.ai_units_balance ?? -1,
+        qgenRows: ledgerRows.filter((r) => r.reason === "QUESTION_GEN"),
+        rollbackRows: ledgerRows.filter((r) => r.reason === "ROLLBACK_FAILURE"),
+      };
+    });
+
+    expect(snapshotAfter.balance).toBe(snapshotBefore.balance);
+    expect(snapshotAfter.qgenRows).toHaveLength(snapshotBefore.qgenCount + 1);
+    expect(snapshotAfter.rollbackRows).toHaveLength(snapshotBefore.rollbackCount + 1);
+    expect(snapshotAfter.rollbackRows.every((r) => r.delta_units === 1)).toBe(true);
+
+    const listRes = await questionsGet(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/question-banks/${rollbackBankId}/questions`,
+        "GET",
+        undefined,
+        { cookie: tenantACookie }
+      ),
+      { params: Promise.resolve({ bankId: rollbackBankId }) }
+    );
+    expect(listRes.status).toBe(200);
+    const listBody = (await listRes.json()) as { data: { questions: unknown[] } };
+    expect(listBody.data.questions).toHaveLength(0);
+  }, 30_000);
 });

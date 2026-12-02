@@ -11,6 +11,7 @@ import { POST as unlockPost } from "@/app/api/v1/exam-sessions/[id]/attempts/[at
 import { GET as monitorGet } from "@/app/api/v1/exam-sessions/[id]/monitor/route";
 import { POST as publishPost } from "@/app/api/v1/exam-sessions/[id]/publish/route";
 import { POST as markAbsentPost } from "@/app/api/v1/exam-sessions/[id]/students/[studentId]/mark-absent/route";
+import { PATCH as examSessionPatch } from "@/app/api/v1/exam-sessions/[id]/route";
 import { POST as examSessionsPost } from "@/app/api/v1/exam-sessions/route";
 import { POST as questionBanksPost } from "@/app/api/v1/question-banks/route";
 import { POST as questionsPost } from "@/app/api/v1/question-banks/[bankId]/questions/route";
@@ -1143,6 +1144,148 @@ describe("TEST-002 & TEST-004 M4A: Student Entry, 1-Device Binding 409, Idempote
     );
     expect(Number(storedHiddenAttempt?.final_score_100)).toBe(100);
   }, 60_000);
+
+  it("rejects student exam sync and submit with 409 DUPLICATE_CONFLICT after the exam session is closed or archived", async () => {
+    const createRes = await examSessionsPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/exam-sessions",
+        "POST",
+        {
+          classroom_id: classroomId,
+          subject_id: subjectId,
+          question_bank_id: bankId,
+          title: "Ujian Penutupan Sesi M4",
+          pin: "6123",
+          duration_minutes: 30,
+          grace_window_sec: 30,
+          shuffle_questions: false,
+        },
+        { cookie: staffCookie }
+      )
+    );
+    expect(createRes.status).toBe(201);
+    const closedSessionId = ((await createRes.json()) as { data: { exam_session: { id: string } } })
+      .data.exam_session.id;
+
+    const pubRes = await publishPost(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/exam-sessions/${closedSessionId}/publish`,
+        "POST",
+        {},
+        { cookie: staffCookie }
+      ),
+      { params: Promise.resolve({ id: closedSessionId }) }
+    );
+    expect(pubRes.status).toBe(200);
+    const pubData = (
+      (await pubRes.json()) as {
+        data: { exam_session: { session_code: string; active_token: string | null } };
+      }
+    ).data.exam_session;
+
+    const joinRes = await studentExamJoinPost(
+      createJsonRequest("http://localhost:3000/api/v1/student/exam/join", "POST", {
+        session_code: pubData.session_code,
+        pin: "6123",
+        ...(pubData.active_token ? { active_token: pubData.active_token } : {}),
+        student_id: student1Id,
+      })
+    );
+    expect(joinRes.status).toBe(200);
+    const studentCookie = extractSessionCookieHeader(joinRes.headers.getSetCookie());
+    const joinBody = (await joinRes.json()) as {
+      data: {
+        questions: Array<{ session_question_id: string; question_type: string }>;
+      };
+    };
+    const mcqSnap = joinBody.data.questions.find((q) => q.question_type === "MCQ")!;
+
+    // Close the exam session via PATCH
+    const closeRes = await examSessionPatch(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/exam-sessions/${closedSessionId}`,
+        "PATCH",
+        { status: "CLOSED" },
+        { cookie: staffCookie }
+      ),
+      { params: Promise.resolve({ id: closedSessionId }) }
+    );
+    expect(closeRes.status).toBe(200);
+
+    const syncAfterCloseRes = await studentExamSyncPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/student/exam/sync",
+        "POST",
+        {
+          answers: [
+            {
+              session_question_id: mcqSnap.session_question_id,
+              client_seq: 1,
+              answer_payload: { selected_key: "B" },
+              is_flagged_unsure: false,
+            },
+          ],
+          proctor_events: [],
+        },
+        { cookie: studentCookie }
+      )
+    );
+    expect(syncAfterCloseRes.status).toBe(409);
+    expect(((await syncAfterCloseRes.json()) as { error: { code: string } }).error.code).toBe(
+      "DUPLICATE_CONFLICT"
+    );
+
+    const submitAfterCloseRes = await studentExamSubmitPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/student/exam/submit",
+        "POST",
+        {},
+        { cookie: studentCookie }
+      )
+    );
+    expect(submitAfterCloseRes.status).toBe(409);
+    expect(((await submitAfterCloseRes.json()) as { error: { code: string } }).error.code).toBe(
+      "DUPLICATE_CONFLICT"
+    );
+
+    // Archive the exam session via PATCH and verify both endpoints still reject with 409 DUPLICATE_CONFLICT
+    const archiveRes = await examSessionPatch(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/exam-sessions/${closedSessionId}`,
+        "PATCH",
+        { status: "ARCHIVED" },
+        { cookie: staffCookie }
+      ),
+      { params: Promise.resolve({ id: closedSessionId }) }
+    );
+    expect(archiveRes.status).toBe(200);
+
+    const syncAfterArchiveRes = await studentExamSyncPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/student/exam/sync",
+        "POST",
+        { answers: [], proctor_events: [] },
+        { cookie: studentCookie }
+      )
+    );
+    expect(syncAfterArchiveRes.status).toBe(409);
+    expect(((await syncAfterArchiveRes.json()) as { error: { code: string } }).error.code).toBe(
+      "DUPLICATE_CONFLICT"
+    );
+
+    const submitAfterArchiveRes = await studentExamSubmitPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/student/exam/submit",
+        "POST",
+        {},
+        { cookie: studentCookie }
+      )
+    );
+    expect(submitAfterArchiveRes.status).toBe(409);
+    expect(((await submitAfterArchiveRes.json()) as { error: { code: string } }).error.code).toBe(
+      "DUPLICATE_CONFLICT"
+    );
+  }, 30_000);
 
   it("enforces SEC-004 rate limiting (429 + Retry-After) on lookup and sync endpoints", async () => {
     const { signExamSessionJwt, EXAM_SESSION_COOKIE_NAME } =
