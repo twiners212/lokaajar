@@ -17,6 +17,14 @@ import {
   questionBanks,
   questions,
 } from "./group-d-curriculum-qbank";
+import {
+  examAnswers,
+  examAttempts,
+  examEvents,
+  examProctorLogs,
+  examSessionQuestions,
+  examSessions,
+} from "./group-e-exam-engine";
 
 export const authUsersRelations = relations(authUsers, ({ many }) => ({
   auth_sessions: many(authSessions),
@@ -25,6 +33,9 @@ export const authUsersRelations = relations(authUsers, ({ many }) => ({
   curriculum_documents: many(curriculumDocuments),
   question_banks: many(questionBanks),
   ai_quota_ledger: many(aiQuotaLedger),
+  created_exam_sessions: many(examSessions, { relationName: "exam_session_creator" }),
+  proctored_exam_sessions: many(examSessions, { relationName: "exam_session_proctor" }),
+  exam_proctor_logs: many(examProctorLogs),
 }));
 
 export const authSessionsRelations = relations(authSessions, ({ one }) => ({
@@ -53,6 +64,12 @@ export const tenantsRelations = relations(tenants, ({ many }) => ({
   question_banks: many(questionBanks),
   questions: many(questions),
   ai_quota_ledger: many(aiQuotaLedger),
+  exam_events: many(examEvents),
+  exam_sessions: many(examSessions),
+  exam_session_questions: many(examSessionQuestions),
+  exam_attempts: many(examAttempts),
+  exam_answers: many(examAnswers),
+  exam_proctor_logs: many(examProctorLogs),
 }));
 
 export const tenantMembershipsRelations = relations(tenantMemberships, ({ one }) => ({
@@ -203,5 +220,120 @@ export const curriculumDocumentsRelations = relations(curriculumDocuments, ({ on
   }),
   child_docs: many(curriculumDocuments, {
     relationName: "curriculum_doc_hierarchy",
+  }),
+}));
+
+export const examEventsRelations = relations(examEvents, ({ one, many }) => ({
+  tenant: one(tenants, {
+    fields: [examEvents.tenant_id],
+    references: [tenants.id],
+  }),
+  academic_year: one(academicYears, {
+    fields: [examEvents.academic_year_id],
+    references: [academicYears.id],
+  }),
+  exam_sessions: many(examSessions),
+}));
+
+export const examSessionsRelations = relations(examSessions, ({ one, many }) => ({
+  tenant: one(tenants, {
+    fields: [examSessions.tenant_id],
+    references: [tenants.id],
+  }),
+  exam_event: one(examEvents, {
+    fields: [examSessions.exam_event_id],
+    references: [examEvents.id],
+  }),
+  classroom: one(classrooms, {
+    fields: [examSessions.classroom_id],
+    references: [classrooms.id],
+  }),
+  subject: one(subjects, {
+    fields: [examSessions.subject_id],
+    references: [subjects.id],
+  }),
+  question_bank: one(questionBanks, {
+    fields: [examSessions.question_bank_id],
+    references: [questionBanks.id],
+  }),
+  creator: one(authUsers, {
+    fields: [examSessions.created_by],
+    references: [authUsers.id],
+    relationName: "exam_session_creator",
+  }),
+  proctor: one(authUsers, {
+    fields: [examSessions.proctor_id],
+    references: [authUsers.id],
+    relationName: "exam_session_proctor",
+  }),
+  session_questions: many(examSessionQuestions),
+  attempts: many(examAttempts),
+  proctor_logs: many(examProctorLogs),
+}));
+
+export const examSessionQuestionsRelations = relations(examSessionQuestions, ({ one, many }) => ({
+  tenant: one(tenants, {
+    fields: [examSessionQuestions.tenant_id],
+    references: [tenants.id],
+  }),
+  exam_session: one(examSessions, {
+    fields: [examSessionQuestions.exam_session_id],
+    references: [examSessions.id],
+  }),
+  source_question: one(questions, {
+    fields: [examSessionQuestions.source_question_id],
+    references: [questions.id],
+  }),
+  answers: many(examAnswers),
+}));
+
+export const examAttemptsRelations = relations(examAttempts, ({ one, many }) => ({
+  tenant: one(tenants, {
+    fields: [examAttempts.tenant_id],
+    references: [tenants.id],
+  }),
+  exam_session: one(examSessions, {
+    fields: [examAttempts.exam_session_id],
+    references: [examSessions.id],
+  }),
+  student: one(students, {
+    fields: [examAttempts.student_id],
+    references: [students.id],
+  }),
+  answers: many(examAnswers),
+  proctor_logs: many(examProctorLogs),
+}));
+
+export const examAnswersRelations = relations(examAnswers, ({ one }) => ({
+  tenant: one(tenants, {
+    fields: [examAnswers.tenant_id],
+    references: [tenants.id],
+  }),
+  attempt: one(examAttempts, {
+    fields: [examAnswers.attempt_id],
+    references: [examAttempts.id],
+  }),
+  session_question: one(examSessionQuestions, {
+    fields: [examAnswers.session_question_id],
+    references: [examSessionQuestions.id],
+  }),
+}));
+
+export const examProctorLogsRelations = relations(examProctorLogs, ({ one }) => ({
+  tenant: one(tenants, {
+    fields: [examProctorLogs.tenant_id],
+    references: [tenants.id],
+  }),
+  exam_session: one(examSessions, {
+    fields: [examProctorLogs.exam_session_id],
+    references: [examSessions.id],
+  }),
+  attempt: one(examAttempts, {
+    fields: [examProctorLogs.attempt_id],
+    references: [examAttempts.id],
+  }),
+  actor_user: one(authUsers, {
+    fields: [examProctorLogs.actor_user_id],
+    references: [authUsers.id],
   }),
 }));

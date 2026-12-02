@@ -30,7 +30,7 @@ interface PillarNavItem {
   id: "kurikulum" | "bank-soal" | "analisis" | "permainan";
   label: string;
   href: string;
-  matchPrefix: string;
+  matchPrefixes: readonly string[];
   pilarParam?: string;
 }
 
@@ -39,26 +39,26 @@ const PILLAR_ITEMS: readonly PillarNavItem[] = [
     id: "kurikulum",
     label: "Kurikulum & Dokumen",
     href: "/kurikulum/dokumen",
-    matchPrefix: "/kurikulum",
+    matchPrefixes: ["/kurikulum"],
   },
   {
     id: "bank-soal",
     label: "Bank Soal & Ujian",
     href: "/bank-soal",
-    matchPrefix: "/bank-soal",
+    matchPrefixes: ["/bank-soal", "/ujian"],
   },
   {
     id: "analisis",
     label: "Analisis & Nilai",
     href: "/beranda?pilar=analisis",
-    matchPrefix: "/analisis",
+    matchPrefixes: ["/analisis"],
     pilarParam: "analisis",
   },
   {
     id: "permainan",
     label: "Permainan Kelas",
     href: "/beranda?pilar=permainan",
-    matchPrefix: "/permainan",
+    matchPrefixes: ["/permainan"],
     pilarParam: "permainan",
   },
 ];
@@ -171,7 +171,7 @@ export function TopWorkspaceNav({
         <nav aria-label="Pilar Ruang Kerja" className="hidden items-center gap-5 lg:flex">
           {PILLAR_ITEMS.map((pillar) => {
             const isActive =
-              pathname.startsWith(pillar.matchPrefix) ||
+              pillar.matchPrefixes.some((prefix) => pathname.startsWith(prefix)) ||
               (pathname === "/beranda" && pillar.pilarParam === activePilarParam);
             return (
               <Link

@@ -305,3 +305,78 @@ export interface CurriculumContentJson {
   prota_promes?: CurriculumProtaPromesSection;
   atp?: CurriculumAtpSection;
 }
+
+export const EXAM_EVENT_STATUSES = ["DRAFT", "ACTIVE", "COMPLETED"] as const;
+export type ExamEventStatus = (typeof EXAM_EVENT_STATUSES)[number];
+
+export const EXAM_SESSION_STATUSES = ["DRAFT", "OPEN", "CLOSED", "ARCHIVED"] as const;
+export type ExamSessionStatus = (typeof EXAM_SESSION_STATUSES)[number];
+
+export const EXAM_ATTEMPT_STATUSES = [
+  "NOT_STARTED",
+  "IN_PROGRESS",
+  "LOCKED",
+  "SUBMITTED",
+  "ABSENT",
+] as const;
+export type ExamAttemptStatus = (typeof EXAM_ATTEMPT_STATUSES)[number];
+
+export const EXAM_SUBMISSION_REASONS = ["STUDENT", "TIMEOUT", "PROCTOR_FORCE"] as const;
+export type ExamSubmissionReason = (typeof EXAM_SUBMISSION_REASONS)[number];
+
+export const ESSAY_REVIEW_STATUSES = ["NOT_REQUIRED", "PENDING", "COMPLETED"] as const;
+export type EssayReviewStatus = (typeof ESSAY_REVIEW_STATUSES)[number];
+
+export const EXAM_PROCTOR_ACTOR_TYPES = ["STUDENT_CLIENT", "PROCTOR", "SYSTEM"] as const;
+export type ExamProctorActorType = (typeof EXAM_PROCTOR_ACTOR_TYPES)[number];
+
+export const EXAM_PROCTOR_EVENT_TYPES = [
+  "PAGE_EXIT",
+  "LOCKED",
+  "UNLOCKED",
+  "DEVICE_RESET",
+  "EXTRA_TIME",
+  "FORCE_SUBMIT",
+  "MARKED_ABSENT",
+  "LATE_CUTOFF",
+] as const;
+export type ExamProctorEventType = (typeof EXAM_PROCTOR_EVENT_TYPES)[number];
+
+export const EXAM_NETWORK_STATUSES = ["ONLINE", "RECONNECTING", "OFFLINE", "POOR_SIGNAL"] as const;
+export type ExamNetworkStatus = (typeof EXAM_NETWORK_STATUSES)[number];
+
+export interface ExamQuestionSnapshotJson {
+  source_question_id: string | null;
+  question_type: QuestionType;
+  topic_tag: string;
+  difficulty_label: DifficultyLabel;
+  stem_html: string;
+  media_path: string | null;
+  options_json: QuestionOptionsJson;
+  answer_key_json: QuestionAnswerKeyJson;
+  rubric_text: string | null;
+}
+
+export interface McqAnswerPayload {
+  selected_key: McqOptionKey;
+}
+
+export interface ShortAnswerPayload {
+  text: string;
+}
+
+export interface MatchingAnswerPairSelection {
+  pair_id: string;
+  response_key: string;
+}
+
+export interface MatchingAnswerPayload {
+  pairs: MatchingAnswerPairSelection[];
+}
+
+export interface EssayAnswerPayload {
+  text: string;
+}
+
+export type ExamAnswerPayload =
+  McqAnswerPayload | ShortAnswerPayload | MatchingAnswerPayload | EssayAnswerPayload;

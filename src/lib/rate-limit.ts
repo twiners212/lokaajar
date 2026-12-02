@@ -21,6 +21,16 @@ export const STAFF_AUTH_RATE_LIMIT: RateLimitConfig = {
   windowMs: 15 * 60 * 1000,
 };
 
+export const STUDENT_EXAM_JOIN_RATE_LIMIT: RateLimitConfig = {
+  maxRequests: 15,
+  windowMs: 5 * 60 * 1000,
+};
+
+export const STUDENT_EXAM_SYNC_RATE_LIMIT: RateLimitConfig = {
+  maxRequests: 12,
+  windowMs: 60 * 1000,
+};
+
 function pruneExpiredBuckets(now: number): void {
   if (rateLimitStore.size < 500) {
     return;
@@ -131,6 +141,35 @@ export function checkStaffAuthRateLimit(request: Request, email?: string | null)
     remaining: minRemaining,
     retryAfterSeconds: 0,
   };
+}
+
+/**
+ * Enforces `SEC-004` student exam lookup/join limit (15 req / 5 min per IP).
+ */
+export function checkStudentExamJoinRateLimit(request: Request): RateLimitResult {
+  const clientIp = extractClientIp(request);
+  const key = clientIp
+    ? `student_exam_join:ip:${clientIp}`
+    : process.env.NODE_ENV === "production"
+      ? "student_exam_join:ip:direct"
+      : null;
+
+  if (!key) {
+    return {
+      allowed: true,
+      remaining: STUDENT_EXAM_JOIN_RATE_LIMIT.maxRequests,
+      retryAfterSeconds: 0,
+    };
+  }
+
+  return consumeRateLimit(key, STUDENT_EXAM_JOIN_RATE_LIMIT);
+}
+
+/**
+ * Enforces `SEC-004` student exam heartbeat/batch-sync limit (12 req / min per attempt_id).
+ */
+export function checkStudentExamSyncRateLimit(attemptId: string): RateLimitResult {
+  return consumeRateLimit(`student_exam_sync:attempt:${attemptId}`, STUDENT_EXAM_SYNC_RATE_LIMIT);
 }
 
 export function resetRateLimitStore(): void {
