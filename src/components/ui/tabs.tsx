@@ -197,7 +197,10 @@ const TabsContent = React.forwardRef<HTMLDivElement, TabsContentProps>(
         aria-labelledby={triggerId}
         tabIndex={0}
         data-state={isActive ? "active" : "inactive"}
-        className={cn("focus-visible:outline-none", className)}
+        className={cn(
+          "focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2",
+          className
+        )}
         {...props}
       >
         {children}

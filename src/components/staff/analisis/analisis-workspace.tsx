@@ -418,8 +418,12 @@ export function AnalisisWorkspace() {
                       </span>
                     </div>
                     <div
-                      className="bg-danger-bg flex h-2 w-full overflow-hidden rounded-full"
+                      role="progressbar"
                       aria-label="Proporsi ketuntasan KKTP"
+                      aria-valuenow={Math.round(passRatePct ?? 0)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      className="bg-danger-bg flex h-2 w-full overflow-hidden rounded-full"
                     >
                       <div
                         className="bg-success h-full transition-all"

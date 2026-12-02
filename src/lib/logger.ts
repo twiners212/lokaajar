@@ -47,6 +47,9 @@ const EXACT_SENSITIVE_KEYS = new Set([
   "pinhash",
   "email",
   "fullname",
+  "studentname",
+  "nis",
+  "nisn",
   "studentnumber",
   "secret",
   "apikey",
@@ -84,6 +87,10 @@ export function scrubSensitiveText(input: string): string {
     .replace(/\bBearer\s+[A-Za-z0-9\-._~+/]+=*/gi, "Bearer [REDACTED]")
     .replace(/postgres(?:ql)?:\/\/[^:\s]+:[^@\s]+@[^\s]+/gi, "[REDACTED_DATABASE_URL]")
     .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[REDACTED_TOKEN]")
+    .replace(
+      /\b(lokaajar(?:_exam_session|\.session_token|\.session_data)=)([^\s;,'"]+)/gi,
+      "$1[REDACTED]"
+    )
     .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[REDACTED_EMAIL]");
 }
 
