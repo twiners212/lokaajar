@@ -1,0 +1,47 @@
+{
+  "brand": "LokaAjar",
+  "tagline": "Ruang Kerja Akademik Guru & Sekolah",
+  "brief": "Platform terpadu untuk guru dan sekolah Indonesia: penyusunan kurikulum Permendikdasmen 13/2025, bank soal dan ujian ketat tahan offline, analisis butir soal CTT, serta permainan kelas interaktif.",
+  "adjectives": [
+    "terstruktur",
+    "berwibawa",
+    "jernih",
+    "hangat",
+    "tangguh"
+  ],
+  "criteria": "Tajam pada ukuran favicon 16 px, solid dalam satu warna hitam untuk dokumen cetak A4/kop surat, selaras dengan sistem desain Editorial Academic Clarity (#1E40AF Deep Cobalt & #FAF9F6 Warm Paper).",
+  "industry": "education",
+  "nav": [
+    "Kurikulum",
+    "Bank Soal",
+    "Analisis",
+    "Permainan"
+  ],
+  "brand_color": "#1E40AF",
+  "greyscale": false,
+  "final": true,
+  "round": 2,
+  "designer": "LokaAjar Brand Studio",
+  "concepts": [
+    {
+      "name": "Gerbang LA",
+      "symbol": "../source/lokaajar-symbol-color.svg",
+      "lockup": "../source/lokaajar-horizontal-color.svg",
+      "stacked": "../source/lokaajar-stacked-color.svg",
+      "avatar": "../digital/lokaajar-symbol-square.svg",
+      "symbol_on_tile": "../source/lokaajar-symbol-white.svg",
+      "symbol_on_dark": "../source/lokaajar-symbol-white.svg",
+      "lockup_on_dark": "../source/lokaajar-horizontal-dark.svg",
+      "stacked_on_tile": "../source/lokaajar-stacked-white.svg",
+      "stacked_on_dark": "../source/lokaajar-stacked-white.svg",
+      "idea": "Huruf L menjadi fondasi dan tiang gerbang yang menopang huruf A bersudut 75° — menyatukan inisial LokaAjar sekaligus metafora gerbang ilmu dan pena akademis.",
+      "rationale": [
+        "Keseimbangan optik: palang horizontal L ditipiskan ~5% (40 vs 42 unit) agar bobot visualnya setara dengan batang vertikal.",
+        "Sudut arsitektural 75° pada huruf A memberi kesan tegak, resmi, dan tepercaya untuk kop surat, kartu ujian, dan Berita Acara PTS/PAS.",
+        "Varian khusus 16 px memperlebar celah negatif antara kaki A dan dasar L agar tetap terbaca jernih di tab peramban.",
+        "Varian putih (reversed) ditipiskan ~4% untuk mengompensasi efek iradiasi di atas latar gelap (#0F141E / #1E40AF)."
+      ]
+    }
+  ],
+  "recommendation": "Gerbang LA (Final Approved Direction) — memadukan ketegasan monogram LA dengan ketenangan Editorial Academic Clarity, siap dipakai di antarmuka web, aplikasi seluler, hingga dokumen cetak sekolah satu warna."
+}
