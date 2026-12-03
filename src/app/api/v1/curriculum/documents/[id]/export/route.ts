@@ -8,6 +8,7 @@ import { DOCUMENT_EXPORT_FORMATS, exportCurriculumDocumentById } from "@/modules
 import { requireStaffSession } from "@/modules/identity-tenant/session-guard";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const exportCurriculumQuerySchema = z
   .object({

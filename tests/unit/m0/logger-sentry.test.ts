@@ -1,7 +1,29 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+const sentryMocks = vi.hoisted(() => ({
+  init: vi.fn(),
+  captureRequestError: vi.fn(),
+  captureException: vi.fn(),
+  withScope: vi.fn(),
+}));
+
+vi.mock("@sentry/nextjs", () => ({
+  init: sentryMocks.init,
+  captureRequestError: sentryMocks.captureRequestError,
+  captureException: sentryMocks.captureException,
+  withScope: sentryMocks.withScope,
+}));
+
 import { createModuleLogger, logger, redactPii, scrubSensitiveText } from "@/lib/logger";
-import { redactSentryEvent } from "@/lib/sentry";
+import {
+  captureRequestError,
+  initSentryClient,
+  initSentryServer,
+  redactSentryEvent,
+  resetSentryInitForTests,
+  resolveValidSentryDsn,
+} from "@/lib/sentry";
 
 describe("M0 structured logger & Sentry redaction (SEC-007)", () => {
   afterEach(() => {
@@ -215,5 +237,94 @@ describe("M0 structured logger & Sentry redaction (SEC-007)", () => {
     const exVal = sanitized?.exception?.values?.[0]?.value ?? "";
     expect(exVal).not.toContain("pass@host");
     expect(exVal).not.toContain("admin@sekolah.sch.id");
+  });
+
+  it("ignores empty, placeholder, and invalid Sentry DSNs for server and client init", () => {
+    resetSentryInitForTests();
+    sentryMocks.init.mockReset();
+
+    try {
+      const invalidDsns = [
+        "",
+        "   ",
+        "<sentry-dsn-placeholder>",
+        "<next-public-sentry-dsn>",
+        "https://placeholder.sentry.io/123",
+        "https://key@o1.ingest.sentry.io/placeholder",
+        "not-a-valid-url",
+        "ftp://key@o1.ingest.sentry.io/123",
+      ];
+
+      for (const candidate of invalidDsns) {
+        expect(resolveValidSentryDsn(candidate)).toBeNull();
+
+        resetSentryInitForTests();
+        vi.stubEnv("SENTRY_DSN", candidate);
+        vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", candidate);
+        expect(initSentryServer()).toBe(false);
+        expect(initSentryClient()).toBe(false);
+      }
+
+      expect(sentryMocks.init).not.toHaveBeenCalled();
+    } finally {
+      resetSentryInitForTests();
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("initializes Sentry server and client idempotently with sendDefaultPii=false and redaction hook", () => {
+    resetSentryInitForTests();
+    sentryMocks.init.mockReset();
+    sentryMocks.captureRequestError.mockReset();
+
+    try {
+      const serverDsn = "https://publicServerKey@o12345.ingest.sentry.io/1001";
+      const clientDsn = "https://publicClientKey@o12345.ingest.sentry.io/1002";
+
+      vi.stubEnv("SENTRY_DSN", "");
+      captureRequestError(
+        new Error("uninitialized"),
+        { path: "/api/test", method: "GET", headers: {} },
+        { routerKind: "App Router", routePath: "/api/test", routeType: "route" }
+      );
+      expect(sentryMocks.captureRequestError).not.toHaveBeenCalled();
+
+      vi.stubEnv("SENTRY_DSN", serverDsn);
+      vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", clientDsn);
+
+      expect(initSentryServer()).toBe(true);
+      expect(initSentryServer()).toBe(true);
+      expect(initSentryClient()).toBe(true);
+      expect(initSentryClient()).toBe(true);
+
+      expect(sentryMocks.init).toHaveBeenCalledTimes(2);
+      expect(sentryMocks.init).toHaveBeenNthCalledWith(
+        1,
+        expect.objectContaining({
+          dsn: serverDsn,
+          sendDefaultPii: false,
+          beforeSend: redactSentryEvent,
+        })
+      );
+      expect(sentryMocks.init).toHaveBeenNthCalledWith(
+        2,
+        expect.objectContaining({
+          dsn: clientDsn,
+          sendDefaultPii: false,
+          beforeSend: redactSentryEvent,
+        })
+      );
+
+      const err = new Error("initialized request error");
+      captureRequestError(
+        err,
+        { path: "/api/test", method: "GET", headers: {} },
+        { routerKind: "App Router", routePath: "/api/test", routeType: "route" }
+      );
+      expect(sentryMocks.captureRequestError).toHaveBeenCalledTimes(1);
+    } finally {
+      resetSentryInitForTests();
+      vi.unstubAllEnvs();
+    }
   });
 });

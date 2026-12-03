@@ -6,6 +6,7 @@ import { generateAiQuestionsForBank } from "@/modules/question-bank/service";
 import { requireStaffSession } from "@/modules/identity-tenant/session-guard";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const AI_QBANK_RATE_LIMIT = {
   maxRequests: 10,

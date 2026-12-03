@@ -3,11 +3,15 @@ import { execFile } from "node:child_process";
 import path from "node:path";
 import { promisify } from "node:util";
 import type { ErrorEvent } from "@sentry/nextjs";
-import { inArray, sql } from "drizzle-orm";
+import { eq, inArray, sql } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyVersionedMigrations } from "../../scripts/run-migrations";
 import { POST as authPost } from "@/app/api/auth/[...all]/route";
+import {
+  GET as cronTenantDeletionsGet,
+  POST as cronTenantDeletionsPost,
+} from "@/app/api/internal/cron/tenant-deletions/route";
 import { POST as switchRolePost } from "@/app/api/v1/auth/switch-role/route";
 import { POST as classroomsPost } from "@/app/api/v1/classrooms/route";
 import { POST as publishExamPost } from "@/app/api/v1/exam-sessions/[id]/publish/route";
@@ -31,11 +35,13 @@ import {
   gameSessions,
   students,
   subscriptionPlans,
+  tenantMemberships,
   tenants,
 } from "@/db/schema";
 import { getDbSchemaName } from "@/db/schema/schema-base";
 import { seedSystemData } from "@/db/seeds/system-seed";
 import { resetAuthInstanceForTests } from "@/lib/auth";
+import { resetEnvCache } from "@/lib/env";
 import { logger } from "@/lib/logger";
 import { resetRateLimitStore } from "@/lib/rate-limit";
 import { redactSentryEvent } from "@/lib/sentry";
@@ -862,6 +868,208 @@ describe("TEST-005 #5 & OPS-004/OPS-007/SEC-007: M7 Hardening, Rate Limiting, Se
     } finally {
       await probeHandle.client.unsafe(`DROP SCHEMA IF EXISTS "${probeSchema}" CASCADE`);
       await probeHandle.close();
+    }
+  }, 60_000);
+
+  it("enforces fail-closed 503/401 on /api/internal/cron/tenant-deletions and executes due DELETION_PENDING tenant deletions while sparing active/unexpired tenants", async () => {
+    const previousCronSecret = process.env.CRON_SECRET;
+    const validCronSecret = `cron-secret-m7-${runSuffix}-at-least-32-characters-long`;
+    const migrationUrl = process.env.DATABASE_MIGRATION_URL?.trim();
+    expect(migrationUrl).toBeTruthy();
+
+    const expiredTenantId = generateUuidV7();
+    const unexpiredTenantId = generateUuidV7();
+    const activeTenantId = generateUuidV7();
+    const expiredOnlyUserId = generateUuidV7();
+    const expiredOnlyEmail = `cron-expired-${runSuffix}@test.lokaajar.id`;
+
+    createdTenantIds.push(expiredTenantId, unexpiredTenantId, activeTenantId);
+    createdUserEmails.push(expiredOnlyEmail);
+
+    const now = new Date();
+    const eightDaysAgo = new Date(now.getTime() - 8 * 24 * 60 * 60 * 1000);
+    const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
+    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    const sixDaysLater = new Date(now.getTime() + 6 * 24 * 60 * 60 * 1000);
+
+    const adminHandle = createMigrationDb(migrationUrl!);
+    try {
+      await adminHandle.db.insert(authUsers).values({
+        id: expiredOnlyUserId,
+        name: "Admin Expired Tenant",
+        email: expiredOnlyEmail,
+        email_verified: true,
+      });
+
+      await adminHandle.db.insert(tenants).values([
+        {
+          id: expiredTenantId,
+          name: `Sekolah Kedaluwarsa ${runSuffix}`,
+          institution_type: "SEKOLAH",
+          levels: ["SMP"],
+          status: "DELETION_PENDING",
+          deletion_requested_at: eightDaysAgo,
+          deletion_scheduled_for: oneHourAgo,
+          deletion_requested_by: expiredOnlyUserId,
+          deletion_reason: "Uji penghapusan cron otomatis",
+        },
+        {
+          id: unexpiredTenantId,
+          name: `Sekolah Belum Jatuh Tempo ${runSuffix}`,
+          institution_type: "SEKOLAH",
+          levels: ["SMA"],
+          status: "DELETION_PENDING",
+          deletion_requested_at: oneDayAgo,
+          deletion_scheduled_for: sixDaysLater,
+        },
+        {
+          id: activeTenantId,
+          name: `Sekolah Aktif ${runSuffix}`,
+          institution_type: "BIMBEL",
+          levels: ["SD"],
+          status: "ACTIVE",
+        },
+      ]);
+
+      await adminHandle.db.insert(tenantMemberships).values({
+        id: generateUuidV7(),
+        tenant_id: expiredTenantId,
+        user_id: expiredOnlyUserId,
+        roles: ["SCHOOL_ADMIN"],
+        is_active: true,
+      });
+    } finally {
+      await adminHandle.close();
+    }
+
+    try {
+      // 1. Fail-closed 503 when CRON_SECRET is missing or < 32 chars
+      process.env.CRON_SECRET = "";
+      resetEnvCache();
+
+      const missingSecretRes = await cronTenantDeletionsGet(
+        new Request("http://localhost:3000/api/internal/cron/tenant-deletions", {
+          method: "GET",
+          headers: { authorization: "Bearer anything" },
+        })
+      );
+      expect(missingSecretRes.status).toBe(503);
+      expect(missingSecretRes.headers.get("cache-control")).toBe("no-store");
+      expect(((await missingSecretRes.json()) as { error: { code: string } }).error.code).toBe(
+        "SERVICE_UNAVAILABLE"
+      );
+
+      process.env.CRON_SECRET = "too-short-cron-secret";
+      resetEnvCache();
+
+      const shortSecretRes = await cronTenantDeletionsPost(
+        new Request("http://localhost:3000/api/internal/cron/tenant-deletions", {
+          method: "POST",
+          headers: { authorization: "Bearer too-short-cron-secret" },
+        })
+      );
+      expect(shortSecretRes.status).toBe(503);
+      expect(shortSecretRes.headers.get("cache-control")).toBe("no-store");
+      expect(((await shortSecretRes.json()) as { error: { code: string } }).error.code).toBe(
+        "SERVICE_UNAVAILABLE"
+      );
+
+      // 2. 401 UNAUTHORIZED when CRON_SECRET is configured but Bearer header is missing/invalid
+      process.env.CRON_SECRET = validCronSecret;
+      resetEnvCache();
+
+      const noAuthRes = await cronTenantDeletionsPost(
+        new Request("http://localhost:3000/api/internal/cron/tenant-deletions", {
+          method: "POST",
+        })
+      );
+      expect(noAuthRes.status).toBe(401);
+      expect(noAuthRes.headers.get("cache-control")).toBe("no-store");
+      expect(((await noAuthRes.json()) as { error: { code: string } }).error.code).toBe(
+        "UNAUTHORIZED"
+      );
+
+      const wrongTokenRes = await cronTenantDeletionsGet(
+        new Request("http://localhost:3000/api/internal/cron/tenant-deletions", {
+          method: "GET",
+          headers: { authorization: "Bearer wrong-cron-secret-value-at-least-32-chars" },
+        })
+      );
+      expect(wrongTokenRes.status).toBe(401);
+      expect(((await wrongTokenRes.json()) as { error: { code: string } }).error.code).toBe(
+        "UNAUTHORIZED"
+      );
+
+      // 3. 200 OK executes ONLY expired DELETION_PENDING tenant while sparing active/unexpired tenants
+      const execRes = await cronTenantDeletionsPost(
+        new Request("http://localhost:3000/api/internal/cron/tenant-deletions", {
+          method: "POST",
+          headers: { authorization: `Bearer ${validCronSecret}` },
+        })
+      );
+      expect(execRes.status).toBe(200);
+      expect(execRes.headers.get("cache-control")).toBe("no-store");
+      const execBody = (await execRes.json()) as {
+        ok: boolean;
+        data: {
+          due_count: number;
+          executed_count: number;
+          executed_tenant_ids: string[];
+        };
+      };
+      expect(execBody.ok).toBe(true);
+      expect(execBody.data.due_count).toBeGreaterThanOrEqual(1);
+      expect(execBody.data.executed_count).toBe(execBody.data.executed_tenant_ids.length);
+      expect(execBody.data.executed_tenant_ids).toContain(expiredTenantId);
+      expect(execBody.data.executed_tenant_ids).not.toContain(unexpiredTenantId);
+      expect(execBody.data.executed_tenant_ids).not.toContain(activeTenantId);
+
+      // Verify DB state and GET handler idempotency
+      const verifyHandle = createMigrationDb(migrationUrl!);
+      try {
+        const remainingTenants = await verifyHandle.db
+          .select({ id: tenants.id, status: tenants.status })
+          .from(tenants)
+          .where(inArray(tenants.id, [expiredTenantId, unexpiredTenantId, activeTenantId]));
+        expect(remainingTenants).toHaveLength(2);
+        expect(remainingTenants.find((t) => t.id === expiredTenantId)).toBeUndefined();
+        expect(remainingTenants.find((t) => t.id === unexpiredTenantId)?.status).toBe(
+          "DELETION_PENDING"
+        );
+        expect(remainingTenants.find((t) => t.id === activeTenantId)?.status).toBe("ACTIVE");
+
+        const purgedUsers = await verifyHandle.db
+          .select({ id: authUsers.id })
+          .from(authUsers)
+          .where(eq(authUsers.id, expiredOnlyUserId));
+        expect(purgedUsers).toHaveLength(0);
+      } finally {
+        await verifyHandle.close();
+      }
+
+      const secondGetRes = await cronTenantDeletionsGet(
+        new Request("http://localhost:3000/api/internal/cron/tenant-deletions", {
+          method: "GET",
+          headers: { authorization: `Bearer ${validCronSecret}` },
+        })
+      );
+      expect(secondGetRes.status).toBe(200);
+      expect(secondGetRes.headers.get("cache-control")).toBe("no-store");
+      const secondGetBody = (await secondGetRes.json()) as {
+        ok: boolean;
+        data: { due_count: number; executed_count: number; executed_tenant_ids: string[] };
+      };
+      expect(secondGetBody.ok).toBe(true);
+      expect(secondGetBody.data.executed_tenant_ids).not.toContain(expiredTenantId);
+      expect(secondGetBody.data.executed_tenant_ids).not.toContain(unexpiredTenantId);
+      expect(secondGetBody.data.executed_tenant_ids).not.toContain(activeTenantId);
+    } finally {
+      if (previousCronSecret === undefined) {
+        delete process.env.CRON_SECRET;
+      } else {
+        process.env.CRON_SECRET = previousCronSecret;
+      }
+      resetEnvCache();
     }
   }, 60_000);
 });
