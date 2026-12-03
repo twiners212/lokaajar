@@ -466,7 +466,7 @@ export function GradebookWorkspace() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/nilai/presensi">
-            <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="sm" className="min-h-11 sm:min-h-9">
               <CalendarCheck className="h-4 w-4" aria-hidden="true" />
               <span>Buka Presensi Kelas</span>
             </Button>
@@ -476,6 +476,7 @@ export function GradebookWorkspace() {
             size="sm"
             disabled={!grid}
             onClick={() => setPullExamOpen(true)}
+            className="min-h-11 sm:min-h-9"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
             <span>Ambil dari Ujian Online</span>
@@ -484,6 +485,7 @@ export function GradebookWorkspace() {
             size="sm"
             disabled={!grid || grid.students.length === 0}
             onClick={() => setExportOpen(true)}
+            className="min-h-11 sm:min-h-9"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Ekspor Excel (e-Rapor)</span>
@@ -596,6 +598,7 @@ export function GradebookWorkspace() {
               setEditingColumn(null);
               setColumnDialogOpen(true);
             }}
+            className="min-h-11 sm:min-h-9"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Tambah Kolom</span>
@@ -608,6 +611,7 @@ export function GradebookWorkspace() {
                 size="sm"
                 onClick={() => setDraftCells({})}
                 disabled={batchSaveMutation.isPending}
+                className="min-h-11 sm:min-h-9"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
                 <span>Batal</span>
@@ -616,7 +620,7 @@ export function GradebookWorkspace() {
                 size="sm"
                 disabled={dirtyCount === 0 || hasInvalidDraft || batchSaveMutation.isPending}
                 onClick={() => batchSaveMutation.mutate(dirtySummary.entries)}
-                className="tabular-nums"
+                className="min-h-11 tabular-nums sm:min-h-9"
               >
                 <Save className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -708,6 +712,12 @@ export function GradebookWorkspace() {
           aria-label="Tabel buku nilai siswa"
           className="border-hairline bg-elevated overflow-hidden rounded-lg border"
         >
+          <div className="border-hairline bg-subtle/50 text-text-secondary flex items-center justify-between gap-2 border-b px-4 py-2 text-xs md:hidden">
+            <span>Geser grid nilai ke kanan untuk mengisi &amp; meninjau kolom nilai.</span>
+            <span aria-hidden="true" className="text-brand font-semibold whitespace-nowrap">
+              Geser →
+            </span>
+          </div>
           <div className="w-full overflow-x-auto">
             <table className="w-full border-collapse text-left">
               <thead>
@@ -720,7 +730,7 @@ export function GradebookWorkspace() {
                   </th>
                   <th
                     scope="col"
-                    className="bg-subtle text-text-primary sticky left-0 z-10 min-w-52 px-4 py-3 text-xs font-semibold"
+                    className="border-hairline bg-subtle text-text-primary sticky left-0 z-10 min-w-44 border-r px-4 py-3 text-xs font-semibold sm:min-w-52"
                   >
                     NIS &amp; Nama Siswa
                   </th>
@@ -748,17 +758,17 @@ export function GradebookWorkspace() {
                                   setEditingColumn(col);
                                   setColumnDialogOpen(true);
                                 }}
-                                className="text-text-secondary hover:bg-elevated hover:text-text-primary rounded p-1 transition-colors"
+                                className="text-text-secondary hover:bg-elevated hover:text-text-primary inline-flex min-h-11 min-w-11 items-center justify-center rounded transition-colors md:min-h-8 md:min-w-8"
                               >
-                                <Pencil className="h-3 w-3" aria-hidden="true" />
+                                <Pencil className="h-3.5 w-3.5 md:h-3 md:w-3" aria-hidden="true" />
                               </button>
                               <button
                                 type="button"
                                 aria-label={`Hapus kolom ${col.title}`}
                                 onClick={() => setDeletingColumn(col)}
-                                className="text-text-secondary hover:bg-danger-bg hover:text-danger-fg rounded p-1 transition-colors"
+                                className="text-text-secondary hover:bg-danger-bg hover:text-danger-fg inline-flex min-h-11 min-w-11 items-center justify-center rounded transition-colors md:min-h-8 md:min-w-8"
                               >
-                                <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                <Trash2 className="h-3.5 w-3.5 md:h-3 md:w-3" aria-hidden="true" />
                               </button>
                             </div>
                           </div>
@@ -827,7 +837,7 @@ export function GradebookWorkspace() {
                       <td className="text-text-secondary px-3 py-2.5 text-center text-xs font-medium tabular-nums">
                         {idx + 1}
                       </td>
-                      <td className="bg-elevated sticky left-0 z-10 px-4 py-2.5 whitespace-nowrap">
+                      <td className="border-hairline bg-elevated sticky left-0 z-10 border-r px-4 py-2.5 whitespace-nowrap">
                         <div className="flex items-baseline gap-1.5">
                           <span className="text-text-primary text-sm font-semibold">
                             {stu.full_name}
@@ -932,7 +942,7 @@ export function GradebookWorkspace() {
               <tfoot>
                 <tr className="border-hairline bg-subtle divide-hairline divide-x border-t">
                   <td className="px-3 py-3" />
-                  <td className="bg-subtle text-text-primary sticky left-0 z-10 px-4 py-3 text-xs font-semibold">
+                  <td className="border-hairline bg-subtle text-text-primary sticky left-0 z-10 border-r px-4 py-3 text-xs font-semibold">
                     Rata-Rata Kelas
                   </td>
                   {grid.columns.map((col) => (

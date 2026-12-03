@@ -253,6 +253,9 @@ export function CurriculumEditorWorkspace() {
   const canSwitchToTeacher = context.user.available_roles.includes("TEACHER");
 
   const [selectedDocId, setSelectedDocId] = React.useState<string | null>(initialDocIdParam);
+  const [mobilePanel, setMobilePanel] = React.useState<"form" | "editor">(
+    initialDocIdParam ? "editor" : "form"
+  );
   const [contentState, setContentState] = React.useState<CurriculumContentJson>(() =>
     createEmptyCurriculumContent("RPM")
   );
@@ -268,6 +271,7 @@ export function CurriculumEditorWorkspace() {
   React.useEffect(() => {
     if (initialDocIdParam && initialDocIdParam !== selectedDocId) {
       setSelectedDocId(initialDocIdParam);
+      setMobilePanel("editor");
     }
   }, [initialDocIdParam, selectedDocId]);
 
@@ -377,6 +381,7 @@ export function CurriculumEditorWorkspace() {
     });
     setContentState(normalizeContentJsonForEditing(activeDoc.content_json));
     setIdempotencyKey(crypto.randomUUID());
+    setMobilePanel("editor");
   }, [activeDoc, form]);
 
   const selectedSubject = React.useMemo(
@@ -452,6 +457,7 @@ export function CurriculumEditorWorkspace() {
   const startNewDocument = (nextType: CurriculumDocType = "RPM") => {
     hydratedDocIdRef.current = null;
     setSelectedDocId(null);
+    setMobilePanel("form");
     setStatusNotice(null);
     setIdempotencyKey(crypto.randomUUID());
     const defaultSubjectId = subjects[0]?.id ?? "";
@@ -485,6 +491,7 @@ export function CurriculumEditorWorkspace() {
     setStatusNotice(null);
     hydratedDocIdRef.current = null;
     setSelectedDocId(docId);
+    setMobilePanel("editor");
     router.replace(`/kurikulum/dokumen?docId=${docId}`);
   };
 
@@ -558,6 +565,7 @@ export function CurriculumEditorWorkspace() {
         tone: "success",
         text: `Draf ${DOC_TYPE_SHORT_LABELS[watchedDocType]} berhasil dibuat (${result.ai_units_consumed} unit AI · sisa ${result.remaining_ai_units} unit). Harap tinjau sebelum digunakan.${scrubNote}`,
       });
+      setMobilePanel("editor");
       router.refresh();
     },
     onError: async (err) => {
@@ -1043,10 +1051,48 @@ export function CurriculumEditorWorkspace() {
         </div>
       )}
 
+      {/* Segmented Mobile Toggle (<lg) */}
+      <div
+        role="tablist"
+        aria-label="Panel editor kurikulum"
+        className="border-hairline bg-subtle grid grid-cols-2 gap-1 rounded-lg border p-1 lg:hidden"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePanel === "form"}
+          onClick={() => setMobilePanel("form")}
+          className={`min-h-11 rounded-md px-3 text-xs font-semibold transition-colors duration-150 ${
+            mobilePanel === "form"
+              ? "border-hairline bg-elevated text-brand border"
+              : "text-text-secondary hover:text-text-primary"
+          }`}
+        >
+          Form Pengaturan
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobilePanel === "editor"}
+          onClick={() => setMobilePanel("editor")}
+          className={`min-h-11 rounded-md px-3 text-xs font-semibold transition-colors duration-150 ${
+            mobilePanel === "editor"
+              ? "border-hairline bg-elevated text-brand border"
+              : "text-text-secondary hover:text-text-primary"
+          }`}
+        >
+          Editor Dokumen
+        </button>
+      </div>
+
       {/* Split-View Workspace (Left 38% Guided Form | Right 62% Structured Editor) */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[38fr_62fr]">
         {/* Left Panel: Parameter Kurikulum 13/2025 */}
-        <aside className="border-hairline bg-elevated flex flex-col overflow-hidden rounded-lg border">
+        <aside
+          className={`border-hairline bg-elevated flex-col overflow-hidden rounded-lg border ${
+            mobilePanel === "form" ? "flex" : "hidden lg:flex"
+          }`}
+        >
           <div className="border-hairline border-b px-5 py-4">
             <h2 className="text-text-primary text-base font-semibold">
               Parameter Kurikulum 13/2025
@@ -1444,28 +1490,30 @@ export function CurriculumEditorWorkspace() {
         </aside>
 
         {/* Right Panel: Structured Document Editor */}
-        <CurriculumContentEditor
-          docType={watchedDocType}
-          content={contentState}
-          onChange={setContentState}
-          readOnly={!canEditDoc}
-          isGeneratingAi={generateAiMutation.isPending}
-          jpPerWeek={Number(watchedJpPerWeek) || 1}
-          effectiveWeeks={Number(watchedWeeks) || 1}
-          totalJp={deterministicTotalJp}
-          schoolName={activeDocQuery.data?.school.school_name ?? context.tenant.name}
-          academicYearLabel={
-            activeDoc?.academic_year_label ?? context.academic_year?.label ?? "2026/2027"
-          }
-          isAiDraft={activeDoc?.is_ai_draft ?? false}
-          reviewedByTeacher={activeDoc?.reviewed_by_teacher ?? false}
-          hasExistingDoc={Boolean(selectedDocId && activeDoc)}
-          isMarkingReviewed={markReviewedMutation.isPending}
-          onMarkReviewed={() => markReviewedMutation.mutate()}
-          parentDoc={activeDoc?.parent_doc}
-          childDocs={activeDoc?.child_docs}
-          onSelectLinkedDoc={selectExistingDocument}
-        />
+        <div className={mobilePanel === "editor" ? "block min-w-0" : "hidden min-w-0 lg:block"}>
+          <CurriculumContentEditor
+            docType={watchedDocType}
+            content={contentState}
+            onChange={setContentState}
+            readOnly={!canEditDoc}
+            isGeneratingAi={generateAiMutation.isPending}
+            jpPerWeek={Number(watchedJpPerWeek) || 1}
+            effectiveWeeks={Number(watchedWeeks) || 1}
+            totalJp={deterministicTotalJp}
+            schoolName={activeDocQuery.data?.school.school_name ?? context.tenant.name}
+            academicYearLabel={
+              activeDoc?.academic_year_label ?? context.academic_year?.label ?? "2026/2027"
+            }
+            isAiDraft={activeDoc?.is_ai_draft ?? false}
+            reviewedByTeacher={activeDoc?.reviewed_by_teacher ?? false}
+            hasExistingDoc={Boolean(selectedDocId && activeDoc)}
+            isMarkingReviewed={markReviewedMutation.isPending}
+            onMarkReviewed={() => markReviewedMutation.mutate()}
+            parentDoc={activeDoc?.parent_doc}
+            childDocs={activeDoc?.child_docs}
+            onSelectLinkedDoc={selectExistingDocument}
+          />
+        </div>
       </div>
 
       {/* Delete Confirmation Dialog */}

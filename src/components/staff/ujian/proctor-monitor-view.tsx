@@ -645,6 +645,7 @@ export function ProctorMonitorView({ sessionId }: ProctorMonitorViewProps) {
                       disabled={unlockMutation.isPending}
                       onClick={() => unlockMutation.mutate(participant)}
                       data-testid={`unlock-btn-${participant.student_id}`}
+                      className="min-h-11 sm:min-h-9"
                     >
                       <LockOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Buka Kunci</span>
@@ -658,6 +659,7 @@ export function ProctorMonitorView({ sessionId }: ProctorMonitorViewProps) {
                         setActionNote("");
                         setConfirmAction({ kind: "force-submit", participant });
                       }}
+                      className="min-h-11 sm:min-h-9"
                     >
                       <Send className="text-danger h-3.5 w-3.5" aria-hidden="true" />
                       <span>Kumpulkan Paksa</span>
@@ -671,6 +673,7 @@ export function ProctorMonitorView({ sessionId }: ProctorMonitorViewProps) {
                         setActionNote("");
                         setConfirmAction({ kind: "reset-device", participant });
                       }}
+                      className="min-h-11 sm:min-h-9"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Reset Perangkat</span>
@@ -686,6 +689,7 @@ export function ProctorMonitorView({ sessionId }: ProctorMonitorViewProps) {
                         setExtraFormError(null);
                         setExtraTimeTarget(participant);
                       }}
+                      className="min-h-11 sm:min-h-9"
                     >
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>+ Tambah Waktu Darurat</span>
@@ -760,7 +764,172 @@ export function ProctorMonitorView({ sessionId }: ProctorMonitorViewProps) {
             </div>
           </div>
 
-          <div className="w-full overflow-x-auto">
+          {/* Mobile Stacked Participant Cards (<md) */}
+          <div className="divide-hairline flex flex-col divide-y md:hidden">
+            {filteredParticipants.length === 0 ? (
+              <div className="text-text-secondary px-4 py-10 text-center text-sm">
+                Tidak ada peserta pada filter yang dipilih.
+              </div>
+            ) : (
+              filteredParticipants.map((p) => {
+                const isLocked = p.monitor_state === "locked" || p.attempt_status === "LOCKED";
+                const canAttemptActions =
+                  Boolean(p.attempt_id) &&
+                  p.attempt_status !== "SUBMITTED" &&
+                  p.attempt_status !== "ABSENT" &&
+                  p.attempt_status !== "NOT_STARTED";
+                const canMarkAbsent = p.attempt_status === "NOT_STARTED" || p.attempt_id === null;
+
+                return (
+                  <article
+                    key={p.student_id}
+                    data-testid={`mobile-participant-card-${p.student_id}`}
+                    className={cn(
+                      "flex flex-col gap-3 p-4 transition-colors duration-150",
+                      isLocked && "bg-danger-bg/35"
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-text-primary truncate text-sm font-semibold">
+                          {p.full_name}
+                        </p>
+                        {p.extra_time_seconds > 0 && (
+                          <p className="text-info-fg text-xs font-medium tabular-nums">
+                            +{p.extra_time_seconds} dtk tambahan waktu
+                          </p>
+                        )}
+                      </div>
+                      <Badge
+                        variant={getParticipantBadgeVariant(p.monitor_state)}
+                        className="shrink-0"
+                      >
+                        {renderStateIcon(p.monitor_state)}
+                        <span>{MONITOR_STATE_LABELS[p.monitor_state]}</span>
+                      </Badge>
+                    </div>
+
+                    <div className="border-hairline bg-subtle/40 grid grid-cols-3 gap-2 rounded-md border px-3 py-2 text-xs tabular-nums">
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-text-secondary text-[11px]">Pelanggaran</span>
+                        <span
+                          className={cn(
+                            "font-medium",
+                            p.strike_count >= session.max_strikes
+                              ? "text-danger-fg font-semibold"
+                              : p.strike_count > 0
+                                ? "text-warning-fg"
+                                : "text-text-primary"
+                          )}
+                        >
+                          {p.strike_count}x · {p.total_away_seconds} dtk
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-text-secondary text-[11px]">Detak Terakhir</span>
+                        <span className="text-text-primary font-medium">
+                          {formatTimeHms(p.last_heartbeat_at)}
+                        </span>
+                      </div>
+                      <div className="flex flex-col gap-0.5">
+                        <span className="text-text-secondary text-[11px]">
+                          {p.attempt_status === "SUBMITTED" ? "Kumpul" : "Batas Waktu"}
+                        </span>
+                        <span className="text-text-primary font-medium">
+                          {p.attempt_status === "SUBMITTED"
+                            ? formatTimeHms(p.submitted_at)
+                            : formatTimeHms(p.server_ends_at)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {isLocked && p.attempt_id && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={unlockMutation.isPending}
+                          onClick={() => unlockMutation.mutate(p)}
+                          className="min-h-11"
+                        >
+                          <LockOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Buka Kunci</span>
+                        </Button>
+                      )}
+
+                      {canAttemptActions && (
+                        <>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              setActionNote("");
+                              setConfirmAction({ kind: "force-submit", participant: p });
+                            }}
+                            className="min-h-11"
+                          >
+                            <span>Kumpulkan Paksa</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => {
+                              setActionNote("");
+                              setConfirmAction({ kind: "reset-device", participant: p });
+                            }}
+                            className="min-h-11"
+                          >
+                            <span>Reset Perangkat</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => {
+                              setExtraSeconds(300);
+                              setExtraNote("");
+                              setExtraFormError(null);
+                              setExtraTimeTarget(p);
+                            }}
+                            className="min-h-11"
+                          >
+                            <span>+ Tambah Waktu Darurat</span>
+                          </Button>
+                        </>
+                      )}
+
+                      {canMarkAbsent && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => {
+                            setActionNote("");
+                            setConfirmAction({ kind: "mark-absent", participant: p });
+                          }}
+                          className="min-h-11"
+                        >
+                          <UserX className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Tandai Tidak Hadir</span>
+                        </Button>
+                      )}
+
+                      {p.attempt_status === "SUBMITTED" && (
+                        <span className="text-success text-xs font-medium">Sudah Dikumpulkan</span>
+                      )}
+                      {p.attempt_status === "ABSENT" && (
+                        <span className="text-text-secondary text-xs font-medium">Tidak Hadir</span>
+                      )}
+                    </div>
+                  </article>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden w-full overflow-x-auto md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="bg-subtle border-hairline border-b">

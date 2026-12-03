@@ -487,7 +487,7 @@ export function BankSoalWorkspace() {
             variant="secondary"
             disabled={!canMutateBank}
             onClick={() => setImportOpen(true)}
-            className="gap-2"
+            className="min-h-11 gap-2 sm:min-h-10"
           >
             <FileUp className="text-text-secondary h-4 w-4" aria-hidden="true" />
             <span>Impor Word / Excel</span>
@@ -501,7 +501,7 @@ export function BankSoalWorkspace() {
             variant="outline"
             disabled={!canMutateBank}
             onClick={() => setAiDialogOpen(true)}
-            className="border-brand text-brand hover:bg-brand-tint gap-2 tabular-nums"
+            className="border-brand text-brand hover:bg-brand-tint min-h-11 gap-2 tabular-nums sm:min-h-10"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             <span>Buat dengan AI (1 unit / 20 soal)</span>
@@ -511,6 +511,7 @@ export function BankSoalWorkspace() {
             type="button"
             disabled={!canMutateBank}
             onClick={() => setQuestionDialog({ mode: "create" })}
+            className="min-h-11 sm:min-h-10"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Buat Soal Manual</span>
@@ -606,6 +607,7 @@ export function BankSoalWorkspace() {
                   variant="secondary"
                   disabled={subjects.length === 0}
                   onClick={() => setBankDialog({ mode: "create" })}
+                  className="min-h-11 sm:min-h-10"
                 >
                   <FolderPlus className="h-4 w-4" aria-hidden="true" />
                   <span>Bank Soal Baru</span>
@@ -621,6 +623,7 @@ export function BankSoalWorkspace() {
                     aria-label="Sunting info bank soal"
                     title="Sunting info bank soal"
                     onClick={() => setBankDialog({ mode: "edit", bank: activeBank })}
+                    className="min-h-11 min-w-11 sm:min-h-10 sm:min-w-10"
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -631,6 +634,7 @@ export function BankSoalWorkspace() {
                     aria-label="Hapus bank soal"
                     title="Hapus bank soal"
                     onClick={() => setDeleteBankTarget(activeBank)}
+                    className="min-h-11 min-w-11 sm:min-h-10 sm:min-w-10"
                   >
                     <Trash2 className="text-danger-fg h-4 w-4" aria-hidden="true" />
                   </Button>
@@ -854,9 +858,142 @@ export function BankSoalWorkspace() {
             </section>
           )}
 
-          {/* Dense Data Table */}
+          {/* Mobile Stacked Action Cards (<md) */}
+          <div className="flex flex-col gap-3 md:hidden">
+            {questionsQuery.isLoading ? (
+              <div className="border-hairline bg-elevated text-text-secondary rounded-lg border p-6 text-center text-sm">
+                Memuat daftar butir soal...
+              </div>
+            ) : questionsQuery.isError ? (
+              <div className="border-hairline bg-elevated text-danger-fg rounded-lg border p-6 text-center text-sm">
+                {questionsQuery.error instanceof ApiClientError
+                  ? questionsQuery.error.message
+                  : "Gagal memuat daftar soal."}
+              </div>
+            ) : questionRows.length === 0 ? (
+              <div className="border-hairline bg-elevated text-text-secondary rounded-lg border p-6 text-center">
+                <p className="text-text-primary text-sm font-semibold">
+                  Belum ada butir soal pada tampilan ini
+                </p>
+                <p className="mt-1 text-xs">
+                  Tambahkan soal secara manual, impor file Excel/Word (0 kuota AI), atau buat draf
+                  soal dengan AI.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="border-hairline bg-elevated flex items-center justify-between gap-2 rounded-lg border px-3 py-1">
+                  <label className="text-text-primary inline-flex min-h-11 cursor-pointer items-center gap-2.5 px-1 text-xs font-semibold">
+                    <Checkbox
+                      aria-label="Pilih semua soal di halaman ini"
+                      checked={allVisibleSelected}
+                      indeterminate={someVisibleSelected}
+                      onChange={(e) => toggleSelectAll(e.target.checked)}
+                    />
+                    <span>Pilih Semua ({questionRows.length})</span>
+                  </label>
+                  <span className="text-text-secondary text-xs tabular-nums">
+                    {rangeStart}–{rangeEnd} dari {totalQuestions}
+                  </span>
+                </div>
+
+                {questionRows.map((question) => {
+                  const isSelected = selectedIds.has(question.id);
+                  const safeStem = stripHtmlToText(question.stem_html);
+                  const structureHint = describeQuestionStructure(question);
+
+                  return (
+                    <article
+                      key={question.id}
+                      className={`border-hairline bg-elevated flex flex-col gap-3 rounded-lg border p-4 transition-colors duration-150 ${
+                        isSelected ? "border-brand/60 bg-brand-tint/40" : ""
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        <label className="hover:bg-subtle inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md">
+                          <Checkbox
+                            aria-label={`Pilih soal: ${safeStem.slice(0, 40)}`}
+                            checked={isSelected}
+                            onChange={(e) => toggleSelectRow(question.id, e.target.checked)}
+                          />
+                        </label>
+                        <div className="min-w-0 flex-1 pt-1">
+                          <p className="text-text-primary line-clamp-2 text-[14px] leading-5 font-medium">
+                            {safeStem}
+                          </p>
+                          <p className="text-text-secondary mt-1 text-[11px]">{structureHint}</p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                        <Badge variant="outline">
+                          {QUESTION_TYPE_LABELS[question.question_type]}
+                        </Badge>
+                        <Badge variant={getDifficultyBadgeVariant(question.difficulty_label)}>
+                          {DIFFICULTY_LABELS_ID[question.difficulty_label]}
+                        </Badge>
+                        <Badge variant="outline" className="tabular-nums">
+                          Bobot {question.weight}
+                        </Badge>
+                        <Badge variant={getSourceBadgeVariant(question.source)}>
+                          {question.source === "AI_DRAFT" && (
+                            <Sparkles className="h-3 w-3" aria-hidden="true" />
+                          )}
+                          <span>{QUESTION_SOURCE_LABELS[question.source]}</span>
+                        </Badge>
+                        {question.media_signed_url && (
+                          <span className="border-hairline bg-subtle text-text-secondary inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px]">
+                            <ImageIcon className="h-3 w-3" aria-hidden="true" />
+                            <span>Gambar</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="border-hairline flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                        <span className="text-text-secondary text-xs">
+                          Topik: <strong className="text-text-primary">{question.topic_tag}</strong>
+                          {activeBank ? ` · Fase ${activeBank.grade_phase}` : ""}
+                        </span>
+
+                        {canMutateBank ? (
+                          <div className="flex w-full items-center gap-2 sm:w-auto">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              aria-label={`Sunting soal: ${safeStem.slice(0, 30)}`}
+                              onClick={() => setQuestionDialog({ mode: "edit", question })}
+                              className="min-h-11 flex-1 gap-1.5 px-3 sm:flex-initial"
+                            >
+                              <Pencil className="text-text-secondary h-4 w-4" aria-hidden="true" />
+                              <span>Sunting</span>
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              aria-label={`Hapus soal: ${safeStem.slice(0, 30)}`}
+                              onClick={() => setDeleteQuestionTarget(question)}
+                              className="text-danger-fg hover:bg-danger-bg min-h-11 flex-1 gap-1.5 px-3 sm:flex-initial"
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              <span>Hapus</span>
+                            </Button>
+                          </div>
+                        ) : (
+                          <span className="text-text-secondary text-xs">Baca saja</span>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </>
+            )}
+          </div>
+
+          {/* Dense Data Table (Desktop md+) + Shared Pagination Footer */}
           <div className="border-hairline bg-elevated overflow-hidden rounded-lg border">
-            <div className="w-full overflow-x-auto">
+            <div className="hidden w-full overflow-x-auto md:block">
               <Table className="rounded-none border-0">
                 <TableHeader>
                   <TableRow>
@@ -1023,6 +1160,7 @@ export function BankSoalWorkspace() {
                   size="sm"
                   disabled={pageIndex === 0}
                   onClick={handlePrevPage}
+                  className="min-h-11 md:min-h-9"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   <span>Sebelumnya</span>
@@ -1036,6 +1174,7 @@ export function BankSoalWorkspace() {
                   size="sm"
                   disabled={!pagination?.next_cursor}
                   onClick={handleNextPage}
+                  className="min-h-11 md:min-h-9"
                 >
                   <span>Berikutnya</span>
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />

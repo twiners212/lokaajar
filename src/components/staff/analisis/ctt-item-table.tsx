@@ -58,7 +58,7 @@ export function CttItemTable({ items, sampleSizeN }: CttItemTableProps) {
           aria-label="Filter rekomendasi butir soal"
           value={recommendationFilter}
           onChange={(e) => setRecommendationFilter(e.target.value)}
-          className="w-56"
+          className="min-h-11 w-full sm:min-h-10 sm:w-56"
         >
           <option value="ALL">Semua Rekomendasi ({items.length})</option>
           <option value="REUSE">
@@ -80,12 +80,22 @@ export function CttItemTable({ items, sampleSizeN }: CttItemTableProps) {
             : "Tidak ada butir soal yang sesuai dengan filter rekomendasi."}
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <>
+          <div className="border-hairline bg-subtle/50 text-text-secondary flex items-center justify-between gap-2 border-b px-4 py-2 text-xs md:hidden">
+            <span>Geser tabel ke kanan untuk melihat P, D, sebaran opsi, &amp; rekomendasi.</span>
+            <span aria-hidden="true" className="text-brand font-semibold whitespace-nowrap">
+              Geser →
+            </span>
+          </div>
           <Table className="rounded-none border-x-0 border-b-0">
             <TableHeader>
               <TableRow>
-                <TableHead className="w-16">No</TableHead>
-                <TableHead>Topik &amp; Tipe</TableHead>
+                <TableHead className="border-hairline bg-subtle sticky left-0 z-10 w-12 max-w-12 min-w-12 border-r px-2 text-center">
+                  No
+                </TableHead>
+                <TableHead className="border-hairline bg-subtle sticky left-12 z-10 max-w-[190px] min-w-[148px] border-r sm:max-w-none">
+                  Topik &amp; Tipe
+                </TableHead>
                 <TableHead className="whitespace-nowrap">Tingkat Kesukaran (P)</TableHead>
                 <TableHead className="whitespace-nowrap">Daya Beda (D)</TableHead>
                 <TableHead>Sebaran Opsi / Pengecoh</TableHead>
@@ -114,11 +124,11 @@ export function CttItemTable({ items, sampleSizeN }: CttItemTableProps) {
                     key={item.session_question_id}
                     data-testid={`ctt-item-row-${item.order_index}`}
                   >
-                    <TableCell className="font-semibold tabular-nums">
+                    <TableCell className="border-hairline bg-elevated sticky left-0 z-10 w-12 max-w-12 min-w-12 border-r px-2 text-center font-semibold tabular-nums">
                       {String(item.order_index).padStart(2, "0")}
                     </TableCell>
 
-                    <TableCell>
+                    <TableCell className="border-hairline bg-elevated sticky left-12 z-10 max-w-[190px] min-w-[148px] border-r sm:max-w-none">
                       <div className="flex flex-col gap-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-text-primary font-semibold">{item.topic_tag}</span>
@@ -210,7 +220,7 @@ export function CttItemTable({ items, sampleSizeN }: CttItemTableProps) {
               })}
             </TableBody>
           </Table>
-        </div>
+        </>
       )}
 
       {/* Legend Footer */}

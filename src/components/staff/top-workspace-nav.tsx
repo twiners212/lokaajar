@@ -4,7 +4,17 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, Home, LogOut, Search, Settings, Sparkles } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Home,
+  LogOut,
+  Menu,
+  Search,
+  Settings,
+  Sparkles,
+  X,
+} from "lucide-react";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -90,8 +100,24 @@ export function TopWorkspaceNav({
   const queryClient = useQueryClient();
   const [roleError, setRoleError] = React.useState<string | null>(null);
   const [signingOut, setSigningOut] = React.useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = React.useState(false);
 
   const activePilarParam = searchParams.get("pilar");
+
+  React.useEffect(() => {
+    setMobileDrawerOpen(false);
+  }, [pathname, activePilarParam]);
+
+  React.useEffect(() => {
+    if (!mobileDrawerOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileDrawerOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileDrawerOpen]);
 
   const switchRoleMutation = useMutation({
     mutationFn: async (role: StaffRole) => {
@@ -159,11 +185,11 @@ export function TopWorkspaceNav({
     context.user.available_roles.includes("SCHOOL_ADMIN");
 
   return (
-    <header className="border-hairline bg-elevated sticky top-0 z-30 h-14 border-b">
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="border-hairline bg-elevated sticky top-0 z-30 border-b">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
         {/* Left: LokaAjar logo + active school name */}
         <div className="flex min-w-0 items-center gap-3">
-          <Link href="/beranda" className="flex shrink-0 items-center gap-2">
+          <Link href="/beranda" className="flex min-h-11 shrink-0 items-center gap-2 lg:min-h-0">
             <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
               <rect width="28" height="28" rx="6" fill="#1E40AF" />
               <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF" />
@@ -207,7 +233,7 @@ export function TopWorkspaceNav({
         </nav>
 
         {/* Right utility cluster */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={onOpenCommandPalette}
@@ -222,7 +248,7 @@ export function TopWorkspaceNav({
 
           <Badge
             variant="brand"
-            className="border-hairline border px-2.5 py-1 text-xs font-medium whitespace-nowrap tabular-nums"
+            className="border-hairline border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap tabular-nums sm:px-2.5 sm:py-1 sm:text-xs"
             title="Sisa kuota AI bulan aktif"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -231,11 +257,11 @@ export function TopWorkspaceNav({
             </span>
           </Badge>
 
-          {/* Working Role Switcher */}
+          {/* Working Role Switcher (desktop lg+; below lg lives inside mobile drawer) */}
           <DropdownMenu>
             <DropdownMenuTrigger
               disabled={switchRoleMutation.isPending}
-              className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex h-9 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-100 disabled:opacity-60"
+              className="border-hairline bg-elevated text-text-primary hover:bg-subtle hidden h-9 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium whitespace-nowrap transition-colors duration-100 disabled:opacity-60 lg:inline-flex"
             >
               <span>
                 Peran:{" "}
@@ -278,11 +304,11 @@ export function TopWorkspaceNav({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <ThemeToggle />
+          <ThemeToggle className="h-11 w-11 lg:h-9 lg:w-9" />
 
           {/* Profile / Settings Menu */}
           <DropdownMenu>
-            <DropdownMenuTrigger className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex h-9 w-9 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-100">
+            <DropdownMenuTrigger className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex h-11 w-11 items-center justify-center rounded-full text-xs font-semibold transition-colors duration-100 lg:h-9 lg:w-9">
               <span className="sr-only">Menu profil {context.user.name} (</span>
               <span>{getUserInitials(context.user.name)}</span>
               <span className="sr-only">)</span>
@@ -337,6 +363,133 @@ export function TopWorkspaceNav({
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {/* Hamburger Drawer Toggle (<lg) */}
+          <button
+            type="button"
+            onClick={() => setMobileDrawerOpen((prev) => !prev)}
+            aria-expanded={mobileDrawerOpen}
+            aria-controls="staff-mobile-drawer"
+            aria-label={mobileDrawerOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border transition-colors duration-150 lg:hidden"
+          >
+            {mobileDrawerOpen ? (
+              <X className="h-5 w-5" aria-hidden="true" />
+            ) : (
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Slide-down Mobile Navigation Drawer (<lg) */}
+      <div
+        id="staff-mobile-drawer"
+        aria-hidden={!mobileDrawerOpen}
+        className={cn(
+          "bg-elevated grid transition-[grid-template-rows,opacity,visibility] duration-200 ease-out lg:hidden",
+          mobileDrawerOpen
+            ? "border-hairline visible grid-rows-[1fr] border-t opacity-100"
+            : "pointer-events-none invisible grid-rows-[0fr] opacity-0"
+        )}
+      >
+        <div className="overflow-hidden">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-4 sm:px-6">
+            {/* School Name & Active Role */}
+            <div className="border-hairline bg-subtle/60 flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2.5">
+              <div className="min-w-0">
+                <p className="text-text-secondary text-[11px] font-medium">Sekolah Aktif</p>
+                <p className="text-text-primary truncate text-sm font-semibold">
+                  {context.tenant.name}
+                </p>
+              </div>
+              <Badge variant="brand" className="shrink-0">
+                {ROLE_FULL_LABELS[context.user.active_role]}
+              </Badge>
+            </div>
+
+            {/* Quick Search Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileDrawerOpen(false);
+                onOpenCommandPalette();
+              }}
+              className="border-hairline bg-subtle text-text-primary hover:border-brand/60 flex min-h-11 w-full items-center justify-between gap-2 rounded-md border px-3.5 text-sm font-medium transition-colors duration-150"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Search className="text-text-secondary h-4 w-4" aria-hidden="true" />
+                <span>Pencarian Cepat Dokumen &amp; Menu</span>
+              </span>
+              <kbd className="border-hairline bg-elevated text-text-secondary rounded border px-1.5 py-0.5 text-[11px] font-medium">
+                Ctrl+K
+              </kbd>
+            </button>
+
+            {/* 4 Workspace Pillar Links */}
+            <nav aria-label="Navigasi Pilar Mobile" className="flex flex-col gap-1">
+              {PILLAR_ITEMS.map((pillar) => {
+                const isActive =
+                  pillar.matchPrefixes.some((prefix) => pathname.startsWith(prefix)) ||
+                  (pathname === "/beranda" && pillar.pilarParam === activePilarParam);
+                return (
+                  <Link
+                    key={pillar.id}
+                    href={pillar.href}
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={() => setMobileDrawerOpen(false)}
+                    className={cn(
+                      "flex min-h-11 items-center rounded-md border px-3.5 text-sm transition-colors duration-150",
+                      isActive
+                        ? "border-brand/30 bg-brand-tint text-brand font-semibold"
+                        : "text-text-primary hover:bg-subtle border-transparent font-medium"
+                    )}
+                  >
+                    {pillar.label}
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Inline Role Switcher Buttons */}
+            <div className="border-hairline flex flex-col gap-2 border-t pt-3">
+              <span className="text-text-secondary text-xs font-semibold">
+                Ganti Peran Sesi Aktif
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {context.user.available_roles.map((role) => {
+                  const isCurrent = role === context.user.active_role;
+                  return (
+                    <button
+                      key={role}
+                      type="button"
+                      aria-pressed={isCurrent}
+                      disabled={switchRoleMutation.isPending}
+                      onClick={() => {
+                        if (!isCurrent) {
+                          switchRoleMutation.mutate(role);
+                        }
+                      }}
+                      className={cn(
+                        "inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors duration-150 disabled:opacity-60",
+                        isCurrent
+                          ? "border-brand bg-brand-tint text-brand"
+                          : "border-hairline bg-elevated text-text-primary hover:bg-subtle"
+                      )}
+                    >
+                      {isCurrent && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                      <span>{ROLE_FULL_LABELS[role]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {roleError && (
+                <div className="text-danger-fg text-xs" role="alert">
+                  {roleError}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </header>
