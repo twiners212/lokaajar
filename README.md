@@ -14,9 +14,14 @@
 | :--------------------------------------------------------------------: | :------------------------------------------------------------------------------------------: |
 | ![LokaAjar desktop landing page](docs/screenshots/desktop-landing.png) | ![LokaAjar staff sign-in and school registration](docs/screenshots/desktop-staff-signin.png) |
 
-|                                         Mobile Student Exam Gate (`/masuk-ujian`)                                          | Live Deployment Highlights                                                                                                                                                                                                                                                                                                                                               |
-| :------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/screenshots/mobile-student-exam-entry.png" width="220" alt="Mobile zero-install student exam entry gate" /> | **Production URL:** [lokaajar.vercel.app](https://lokaajar.vercel.app)<br>**Student Access:** Session code + PIN (`/masuk-ujian`), `IndexedDB` auto-save & 3-strike lock.<br>**Staff Onboarding:** 1-email multi-role account (`Admin`, `Guru`, `Pengawas`) via `/daftar`.<br>**Demo Billing:** Simulated school checkout enabled (`ALLOW_PORTFOLIO_DEMO_BILLING=true`). |
+|                                      Mobile Landing (`/` — `375×812`)                                       |                                   Mobile Student Exam Gate (`/masuk-ujian` — `375×812`)                                    |
+| :---------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/mobile-landing.png" width="220" alt="LokaAjar responsive mobile landing page" /> | <img src="docs/screenshots/mobile-student-exam-entry.png" width="220" alt="Mobile zero-install student exam entry gate" /> |
+
+- **Production URL:** [https://lokaajar.vercel.app](https://lokaajar.vercel.app) (with dynamic `1200×630` `next/og` social card at `/opengraph-image`)
+- **Student Access:** Session code + PIN (`/masuk-ujian`), `IndexedDB` auto-save & 3-strike lock (zero GSAP in `(student)`).
+- **Staff Onboarding:** 1-email multi-role account (`Admin`, `Guru`, `Pengawas`) via `/daftar` with mobile drawer (`<lg`), `SCR-04` split-view panel toggle, stacked action cards, and sticky-column matrix grids.
+- **Demo Billing:** Simulated school checkout enabled (`ALLOW_PORTFOLIO_DEMO_BILLING=true`).
 
 ---
 
@@ -41,12 +46,12 @@
 
 ## Technology Stack
 
-| Layer                       | Technologies                                                                                                                                   |
-| :-------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Frontend & UI**           | Next.js 15 (App Router), React 19, TypeScript 5, Tailwind CSS v4, TanStack Query, React Hook Form, Zod, Dexie.js (`IndexedDB`), `lucide-react` |
-| **Backend & Data**          | Modular Monolith (`src/modules/*`), PostgreSQL, Drizzle ORM, `postgres`, Better Auth, Supabase Storage & Realtime (`@supabase/supabase-js`)    |
-| **AI & Document I/O**       | Vercel AI SDK (`ai`, `@ai-sdk/anthropic`, `@ai-sdk/google`), `docx`, `exceljs`, `mammoth`, `pdfmake`, `sanitize-html`                          |
-| **Quality & Observability** | Vitest, Playwright + `@axe-core/playwright`, ESLint, Prettier, Husky, Sentry (`@sentry/nextjs`), k6 load script                                |
+| Layer                       | Technologies                                                                                                                                                                    |
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Frontend & UI**           | Next.js 15 (App Router), React 19, TypeScript 5, Tailwind CSS v4, TanStack Query, React Hook Form, Zod, Dexie.js (`IndexedDB`), `lucide-react`, GSAP (`(public)`/`(auth)` only) |
+| **Backend & Data**          | Modular Monolith (`src/modules/*`), PostgreSQL, Drizzle ORM, `postgres`, Better Auth, Supabase Storage & Realtime (`@supabase/supabase-js`)                                     |
+| **AI & Document I/O**       | Vercel AI SDK (`ai`, `@ai-sdk/anthropic`, `@ai-sdk/google`), `docx`, `exceljs`, `mammoth`, `pdfmake`, `sanitize-html`                                                           |
+| **Quality & Observability** | Vitest, Playwright + `@axe-core/playwright`, ESLint, Prettier, Husky, Sentry (`@sentry/nextjs`), k6 load script                                                                 |
 
 ---
 
@@ -62,14 +67,15 @@ LokaAjar follows a **Modular Monolith** on Next.js App Router, strictly isolatin
 │   ├── app/
 │   │   ├── (public)/          # Landing page, Terms of Service, Privacy Policy
 │   │   ├── (auth)/            # Staff sign-in / onboarding (Better Auth)
-│   │   ├── (staff)/           # Staff 4-pillar workspace (kurikulum, bank-soal, ujian, analisis, nilai, permainan, pengaturan)
-│   │   ├── (student)/         # Ultra-lightweight student entry, exam runner, and game controller
+│   │   ├── (staff)/           # Staff 4-pillar workspace (mobile drawer, SCR-04 toggle, stacked cards, sticky matrix grids)
+│   │   ├── (student)/         # Ultra-lightweight student entry, exam runner, and game controller (zero GSAP)
+│   │   ├── opengraph-image.tsx # Dynamic 1200x630 Editorial Academic Clarity OG/Twitter card
 │   │   └── api/               # Versioned REST API (/api/v1/*), Better Auth (/api/auth/*), cron & health probes
 │   ├── components/            # Modular UI components grouped by surface (public, auth, staff, student, ui)
 │   ├── db/                    # Isolated Drizzle schemas, SQL migrations, system & Permendikdasmen CP seeds
-│   ├── lib/                   # Env validation, redacted JSON logger & Sentry adapter, rate limiter, Dexie store
+│   ├── lib/                   # Env validation, redacted JSON logger & Sentry adapter, rate limiter, Dexie store, gsap helper
 │   └── modules/               # 11 domain modules (identity, curriculum, question-bank, exam, ctt, gradebook, games, billing, export, ai-gateway, privacy)
-├── tests/                     # Unit (21 suites), integration (15 suites), Playwright E2E/WCAG (3 specs), and k6 500-VU script
+├── tests/                     # Unit (22 suites), integration (15 suites), Playwright E2E/WCAG (3 specs), and k6 500-VU script
 └── docs/                      # Product, architecture, schema, API, security, testing, CI/CD, and launch readiness specs
 ```
 
