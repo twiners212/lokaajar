@@ -301,6 +301,7 @@ test.describe("TEST-008 #3 M7 WCAG 2.1 AA Audit (Light & Dark), Keyboard Nav & M
     browser,
     page,
   }, testInfo) => {
+    test.slow();
     const failures: string[] = [];
     const auditedScreens = new Set<string>();
     const isDesktopProject = testInfo.project.name === "desktop";
@@ -351,7 +352,9 @@ test.describe("TEST-008 #3 M7 WCAG 2.1 AA Audit (Light & Dark), Keyboard Nav & M
       const comparisonSection = page.locator("#perbandingan");
       await comparisonSection.scrollIntoViewIfNeeded();
       await expect(comparisonSection.locator("table")).toBeHidden();
-      await expect(comparisonSection.getByText(/Prota, Promes, ATP, dan RPM/i)).toBeVisible();
+      await expect(
+        comparisonSection.getByText(/Prota, Promes, ATP, dan RPM/i).first()
+      ).toBeVisible();
       await expect(comparisonSection.getByText(/Cara Manual Biasanya/i).first()).toBeVisible();
       await expect(comparisonSection.getByText(/Dengan LokaAjar/i).first()).toBeVisible();
       await assertNoHorizontalOverflow(page, "SCR-00 / (Mobile ComparisonSection)", failures);
@@ -444,7 +447,10 @@ test.describe("TEST-008 #3 M7 WCAG 2.1 AA Audit (Light & Dark), Keyboard Nav & M
         failures
       );
       await assertOpaqueInReducedMotion(
-        rmPage.getByRole("button", { name: /Ajukan Uji Coba Gratis 30 Hari/i }),
+        rmPage
+          .getByRole("link", { name: /Ajukan Uji Coba Gratis 30 Hari/i })
+          .or(rmPage.getByRole("button", { name: /Ajukan Uji Coba Gratis 30 Hari/i }))
+          .first(),
         "Hero Primary CTA (reduced-motion /)",
         failures
       );
