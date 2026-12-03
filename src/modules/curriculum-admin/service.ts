@@ -1060,15 +1060,15 @@ export async function generateCurriculumDocumentWithAi(
     };
   }
 
-  const deterministicTotalJp = calculateTotalJp(input.effective_weeks, input.jp_per_week);
-  const rawTitle = input.title?.trim() || aiResult.title || `${input.doc_type} - ${input.topic}`;
-  const cleanTitle =
-    sanitizePlainText(rawTitle).slice(0, 200) || `${input.doc_type} ${input.topic}`;
-  const cleanPedagogy = sanitizePlainText(input.pedagogy_model) || "Pembelajaran Mendalam";
-  const cleanFacility = sanitizePlainText(input.facility_context);
-  const sanitizedContent = sanitizeCurriculumContent(aiResult.contentJson, input.jp_per_week);
-
   try {
+    const deterministicTotalJp = calculateTotalJp(input.effective_weeks, input.jp_per_week);
+    const rawTitle = input.title?.trim() || aiResult.title || `${input.doc_type} - ${input.topic}`;
+    const cleanTitle =
+      sanitizePlainText(rawTitle).slice(0, 200) || `${input.doc_type} ${input.topic}`;
+    const cleanPedagogy = sanitizePlainText(input.pedagogy_model) || "Pembelajaran Mendalam";
+    const cleanFacility = sanitizePlainText(input.facility_context);
+    const sanitizedContent = sanitizeCurriculumContent(aiResult.contentJson, input.jp_per_week);
+
     const hydrated = await withTenantContext(context.tenantId, async (tx) => {
       await tx.insert(curriculumDocuments).values({
         id: newDocId,
@@ -1125,7 +1125,18 @@ export async function generateCurriculumDocumentWithAi(
       tenantId: context.tenantId,
       userId: context.userId,
       reservationLedgerId: aiResult.ledgerId,
-    }).catch(() => undefined);
+    }).catch((refundError) => {
+      logger.warn({
+        module: "curriculum-admin",
+        event: "ai_quota_refund_failed",
+        tenant_id: context.tenantId,
+        metadata: {
+          doc_id: newDocId,
+          ledger_id: aiResult.ledgerId,
+        },
+        error: refundError,
+      });
+    });
     throw error;
   }
 }

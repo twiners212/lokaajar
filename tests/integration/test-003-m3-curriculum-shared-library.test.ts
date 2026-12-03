@@ -746,4 +746,164 @@ describe("TEST-003 & FR-006/FR-008: Curriculum Documents Chain, AI Generate + Ro
       "FORBIDDEN_ROLE"
     );
   }, 30_000);
+
+  it("atomically refunds reserved AI unit (+1 ROLLBACK_FAILURE) when post-AI curriculum persistence fails", async () => {
+    const parentRes = await documentsPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/curriculum/documents",
+        "POST",
+        {
+          subject_id: subjectAId,
+          doc_type: "ATP",
+          title: "ATP Sementara Uji Rollback AI",
+          grade_phase: "D",
+          effective_weeks: 4,
+          jp_per_week: 5,
+          pedagogy_model: "Inkuiri",
+          graduate_dimensions: ["PENALARAN_KRITIS"],
+          content_json: buildBaseContent("ATP Sementara Uji Rollback AI"),
+        },
+        { cookie: teacherA1Cookie }
+      )
+    );
+    expect(parentRes.status).toBe(201);
+    const parentId = ((await parentRes.json()) as { data: { document: { id: string } } }).data
+      .document.id;
+
+    const beforeSnapshot = await withTenantContext(tenantAId, async (tx) => {
+      const [sub] = await tx
+        .select({ ai_units_balance: tenantSubscriptions.ai_units_balance })
+        .from(tenantSubscriptions)
+        .where(
+          and(
+            eq(tenantSubscriptions.tenant_id, tenantAId),
+            eq(tenantSubscriptions.status, "ACTIVE")
+          )
+        )
+        .limit(1);
+      const ledgerRows = await tx
+        .select({ reason: aiQuotaLedger.reason, delta_units: aiQuotaLedger.delta_units })
+        .from(aiQuotaLedger)
+        .where(eq(aiQuotaLedger.tenant_id, tenantAId));
+      return {
+        balance: sub?.ai_units_balance ?? -1,
+        rollbackCount: ledgerRows.filter((r) => r.reason === "ROLLBACK_FAILURE").length,
+      };
+    });
+
+    // Simulate concurrent deletion of parent document after AI provider returns a valid draft,
+    // forcing curriculum-admin persistence inside the try/catch block to fail and refund +1 unit.
+    setCurriculumAiAdapterForTests(
+      createMockAiProvider(async () => {
+        await withTenantContext(tenantAId, async (tx) => {
+          await tx
+            .delete(curriculumDocuments)
+            .where(
+              and(
+                eq(curriculumDocuments.id, parentId),
+                eq(curriculumDocuments.tenant_id, tenantAId)
+              )
+            );
+        });
+        return {
+          title: "RPM Uji Rollback Persistensi",
+          learning_objectives: ["Menjelaskan konsep energi"],
+          rpm_modul_ajar: {
+            identifikasi: "<p>Fase D IPA</p>",
+            desain_pembelajaran: "<p>Inkuiri terbimbing</p>",
+            pengalaman_belajar: {
+              memahami: "<p>Mengamati fenomena</p>",
+              mengaplikasi: "<p>Eksperimen sederhana</p>",
+              merefleksi: "<p>Menyimpulkan konsep</p>",
+            },
+            asesmen: "<p>Rubrik unjuk kerja</p>",
+          },
+          lkpd: {
+            judul: "LKPD Energi",
+            petunjuk_belajar: "<p>Kerjakan berkelompok</p>",
+            aktivitas: [
+              {
+                nomor: 1,
+                judul: "Observasi",
+                instruksi: "<p>Catat perubahan energi</p>",
+                hasil_yang_diharapkan: "<p>Tabel pengamatan terisi</p>",
+              },
+            ],
+          },
+          rubrik: {
+            skala_penilaian: "1-4",
+            kriteria: [
+              {
+                aspek: "Analisis",
+                indikator_mahir: "Sangat tepat",
+                indikator_cakap: "Tepat",
+                indikator_berkembang: "Perlu bimbingan",
+                bobot_persen: 100,
+              },
+            ],
+          },
+          instrumen: {
+            ringkasan: "<p>Soal formatif</p>",
+            daftar_pertanyaan: [
+              {
+                nomor: 1,
+                jenis: "FORMATIF",
+                pertanyaan: "<p>Jelaskan hukum kekekalan energi.</p>",
+                kunci_atau_panduan: "<p>Energi tidak dapat diciptakan atau dimusnahkan.</p>",
+              },
+            ],
+          },
+          refleksi: {
+            refleksi_guru: ["<p>Siswa aktif berdiskusi</p>"],
+            refleksi_peserta_didik: ["<p>Saya memahami perubahan energi</p>"],
+            rencana_tindak_lanjut: "<p>Latihan pengayaan</p>",
+          },
+        };
+      })
+    );
+
+    const failedPersistRes = await documentGeneratePost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/curriculum/documents/generate",
+        "POST",
+        {
+          subject_id: subjectAId,
+          doc_type: "RPM",
+          grade_phase: "D",
+          parent_doc_id: parentId,
+          topic: "Energi dan Perubahannya",
+          effective_weeks: 2,
+          jp_per_week: 5,
+          graduate_dimensions: ["PENALARAN_KRITIS"],
+        },
+        { cookie: teacherA1Cookie }
+      )
+    );
+    expect(failedPersistRes.status).toBe(500);
+
+    const afterSnapshot = await withTenantContext(tenantAId, async (tx) => {
+      const [sub] = await tx
+        .select({ ai_units_balance: tenantSubscriptions.ai_units_balance })
+        .from(tenantSubscriptions)
+        .where(
+          and(
+            eq(tenantSubscriptions.tenant_id, tenantAId),
+            eq(tenantSubscriptions.status, "ACTIVE")
+          )
+        )
+        .limit(1);
+      const ledgerRows = await tx
+        .select({ reason: aiQuotaLedger.reason, delta_units: aiQuotaLedger.delta_units })
+        .from(aiQuotaLedger)
+        .where(eq(aiQuotaLedger.tenant_id, tenantAId));
+      return {
+        balance: sub?.ai_units_balance ?? -1,
+        rollbackRows: ledgerRows.filter((r) => r.reason === "ROLLBACK_FAILURE"),
+      };
+    });
+
+    expect(afterSnapshot.balance).toBe(beforeSnapshot.balance);
+    expect(afterSnapshot.rollbackRows).toHaveLength(beforeSnapshot.rollbackCount + 1);
+    expect(afterSnapshot.rollbackRows.every((r) => r.delta_units === 1)).toBe(true);
+  }, 30_000);
 });
