@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { createClient } from "@supabase/supabase-js";
-import postgres from "postgres";
+import postgres, { type Sql } from "postgres";
 import { GET as healthGet } from "../src/app/api/health/route";
 import { getSqlClient } from "../src/db";
 import { resetEnvCache } from "../src/lib/env";
@@ -10,6 +11,148 @@ import { runMigrationSafetyGuard } from "./migration-safety-guard";
 
 const PLACEHOLDER_MARKER_REGEX = /<[^>]+>|\[YOUR-DATABASE-PASSWORD\]|CHANGE_ME/i;
 const FORBIDDEN_SCHEMAS = new Set(["public", "auth"]);
+const VALID_SCHEMA_PATTERN = /^[a-z_][a-z0-9_]*$/;
+
+export interface BootstrapCliOptions {
+  allowProduction: boolean;
+  rotatePassword: boolean;
+}
+
+export interface BootstrapPlan {
+  mode: "development" | "production";
+  targetSchema: string;
+  sqlRelativePath: "scripts/supabase-bootstrap.sql" | "scripts/supabase-bootstrap-prod.sql";
+}
+
+export interface ProductionBootstrapCheckRows {
+  appRole: { rolname: string; rolbypassrls: boolean } | undefined;
+  schemaExists: boolean;
+  lokaajarUsage: boolean;
+  publicCreate: boolean;
+  authUsage: boolean;
+}
+
+export function parseBootstrapCliArgs(argv: readonly string[]): BootstrapCliOptions {
+  const knownFlags = new Set(["--allow-production", "--rotate-password"]);
+  for (const arg of argv) {
+    if (!knownFlags.has(arg)) {
+      throw new Error(
+        `Unknown CLI argument "${arg}". Supported: --allow-production, --rotate-password`
+      );
+    }
+  }
+  return {
+    allowProduction: argv.includes("--allow-production"),
+    rotatePassword: argv.includes("--rotate-password"),
+  };
+}
+
+export function assertBootstrapTargetSchema(
+  targetSchema: string,
+  allowProduction: boolean
+): string {
+  const normalized = targetSchema.trim();
+  if (!normalized) {
+    throw new Error("DB_SCHEMA is required.");
+  }
+  if (FORBIDDEN_SCHEMAS.has(normalized.toLowerCase())) {
+    throw new Error(`DB_SCHEMA "${normalized}" is forbidden.`);
+  }
+  if (!VALID_SCHEMA_PATTERN.test(normalized)) {
+    throw new Error(`Invalid DB_SCHEMA "${normalized}". Expected snake_case identifier.`);
+  }
+  if (normalized === "lokaajar" && !allowProduction) {
+    throw new Error(
+      'Refusing to bootstrap production schema "lokaajar" without explicit --allow-production flag.'
+    );
+  }
+  if (allowProduction && normalized !== "lokaajar") {
+    throw new Error(
+      `--allow-production can only be used with DB_SCHEMA=lokaajar (received "${normalized}").`
+    );
+  }
+  return normalized;
+}
+
+export function resolveBootstrapPlan(params: {
+  targetSchema: string;
+  allowProduction: boolean;
+}): BootstrapPlan {
+  const validatedSchema = assertBootstrapTargetSchema(params.targetSchema, params.allowProduction);
+  if (params.allowProduction && validatedSchema === "lokaajar") {
+    return {
+      mode: "production",
+      targetSchema: validatedSchema,
+      sqlRelativePath: "scripts/supabase-bootstrap-prod.sql",
+    };
+  }
+  return {
+    mode: "development",
+    targetSchema: validatedSchema,
+    sqlRelativePath: "scripts/supabase-bootstrap.sql",
+  };
+}
+
+export function assertProductionBootstrapChecks(checks: ProductionBootstrapCheckRows): void {
+  if (!checks.appRole || checks.appRole.rolbypassrls) {
+    throw new Error(
+      "Role lokaajar_app verification failed: expected NOBYPASSRLS (rolbypassrls = false)."
+    );
+  }
+  if (!checks.schemaExists) {
+    throw new Error('Expected production schema "lokaajar" was not created.');
+  }
+  if (!checks.lokaajarUsage) {
+    throw new Error('Privilege check failed: lokaajar_app lacks USAGE on schema "lokaajar".');
+  }
+  if (checks.publicCreate || checks.authUsage) {
+    throw new Error(
+      'Coexistence failure: "lokaajar_app" has unexpected privileges on shared "public" or "auth" schemas.'
+    );
+  }
+}
+
+export async function verifyProductionBootstrapState(
+  sqlClient: Sql
+): Promise<ProductionBootstrapCheckRows> {
+  const roleRows = await sqlClient<{ rolname: string; rolbypassrls: boolean }[]>`
+    SELECT rolname, rolbypassrls
+    FROM pg_catalog.pg_roles
+    WHERE rolname = 'lokaajar_app'
+  `;
+
+  const schemaRows = await sqlClient<{ schema_exists: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1
+      FROM pg_catalog.pg_namespace
+      WHERE nspname = 'lokaajar'
+    ) AS schema_exists
+  `;
+
+  const privilegeRows = await sqlClient<
+    {
+      lokaajar_usage: boolean;
+      public_create: boolean;
+      auth_usage: boolean;
+    }[]
+  >`
+    SELECT
+      has_schema_privilege('lokaajar_app', 'lokaajar', 'USAGE') AS lokaajar_usage,
+      has_schema_privilege('lokaajar_app', 'public', 'CREATE') AS public_create,
+      has_schema_privilege('lokaajar_app', 'auth', 'USAGE') AS auth_usage
+  `;
+
+  const checks: ProductionBootstrapCheckRows = {
+    appRole: roleRows[0],
+    schemaExists: schemaRows[0]?.schema_exists === true,
+    lokaajarUsage: privilegeRows[0]?.lokaajar_usage === true,
+    publicCreate: privilegeRows[0]?.public_create === true,
+    authUsage: privilegeRows[0]?.auth_usage === true,
+  };
+
+  assertProductionBootstrapChecks(checks);
+  return checks;
+}
 
 interface EnvFileEntry {
   rawLine: string;
@@ -212,21 +355,167 @@ async function ensurePrivateBucket(
   return "created";
 }
 
+function isExecutedAsCli(): boolean {
+  const argvPath = process.argv[1];
+  if (!argvPath) {
+    return false;
+  }
+  return import.meta.url === pathToFileURL(path.resolve(argvPath)).href;
+}
+
+async function executeBootstrapSql(params: {
+  migrationUrlString: string;
+  bootstrapSqlPath: string;
+  runtimePassword: string;
+  verify: (sqlClient: Sql) => Promise<void>;
+}): Promise<void> {
+  const migrationUrl = new URL(params.migrationUrlString);
+  const bootstrapTemplate = fs.readFileSync(params.bootstrapSqlPath, "utf8");
+  const executableSql = bootstrapTemplate.replaceAll(
+    "CHANGE_ME_STRONG_RUNTIME_PASSWORD",
+    params.runtimePassword
+  );
+
+  const isLocalMigrationHost =
+    migrationUrl.hostname === "localhost" ||
+    migrationUrl.hostname === "127.0.0.1" ||
+    migrationUrl.hostname === "::1";
+
+  const migrationSql = postgres(params.migrationUrlString, {
+    max: 1,
+    connect_timeout: 15,
+    prepare: false,
+    ssl: isLocalMigrationHost ? undefined : "require",
+  });
+
+  try {
+    await migrationSql.unsafe(executableSql);
+    await params.verify(migrationSql);
+  } finally {
+    await migrationSql.end({ timeout: 5 });
+  }
+}
+
+async function runProductionBootstrap(params: {
+  cwd: string;
+  plan: BootstrapPlan;
+  rotatePassword: boolean;
+  envLocalValues: Record<string, string>;
+}): Promise<void> {
+  const { cwd, plan, rotatePassword, envLocalValues } = params;
+  const bootstrapSqlPath = path.join(cwd, plan.sqlRelativePath);
+  if (!fs.existsSync(bootstrapSqlPath)) {
+    throw new Error(`${plan.sqlRelativePath} not found.`);
+  }
+
+  const migrationUrlString = (
+    process.env.DATABASE_MIGRATION_URL ??
+    envLocalValues.DATABASE_MIGRATION_URL ??
+    ""
+  ).trim();
+  if (isUnsetOrPlaceholder(migrationUrlString)) {
+    throw new Error(
+      "DATABASE_MIGRATION_URL is required (non-placeholder) for --allow-production bootstrap."
+    );
+  }
+
+  const guardResult = runMigrationSafetyGuard([plan.sqlRelativePath]);
+  if (!guardResult.allSafe) {
+    throw new Error(`Migration safety guard failed for ${plan.sqlRelativePath}.`);
+  }
+  console.log(
+    `[db:bootstrap:prod] 1/3 Migration safety guard passed for ${plan.sqlRelativePath} (0 public./auth. violations).`
+  );
+
+  const existingDatabaseUrl = process.env.DATABASE_URL ?? envLocalValues.DATABASE_URL;
+  const existingPassword = rotatePassword
+    ? null
+    : extractExistingRuntimePassword(existingDatabaseUrl);
+  const runtimePassword = existingPassword ?? crypto.randomBytes(24).toString("hex");
+
+  await executeBootstrapSql({
+    migrationUrlString,
+    bootstrapSqlPath,
+    runtimePassword,
+    verify: async (sqlClient) => {
+      await verifyProductionBootstrapState(sqlClient);
+    },
+  });
+
+  console.log(
+    "[db:bootstrap:prod] 2/3 Schema lokaajar, NOBYPASSRLS role lokaajar_app, and schema privilege isolation verified."
+  );
+
+  const supabaseUrl = (
+    process.env.NEXT_PUBLIC_SUPABASE_URL ??
+    envLocalValues.NEXT_PUBLIC_SUPABASE_URL ??
+    ""
+  ).trim();
+  const serviceRoleKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ??
+    envLocalValues.SUPABASE_SERVICE_ROLE_KEY ??
+    ""
+  ).trim();
+  const bucketName = (
+    process.env.SUPABASE_STORAGE_BUCKET ??
+    envLocalValues.SUPABASE_STORAGE_BUCKET ??
+    "lokaajar-files"
+  ).trim();
+
+  if (!isUnsetOrPlaceholder(supabaseUrl) && !isUnsetOrPlaceholder(serviceRoleKey)) {
+    const bucketStatus = await ensurePrivateBucket(supabaseUrl, serviceRoleKey, bucketName);
+    console.log(
+      `[db:bootstrap:prod] 3/3 Private Storage bucket "${bucketName}" ready (${bucketStatus}).`
+    );
+  } else {
+    console.log(
+      "[db:bootstrap:prod] 3/3 Skipped Storage bucket check (NEXT_PUBLIC_SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not provided)."
+    );
+  }
+}
+
 async function main(): Promise<void> {
+  const cliOptions = parseBootstrapCliArgs(process.argv.slice(2));
   const cwd = process.cwd();
   const envLocalPath = path.join(cwd, ".env.local");
-  const bootstrapSqlPath = path.join(cwd, "scripts", "supabase-bootstrap.sql");
+  const hasEnvLocal = fs.existsSync(envLocalPath);
 
-  if (!fs.existsSync(envLocalPath)) {
-    throw new Error(".env.local not found. Copy .env.example to .env.local first.");
+  if (cliOptions.allowProduction) {
+    const envLocalValues = hasEnvLocal
+      ? parseEnvFile(fs.readFileSync(envLocalPath, "utf8")).values
+      : {};
+    const targetSchema = (process.env.DB_SCHEMA ?? envLocalValues.DB_SCHEMA ?? "").trim();
+    const plan = resolveBootstrapPlan({
+      targetSchema,
+      allowProduction: true,
+    });
+    await runProductionBootstrap({
+      cwd,
+      plan,
+      rotatePassword: cliOptions.rotatePassword,
+      envLocalValues,
+    });
+    return;
   }
-  if (!fs.existsSync(bootstrapSqlPath)) {
-    throw new Error("scripts/supabase-bootstrap.sql not found.");
+
+  if (!hasEnvLocal) {
+    throw new Error(".env.local not found. Copy .env.example to .env.local first.");
   }
 
   const rawEnvContent = fs.readFileSync(envLocalPath, "utf8");
   const lineEnding = rawEnvContent.includes("\r\n") ? "\r\n" : "\n";
   const { entries, values } = parseEnvFile(rawEnvContent);
+
+  const targetSchema = (process.env.DB_SCHEMA ?? values.DB_SCHEMA ?? "lokaajar_dev").trim();
+  const plan = resolveBootstrapPlan({
+    targetSchema,
+    allowProduction: false,
+  });
+
+  const bootstrapSqlPath = path.join(cwd, plan.sqlRelativePath);
+  if (!fs.existsSync(bootstrapSqlPath)) {
+    throw new Error(`${plan.sqlRelativePath} not found.`);
+  }
 
   const requiredKeys = [
     "DATABASE_MIGRATION_URL",
@@ -243,16 +532,9 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 
-  const targetSchema = (values.DB_SCHEMA || "lokaajar_dev").trim();
-  if (FORBIDDEN_SCHEMAS.has(targetSchema.toLowerCase())) {
-    throw new Error(`DB_SCHEMA "${targetSchema}" is forbidden.`);
-  }
-
-  const guardResult = runMigrationSafetyGuard(["scripts/supabase-bootstrap.sql"]);
+  const guardResult = runMigrationSafetyGuard([plan.sqlRelativePath]);
   if (!guardResult.allSafe) {
-    console.error(
-      "[db:bootstrap] Migration safety guard failed for scripts/supabase-bootstrap.sql."
-    );
+    console.error(`[db:bootstrap] Migration safety guard failed for ${plan.sqlRelativePath}.`);
     process.exit(1);
   }
   console.log("[db:bootstrap] 1/5 Migration safety guard passed (0 public./auth. violations).");
@@ -263,8 +545,7 @@ async function main(): Promise<void> {
   const serviceRoleKey = values.SUPABASE_SERVICE_ROLE_KEY as string;
   const bucketName = (values.SUPABASE_STORAGE_BUCKET || "lokaajar-files").trim();
 
-  const shouldRotatePassword = process.argv.includes("--rotate-password");
-  const existingPassword = shouldRotatePassword
+  const existingPassword = cliOptions.rotatePassword
     ? null
     : extractExistingRuntimePassword(values.DATABASE_URL);
   const runtimePassword = existingPassword ?? crypto.randomBytes(24).toString("hex");
@@ -277,49 +558,32 @@ async function main(): Promise<void> {
     runtimePassword,
   });
 
-  const bootstrapTemplate = fs.readFileSync(bootstrapSqlPath, "utf8");
-  const executableSql = bootstrapTemplate.replaceAll(
-    "CHANGE_ME_STRONG_RUNTIME_PASSWORD",
-    runtimePassword
-  );
+  await executeBootstrapSql({
+    migrationUrlString,
+    bootstrapSqlPath,
+    runtimePassword,
+    verify: async (migrationSql) => {
+      const roleRows = await migrationSql<{ rolname: string; rolbypassrls: boolean }[]>`
+        SELECT rolname, rolbypassrls
+        FROM pg_catalog.pg_roles
+        WHERE rolname = 'lokaajar_app'
+      `;
+      const appRole = roleRows[0];
+      if (!appRole || appRole.rolbypassrls) {
+        throw new Error("Role lokaajar_app verification failed: expected NOBYPASSRLS.");
+      }
 
-  const isLocalMigrationHost =
-    migrationUrl.hostname === "localhost" ||
-    migrationUrl.hostname === "127.0.0.1" ||
-    migrationUrl.hostname === "::1";
-
-  const migrationSql = postgres(migrationUrlString, {
-    max: 1,
-    connect_timeout: 15,
-    prepare: false,
-    ssl: isLocalMigrationHost ? undefined : "require",
+      const schemaRows = await migrationSql<{ nspname: string }[]>`
+        SELECT nspname
+        FROM pg_catalog.pg_namespace
+        WHERE nspname IN ('lokaajar_dev', 'lokaajar_test')
+        ORDER BY nspname
+      `;
+      if (schemaRows.length !== 2) {
+        throw new Error("Expected schemas lokaajar_dev and lokaajar_test were not both created.");
+      }
+    },
   });
-
-  try {
-    await migrationSql.unsafe(executableSql);
-
-    const roleRows = await migrationSql<{ rolname: string; rolbypassrls: boolean }[]>`
-      SELECT rolname, rolbypassrls
-      FROM pg_catalog.pg_roles
-      WHERE rolname = 'lokaajar_app'
-    `;
-    const appRole = roleRows[0];
-    if (!appRole || appRole.rolbypassrls) {
-      throw new Error("Role lokaajar_app verification failed: expected NOBYPASSRLS.");
-    }
-
-    const schemaRows = await migrationSql<{ nspname: string }[]>`
-      SELECT nspname
-      FROM pg_catalog.pg_namespace
-      WHERE nspname IN ('lokaajar_dev', 'lokaajar_test')
-      ORDER BY nspname
-    `;
-    if (schemaRows.length !== 2) {
-      throw new Error("Expected schemas lokaajar_dev and lokaajar_test were not both created.");
-    }
-  } finally {
-    await migrationSql.end({ timeout: 5 });
-  }
   console.log(
     "[db:bootstrap] 2/5 Schemas lokaajar_dev & lokaajar_test and NOBYPASSRLS role lokaajar_app verified."
   );
@@ -370,7 +634,7 @@ async function main(): Promise<void> {
     // Ignore pool shutdown errors during CLI exit
   }
 
-  if (healthRes.status !== 200 || !healthBody.ok || healthBody.data?.schema !== targetSchema) {
+  if (healthRes.status !== 200 || !healthBody.ok || healthBody.data?.schema !== plan.targetSchema) {
     console.error(
       `[db:bootstrap] Readiness probe failed: HTTP ${healthRes.status} (${healthBody.error?.code ?? "UNKNOWN"})`
     );
@@ -382,8 +646,10 @@ async function main(): Promise<void> {
   );
 }
 
-main().catch((err: unknown) => {
-  const message = err instanceof Error ? err.message : "Bootstrap failed";
-  console.error(`[db:bootstrap] ERROR: ${message}`);
-  process.exit(1);
-});
+if (isExecutedAsCli()) {
+  main().catch((err: unknown) => {
+    const message = err instanceof Error ? err.message : "Bootstrap failed";
+    console.error(`[db:bootstrap] ERROR: ${message}`);
+    process.exit(1);
+  });
+}

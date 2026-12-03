@@ -1357,4 +1357,331 @@ describe("TEST-002 & TEST-004 M4A: Student Entry, 1-Device Binding 409, Idempote
       "RATE_LIMIT_EXCEEDED"
     );
   }, 30_000);
+
+  it("handles batched multi-answer sync with mixed stale/fresh client_seq and bulk-grades mixed MCQ/SHORT_ANSWER/MATCHING/ESSAY on both submit and force-submit", async () => {
+    resetRateLimitStore();
+
+    const createRes = await examSessionsPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/exam-sessions",
+        "POST",
+        {
+          classroom_id: classroomId,
+          subject_id: subjectId,
+          question_bank_id: bankId,
+          title: "Ujian Batch Sync & Bulk Grading",
+          pin: "5291",
+          duration_minutes: 30,
+          grace_window_sec: 30,
+          strict_mode: false,
+          shuffle_questions: false,
+          show_score_to_student: true,
+        },
+        { cookie: staffCookie }
+      )
+    );
+    expect(createRes.status).toBe(201);
+    const batchSessionId = ((await createRes.json()) as { data: { exam_session: { id: string } } })
+      .data.exam_session.id;
+
+    const pubRes = await publishPost(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/exam-sessions/${batchSessionId}/publish`,
+        "POST",
+        {},
+        { cookie: staffCookie }
+      ),
+      { params: Promise.resolve({ id: batchSessionId }) }
+    );
+    expect(pubRes.status).toBe(200);
+    const pubSession = (
+      (await pubRes.json()) as {
+        data: { exam_session: { session_code: string } };
+      }
+    ).data.exam_session;
+
+    // Student 1 joins and establishes initial monotonic sequences across all 4 question types
+    const join1Res = await studentExamJoinPost(
+      createJsonRequest("http://localhost:3000/api/v1/student/exam/join", "POST", {
+        session_code: pubSession.session_code,
+        pin: "5291",
+        student_id: student1Id,
+      })
+    );
+    expect(join1Res.status).toBe(200);
+    const cookie1 = extractSessionCookieHeader(join1Res.headers.getSetCookie());
+    const join1Data = (
+      (await join1Res.json()) as {
+        data: {
+          attempt_id: string;
+          questions: Array<{
+            session_question_id: string;
+            question_type: string;
+            options: unknown;
+          }>;
+        };
+      }
+    ).data;
+
+    const mcq1 = join1Data.questions.find((q) => q.question_type === "MCQ")!;
+    const short1 = join1Data.questions.find((q) => q.question_type === "SHORT_ANSWER")!;
+    const match1 = join1Data.questions.find((q) => q.question_type === "MATCHING")!;
+    const essay1 = join1Data.questions.find((q) => q.question_type === "ESSAY")!;
+
+    const match1Opts = match1.options as {
+      responses: Array<{ response_key: string; response_html: string }>;
+    };
+    const ginjal1 = match1Opts.responses.find((r) => r.response_html.includes("Menyaring darah"))!;
+    const hati1 = match1Opts.responses.find((r) => r.response_html.includes("Menawarkan racun"))!;
+
+    const initialSync1 = await studentExamSyncPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/student/exam/sync",
+        "POST",
+        {
+          answers: [
+            {
+              session_question_id: mcq1.session_question_id,
+              client_seq: 5,
+              answer_payload: { selected_key: "B" },
+              is_flagged_unsure: false,
+            },
+            {
+              session_question_id: short1.session_question_id,
+              client_seq: 4,
+              answer_payload: { text: "kloroplas" },
+              is_flagged_unsure: false,
+            },
+            {
+              session_question_id: match1.session_question_id,
+              client_seq: 1,
+              answer_payload: {
+                pairs: [
+                  { pair_id: "p1", response_key: hati1.response_key },
+                  { pair_id: "p2", response_key: ginjal1.response_key },
+                ],
+              },
+              is_flagged_unsure: true,
+            },
+            {
+              session_question_id: essay1.session_question_id,
+              client_seq: 2,
+              answer_payload: { text: "Draf awal jawaban esai." },
+              is_flagged_unsure: false,
+            },
+          ],
+          proctor_events: [],
+        },
+        { cookie: cookie1 }
+      )
+    );
+    expect(initialSync1.status).toBe(200);
+
+    // Single batched sync mixing stale (< and ==) and fresh (>) client_seq across all 4 items
+    const mixedBatchSync = await studentExamSyncPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/student/exam/sync",
+        "POST",
+        {
+          answers: [
+            {
+              session_question_id: mcq1.session_question_id,
+              client_seq: 3, // stale (< 5) -> must NOT overwrite "B"
+              answer_payload: { selected_key: "A" },
+              is_flagged_unsure: true,
+            },
+            {
+              session_question_id: short1.session_question_id,
+              client_seq: 4, // stale (== 4) -> must NOT overwrite "kloroplas"
+              answer_payload: { text: "mitokondria" },
+              is_flagged_unsure: true,
+            },
+            {
+              session_question_id: match1.session_question_id,
+              client_seq: 2, // fresh (> 1) -> must update to correct pairs
+              answer_payload: {
+                pairs: [
+                  { pair_id: "p1", response_key: ginjal1.response_key },
+                  { pair_id: "p2", response_key: hati1.response_key },
+                ],
+              },
+              is_flagged_unsure: false,
+            },
+            {
+              session_question_id: essay1.session_question_id,
+              client_seq: 3, // fresh (> 2) -> must update essay text
+              answer_payload: { text: "Pencemaran air menurunkan oksigen terlarut." },
+              is_flagged_unsure: false,
+            },
+          ],
+          proctor_events: [],
+        },
+        { cookie: cookie1 }
+      )
+    );
+    expect(mixedBatchSync.status).toBe(200);
+    const mixedBatchBody = (await mixedBatchSync.json()) as {
+      data: { acked_sequences: Record<string, number> };
+    };
+    expect(mixedBatchBody.data.acked_sequences).toEqual({
+      [mcq1.session_question_id]: 5,
+      [short1.session_question_id]: 4,
+      [match1.session_question_id]: 2,
+      [essay1.session_question_id]: 3,
+    });
+
+    // Submit Student 1 and verify bulk-updated grades across all 4 types (including NULL for ESSAY)
+    const submit1Res = await studentExamSubmitPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/student/exam/submit",
+        "POST",
+        {},
+        { cookie: cookie1 }
+      )
+    );
+    expect(submit1Res.status).toBe(200);
+    const submit1Body = (await submit1Res.json()) as {
+      data: {
+        auto_score: number | null;
+        final_score_100: number | null;
+        essay_review_status: string;
+      };
+    };
+    expect(submit1Body.data.auto_score).toBe(10);
+    expect(submit1Body.data.final_score_100).toBeNull();
+    expect(submit1Body.data.essay_review_status).toBe("PENDING");
+
+    const student1Answers = await withTenantContext(tenantId, async (tx) =>
+      tx.select().from(examAnswers).where(eq(examAnswers.attempt_id, join1Data.attempt_id))
+    );
+    const s1ByQ = new Map(student1Answers.map((a) => [a.session_question_id, a]));
+    expect(s1ByQ.get(mcq1.session_question_id)?.answer_payload).toEqual({ selected_key: "B" });
+    expect(s1ByQ.get(mcq1.session_question_id)?.is_correct).toBe(true);
+    expect(Number(s1ByQ.get(mcq1.session_question_id)?.score_awarded)).toBe(2);
+    expect(s1ByQ.get(short1.session_question_id)?.answer_payload).toEqual({ text: "kloroplas" });
+    expect(s1ByQ.get(short1.session_question_id)?.is_correct).toBe(true);
+    expect(Number(s1ByQ.get(short1.session_question_id)?.score_awarded)).toBe(3);
+    expect(s1ByQ.get(match1.session_question_id)?.is_correct).toBe(true);
+    expect(Number(s1ByQ.get(match1.session_question_id)?.score_awarded)).toBe(5);
+    expect(s1ByQ.get(essay1.session_question_id)?.answer_payload).toEqual({
+      text: "Pencemaran air menurunkan oksigen terlarut.",
+    });
+    expect(s1ByQ.get(essay1.session_question_id)?.is_correct).toBeNull();
+    expect(s1ByQ.get(essay1.session_question_id)?.score_awarded).toBeNull();
+
+    // Student 2 joins, syncs mixed correct/incorrect objective + essay answers, and is force-submitted
+    const join2Res = await studentExamJoinPost(
+      createJsonRequest("http://localhost:3000/api/v1/student/exam/join", "POST", {
+        session_code: pubSession.session_code,
+        pin: "5291",
+        student_id: student2Id,
+      })
+    );
+    expect(join2Res.status).toBe(200);
+    const cookie2 = extractSessionCookieHeader(join2Res.headers.getSetCookie());
+    const join2Data = (
+      (await join2Res.json()) as {
+        data: {
+          attempt_id: string;
+          questions: Array<{
+            session_question_id: string;
+            question_type: string;
+            options: unknown;
+          }>;
+        };
+      }
+    ).data;
+
+    const mcq2 = join2Data.questions.find((q) => q.question_type === "MCQ")!;
+    const short2 = join2Data.questions.find((q) => q.question_type === "SHORT_ANSWER")!;
+    const match2 = join2Data.questions.find((q) => q.question_type === "MATCHING")!;
+    const essay2 = join2Data.questions.find((q) => q.question_type === "ESSAY")!;
+
+    const match2Opts = match2.options as {
+      responses: Array<{ response_key: string; response_html: string }>;
+    };
+    const ginjal2 = match2Opts.responses.find((r) => r.response_html.includes("Menyaring darah"))!;
+    const hati2 = match2Opts.responses.find((r) => r.response_html.includes("Menawarkan racun"))!;
+
+    const sync2Res = await studentExamSyncPost(
+      createJsonRequest(
+        "http://localhost:3000/api/v1/student/exam/sync",
+        "POST",
+        {
+          answers: [
+            {
+              session_question_id: mcq2.session_question_id,
+              client_seq: 1,
+              answer_payload: { selected_key: "A" }, // incorrect
+              is_flagged_unsure: false,
+            },
+            {
+              session_question_id: short2.session_question_id,
+              client_seq: 1,
+              answer_payload: { text: "Kloroplas" }, // correct
+              is_flagged_unsure: false,
+            },
+            {
+              session_question_id: match2.session_question_id,
+              client_seq: 1,
+              answer_payload: {
+                pairs: [
+                  { pair_id: "p1", response_key: hati2.response_key },
+                  { pair_id: "p2", response_key: ginjal2.response_key },
+                ],
+              }, // incorrect
+              is_flagged_unsure: false,
+            },
+            {
+              session_question_id: essay2.session_question_id,
+              client_seq: 1,
+              answer_payload: { text: "Jawaban esai peserta kedua." },
+              is_flagged_unsure: false,
+            },
+          ],
+          proctor_events: [],
+        },
+        { cookie: cookie2 }
+      )
+    );
+    expect(sync2Res.status).toBe(200);
+
+    const forceSubmitRes = await forceSubmitPost(
+      createJsonRequest(
+        `http://localhost:3000/api/v1/exam-sessions/${batchSessionId}/attempts/${join2Data.attempt_id}/force-submit`,
+        "POST",
+        { note: "Pengumpulan paksa batch grading" },
+        { cookie: staffCookie }
+      ),
+      { params: Promise.resolve({ id: batchSessionId, attemptId: join2Data.attempt_id }) }
+    );
+    expect(forceSubmitRes.status).toBe(200);
+    const forceBody = (await forceSubmitRes.json()) as {
+      data: {
+        status: string;
+        submission_reason: string;
+        auto_score: number;
+        final_score_100: number | null;
+        essay_review_status: string;
+      };
+    };
+    expect(forceBody.data.status).toBe("SUBMITTED");
+    expect(forceBody.data.submission_reason).toBe("PROCTOR_FORCE");
+    expect(forceBody.data.auto_score).toBe(3);
+    expect(forceBody.data.final_score_100).toBeNull();
+    expect(forceBody.data.essay_review_status).toBe("PENDING");
+
+    const student2Answers = await withTenantContext(tenantId, async (tx) =>
+      tx.select().from(examAnswers).where(eq(examAnswers.attempt_id, join2Data.attempt_id))
+    );
+    const s2ByQ = new Map(student2Answers.map((a) => [a.session_question_id, a]));
+    expect(s2ByQ.get(mcq2.session_question_id)?.is_correct).toBe(false);
+    expect(Number(s2ByQ.get(mcq2.session_question_id)?.score_awarded)).toBe(0);
+    expect(s2ByQ.get(short2.session_question_id)?.is_correct).toBe(true);
+    expect(Number(s2ByQ.get(short2.session_question_id)?.score_awarded)).toBe(3);
+    expect(s2ByQ.get(match2.session_question_id)?.is_correct).toBe(false);
+    expect(Number(s2ByQ.get(match2.session_question_id)?.score_awarded)).toBe(0);
+    expect(s2ByQ.get(essay2.session_question_id)?.is_correct).toBeNull();
+    expect(s2ByQ.get(essay2.session_question_id)?.score_awarded).toBeNull();
+  }, 45_000);
 });

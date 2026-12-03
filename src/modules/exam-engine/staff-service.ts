@@ -6,7 +6,6 @@ import {
   academicYears,
   authUsers,
   classrooms,
-  examAnswers,
   examAttempts,
   examEvents,
   examProctorLogs,
@@ -49,13 +48,8 @@ import {
   type UpdateExamEventInput,
   type UpdateExamSessionInput,
 } from "./schemas";
-import {
-  classifyMonitorParticipantState,
-  computeAttemptScores,
-  gradeObjectiveQuestion,
-  type GradedQuestionResult,
-  type MonitorParticipantState,
-} from "./state-machine";
+import { classifyMonitorParticipantState, type MonitorParticipantState } from "./state-machine";
+import { gradeAndPersistAttemptAnswers } from "./student-service";
 
 const SESSION_CODE_CHARSET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -1610,63 +1604,15 @@ export async function forceSubmitExamAttempt(
       );
     }
 
-    const sessionQuestions = await tx
-      .select()
-      .from(examSessionQuestions)
-      .where(
-        and(
-          eq(examSessionQuestions.exam_session_id, sessionId),
-          eq(examSessionQuestions.tenant_id, context.tenantId)
-        )
-      )
-      .orderBy(asc(examSessionQuestions.order_index));
-
-    const existingAnswers = await tx
-      .select()
-      .from(examAnswers)
-      .where(
-        and(eq(examAnswers.attempt_id, attempt.id), eq(examAnswers.tenant_id, context.tenantId))
-      );
-
-    const answerByQuestionId = new Map(existingAnswers.map((a) => [a.session_question_id, a]));
-    const gradedByQuestionId = new Map<string, GradedQuestionResult>();
-
-    for (const q of sessionQuestions) {
-      const existingAns = answerByQuestionId.get(q.id);
-      const graded = gradeObjectiveQuestion({
-        snapshot: q.question_snapshot_json,
-        weight: Number(q.weight),
-        answerPayload: existingAns?.answer_payload ?? null,
-        questionOrderSeed: attempt.question_order_seed,
-        sessionQuestionId: q.id,
-        responseKeySecret,
-      });
-      gradedByQuestionId.set(q.id, graded);
-
-      if (existingAns) {
-        await tx
-          .update(examAnswers)
-          .set({
-            is_correct: graded.isCorrect,
-            score_awarded: graded.scoreAwarded !== null ? graded.scoreAwarded.toFixed(2) : null,
-            updated_at: new Date(),
-          })
-          .where(
-            and(eq(examAnswers.id, existingAns.id), eq(examAnswers.tenant_id, context.tenantId))
-          );
-      }
-    }
-
-    const scoreSummary = computeAttemptScores({
-      questions: sessionQuestions.map((q) => ({
-        id: q.id,
-        question_type: q.question_snapshot_json.question_type,
-        weight: Number(q.weight),
-      })),
-      gradedByQuestionId,
-    });
-
     const now = new Date();
+    const scoreSummary = await gradeAndPersistAttemptAnswers(tx, {
+      tenantId: context.tenantId,
+      examSessionId: sessionId,
+      attemptId: attempt.id,
+      questionOrderSeed: attempt.question_order_seed,
+      responseKeySecret,
+      now,
+    });
     const [updated] = await tx
       .update(examAttempts)
       .set({
