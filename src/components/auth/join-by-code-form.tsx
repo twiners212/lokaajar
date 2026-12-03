@@ -137,7 +137,7 @@ export function JoinByCodeForm() {
           id="join-code-input"
           type="text"
           placeholder="mis. LOKA-SMPN1-2026"
-          className="uppercase tabular-nums"
+          className="min-h-11 uppercase tabular-nums"
           aria-invalid={Boolean(errors.join_code)}
           {...register("join_code")}
         />
@@ -146,13 +146,14 @@ export function JoinByCodeForm() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="join-name-input">Nama Lengkap Guru</Label>
           <Input
             id="join-name-input"
             type="text"
             placeholder="mis. Siti Rahma, S.Pd."
+            className="min-h-11"
             aria-invalid={Boolean(errors.name)}
             {...register("name")}
           />
@@ -164,8 +165,8 @@ export function JoinByCodeForm() {
           <Input
             id="join-nip-input"
             type="text"
-            placeholder="mis. 198801022015032001"
-            className="tabular-nums"
+            placeholder="Opsional (18 digit NIP)"
+            className="min-h-11 tabular-nums"
             aria-invalid={Boolean(errors.nip_or_id)}
             {...register("nip_or_id")}
           />
@@ -183,6 +184,7 @@ export function JoinByCodeForm() {
           inputMode="email"
           autoComplete="email"
           placeholder="guru@smpcahayanusantara.sch.id"
+          className="min-h-11"
           aria-invalid={Boolean(errors.email)}
           {...register("email")}
         />
@@ -197,7 +199,7 @@ export function JoinByCodeForm() {
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
             placeholder="Minimal 8 karakter"
-            className="pr-10"
+            className="min-h-11 pr-11"
             aria-invalid={Boolean(errors.password)}
             {...register("password")}
           />
@@ -205,7 +207,7 @@ export function JoinByCodeForm() {
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
             aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-            className="text-text-secondary hover:text-text-primary absolute right-2.5 cursor-pointer rounded p-1"
+            className="text-text-secondary hover:text-text-primary absolute right-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded"
           >
             {showPassword ? (
               <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -219,7 +221,7 @@ export function JoinByCodeForm() {
         )}
       </div>
 
-      <Button type="submit" disabled={isSubmitting} className="mt-1 w-full">
+      <Button type="submit" disabled={isSubmitting} className="mt-1 min-h-11 w-full">
         {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         <span>Gabung sebagai Guru</span>
       </Button>
