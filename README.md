@@ -3,7 +3,20 @@
 **Multi-tenant K-12 EdTech SaaS (Indonesian Schools & Tutoring Centers) — Offline-Resilient Mobile CBT, Deterministic CTT Item Analysis, Connected Permendikdasmen 13/2025 Curriculum Administration, and Real-Time Classroom Games.**
 
 > [!NOTE]
-> This repository contains the Phase 1 MVP (`M0`–`M7` + infrastructure hardening). Core application workflows and isolated RLS policies have been tested against an isolated `lokaajar_test` PostgreSQL schema, while live production provisioning, external CI runs, live `k6` load execution, and `pg_dump`/`pg_restore` drill execution are pending staging/production deployment (see [`docs/LAUNCH_READINESS_REPORT.md`](docs/LAUNCH_READINESS_REPORT.md)).
+> **Live Deployment:** [https://lokaajar.vercel.app](https://lokaajar.vercel.app) (Vercel Production, connected to the isolated `lokaajar` schema on Supabase).
+> This Phase 1 MVP (`M0`–`M7` + infrastructure hardening) enforces credentials-only school registration (`/daftar`) and uses portfolio checkout simulation (`PAYMENT_MODE=demo_simulation`, `ALLOW_PORTFOLIO_DEMO_BILLING=true`). Live AI draft generation and Resend transactional emails are inactive until real provider API keys are configured in Vercel. All 8 GitHub Actions CI gates (Gitleaks, lint/format, typecheck, unit, integration/RLS, Playwright E2E/WCAG, and Next.js build) pass against `lokaajar_test`; live `k6` 500-VU execution and `pg_dump`/`pg_restore` drills remain pending external staging tooling (see [`docs/LAUNCH_READINESS_REPORT.md`](docs/LAUNCH_READINESS_REPORT.md)).
+
+---
+
+## Live Demo & UI Preview
+
+|                         Desktop Landing (`/`)                          |                                Desktop Staff Auth (`/masuk`)                                 |
+| :--------------------------------------------------------------------: | :------------------------------------------------------------------------------------------: |
+| ![LokaAjar desktop landing page](docs/screenshots/desktop-landing.png) | ![LokaAjar staff sign-in and school registration](docs/screenshots/desktop-staff-signin.png) |
+
+|                                         Mobile Student Exam Gate (`/masuk-ujian`)                                          | Live Deployment Highlights                                                                                                                                                                                                                                                                                                                                               |
+| :------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/mobile-student-exam-entry.png" width="220" alt="Mobile zero-install student exam entry gate" /> | **Production URL:** [lokaajar.vercel.app](https://lokaajar.vercel.app)<br>**Student Access:** Session code + PIN (`/masuk-ujian`), `IndexedDB` auto-save & 3-strike lock.<br>**Staff Onboarding:** 1-email multi-role account (`Admin`, `Guru`, `Pengawas`) via `/daftar`.<br>**Demo Billing:** Simulated school checkout enabled (`ALLOW_PORTFOLIO_DEMO_BILLING=true`). |
 
 ---
 
