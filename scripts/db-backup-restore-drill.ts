@@ -671,7 +671,11 @@ export async function verifyRestoredDrillSchema(params: {
       const privRows = await sql<{ public_create: boolean; auth_usage: boolean }[]>`
         SELECT
           has_schema_privilege('lokaajar_app', 'public', 'CREATE') AS public_create,
-          has_schema_privilege('lokaajar_app', 'auth', 'USAGE') AS auth_usage
+          CASE
+            WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_namespace WHERE nspname = 'auth')
+              THEN has_schema_privilege('lokaajar_app', 'auth', 'USAGE')
+            ELSE false
+          END AS auth_usage
       `;
       if (privRows[0]?.public_create || privRows[0]?.auth_usage) {
         throw new Error(

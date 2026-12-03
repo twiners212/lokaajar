@@ -77,8 +77,16 @@ describe("TEST-003: Multi-Tenant FORCE RLS Isolation, NOBYPASSRLS, Audit Immutab
       >`
         SELECT
           has_schema_privilege('lokaajar_app', 'public', 'CREATE') AS public_create,
-          has_schema_privilege('lokaajar_app', 'auth', 'USAGE') AS auth_usage,
-          has_schema_privilege('lokaajar_app', 'auth', 'CREATE') AS auth_create,
+          CASE
+            WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_namespace WHERE nspname = 'auth')
+              THEN has_schema_privilege('lokaajar_app', 'auth', 'USAGE')
+            ELSE false
+          END AS auth_usage,
+          CASE
+            WHEN EXISTS (SELECT 1 FROM pg_catalog.pg_namespace WHERE nspname = 'auth')
+              THEN has_schema_privilege('lokaajar_app', 'auth', 'CREATE')
+            ELSE false
+          END AS auth_create,
           has_schema_privilege('lokaajar_app', 'lokaajar_test', 'USAGE') AS test_usage
       `;
       expect(privileges[0]?.public_create).toBe(false);
