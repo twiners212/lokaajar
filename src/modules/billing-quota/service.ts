@@ -52,7 +52,7 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export interface BillingServiceOptions {
   db?: LokaAjarDbExecutor;
-  env?: Pick<Env, "NODE_ENV" | "PAYMENT_MODE">;
+  env?: Pick<Env, "NODE_ENV" | "PAYMENT_MODE" | "ALLOW_PORTFOLIO_DEMO_BILLING">;
 }
 
 function toIsoString(value: Date | string): string {
@@ -194,7 +194,7 @@ async function lockTenantAnchorForBilling(
 
 function extractPaymentInstructionsFromMetadata(
   row: typeof paymentTransactions.$inferSelect,
-  env?: Pick<Env, "NODE_ENV" | "PAYMENT_MODE">
+  env?: Pick<Env, "NODE_ENV" | "PAYMENT_MODE" | "ALLOW_PORTFOLIO_DEMO_BILLING">
 ): PaymentInstructionDto {
   const raw = row.metadata?.payment_instructions;
   if (raw && typeof raw === "object" && !Array.isArray(raw)) {

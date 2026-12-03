@@ -33,6 +33,24 @@ export const envSchema = z
 
     DATABASE_URL: postgresUrlSchema,
     DATABASE_MIGRATION_URL: postgresUrlSchema,
+    DB_POOL_MAX: z.preprocess(
+      (val) => (val === "" ? undefined : val),
+      z.coerce
+        .number()
+        .int("DB_POOL_MAX must be an integer")
+        .min(1, "DB_POOL_MAX must be at least 1")
+        .max(20, "DB_POOL_MAX must not exceed 20")
+        .optional()
+    ),
+    DB_STATEMENT_TIMEOUT_MS: z.preprocess(
+      (val) => (val === "" ? undefined : val),
+      z.coerce
+        .number()
+        .int("DB_STATEMENT_TIMEOUT_MS must be an integer")
+        .min(1000, "DB_STATEMENT_TIMEOUT_MS must be at least 1000ms")
+        .max(60_000, "DB_STATEMENT_TIMEOUT_MS must not exceed 60000ms")
+        .default(10_000)
+    ),
 
     NEXT_PUBLIC_SUPABASE_URL: z.string().trim().url("NEXT_PUBLIC_SUPABASE_URL must be a valid URL"),
     NEXT_PUBLIC_SUPABASE_ANON_KEY: z
@@ -68,9 +86,12 @@ export const envSchema = z
     PAYMENT_MODE: z
       .enum(["demo_simulation", "xendit_sandbox", "midtrans_sandbox"])
       .default("demo_simulation"),
+    ALLOW_PORTFOLIO_DEMO_BILLING: booleanFromEnv.default(false),
     PAYMENT_WEBHOOK_SECRET: z.string().trim().min(1, "PAYMENT_WEBHOOK_SECRET is required"),
     RESEND_API_KEY: z.string().trim().min(1, "RESEND_API_KEY is required"),
+    CRON_SECRET: z.string().trim().default(""),
     SENTRY_DSN: z.string().trim().optional().default(""),
+    NEXT_PUBLIC_SENTRY_DSN: z.string().trim().optional().default(""),
     SENTRY_RELEASE: z.string().trim().min(1).default("0.1.0"),
   })
   .superRefine((data, ctx) => {
@@ -87,6 +108,27 @@ export const envSchema = z
         code: z.ZodIssueCode.custom,
         path: ["ENABLE_DEMO_SEED"],
         message: "ENABLE_DEMO_SEED must be false in production",
+      });
+    }
+
+    if (data.NODE_ENV === "production" && data.CRON_SECRET.length < 32) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["CRON_SECRET"],
+        message: "CRON_SECRET must be at least 32 characters in production",
+      });
+    }
+
+    if (
+      data.NODE_ENV === "production" &&
+      data.PAYMENT_MODE === "demo_simulation" &&
+      !data.ALLOW_PORTFOLIO_DEMO_BILLING
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["ALLOW_PORTFOLIO_DEMO_BILLING"],
+        message:
+          "PAYMENT_MODE=demo_simulation in production requires explicit ALLOW_PORTFOLIO_DEMO_BILLING=true",
       });
     }
   });
@@ -111,6 +153,7 @@ const BUILD_SAFE_DEFAULTS: Record<string, string> = {
   ENABLE_DEMO_SEED: "false",
   DATABASE_URL: "postgresql://build_placeholder:placeholder@localhost:5432/postgres",
   DATABASE_MIGRATION_URL: "postgresql://build_placeholder:placeholder@localhost:5432/postgres",
+  DB_STATEMENT_TIMEOUT_MS: "10000",
   NEXT_PUBLIC_SUPABASE_URL: "https://placeholder.supabase.co",
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "build-placeholder-anon-key",
   SUPABASE_SERVICE_ROLE_KEY: "build-placeholder-service-role-key",
@@ -123,10 +166,13 @@ const BUILD_SAFE_DEFAULTS: Record<string, string> = {
   AI_MODEL: "gemini-2.5-flash-lite",
   AI_API_KEY: "build-placeholder-ai-key",
   AI_TIMEOUT_MS: "25000",
-  PAYMENT_MODE: "demo_simulation",
+  PAYMENT_MODE: "xendit_sandbox",
+  ALLOW_PORTFOLIO_DEMO_BILLING: "false",
   PAYMENT_WEBHOOK_SECRET: "build-placeholder-webhook-secret",
   RESEND_API_KEY: "build-placeholder-resend-key",
+  CRON_SECRET: "build-only-placeholder-cron-secret-at-least-32chars",
   SENTRY_DSN: "",
+  NEXT_PUBLIC_SENTRY_DSN: "",
   SENTRY_RELEASE: "0.1.0",
 };
 

@@ -21,10 +21,14 @@ const DEFAULT_TEST_ENV: Record<string, string> = {
   AI_MODEL: "gemini-2.5-flash-lite",
   AI_API_KEY: "test-only-ai-api-key",
   AI_TIMEOUT_MS: "25000",
-  PAYMENT_MODE: "demo_simulation",
+  DB_STATEMENT_TIMEOUT_MS: "10000",
+  PAYMENT_MODE: "xendit_sandbox",
+  ALLOW_PORTFOLIO_DEMO_BILLING: "false",
   PAYMENT_WEBHOOK_SECRET: "test-only-webhook-secret",
   RESEND_API_KEY: "test-only-resend-api-key",
+  CRON_SECRET: "test-only-cron-secret-at-least-32-characters-long",
   SENTRY_DSN: "",
+  NEXT_PUBLIC_SENTRY_DSN: "",
   SENTRY_RELEASE: "0.1.0",
 };
 
@@ -97,6 +101,8 @@ function buildIsolatedE2eEnv(): Record<string, string> {
   // Fail-closed isolation: E2E tests MUST ONLY target lokaajar_test on the local test server.
   resolved.DB_SCHEMA = "lokaajar_test";
   resolved.ENABLE_DEMO_SEED = "false";
+  resolved.PAYMENT_MODE = "xendit_sandbox";
+  resolved.ALLOW_PORTFOLIO_DEMO_BILLING = "false";
   resolved.NEXT_PUBLIC_APP_URL = baseURL;
   resolved.BETTER_AUTH_URL = baseURL;
 

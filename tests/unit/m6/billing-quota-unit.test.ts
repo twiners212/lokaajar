@@ -91,23 +91,64 @@ describe("M6B Unit: Billing Adapter, Pricing Math, Zod Strict Schemas & SPJ PDFs
     );
   });
 
-  it("guards demo payment confirmation strictly outside demo_simulation in production", () => {
+  it("guards demo payment confirmation in production unless demo_simulation AND ALLOW_PORTFOLIO_DEMO_BILLING=true", () => {
     expect(
-      isDemoConfirmationAllowed({ NODE_ENV: "production", PAYMENT_MODE: "demo_simulation" })
+      isDemoConfirmationAllowed({
+        NODE_ENV: "production",
+        PAYMENT_MODE: "demo_simulation",
+        ALLOW_PORTFOLIO_DEMO_BILLING: false,
+      })
+    ).toBe(false);
+    expect(
+      isDemoConfirmationAllowed({
+        NODE_ENV: "production",
+        PAYMENT_MODE: "demo_simulation",
+        ALLOW_PORTFOLIO_DEMO_BILLING: true,
+      })
     ).toBe(true);
     expect(
-      isDemoConfirmationAllowed({ NODE_ENV: "development", PAYMENT_MODE: "xendit_sandbox" })
+      isDemoConfirmationAllowed({
+        NODE_ENV: "development",
+        PAYMENT_MODE: "xendit_sandbox",
+        ALLOW_PORTFOLIO_DEMO_BILLING: false,
+      })
     ).toBe(true);
-    expect(isDemoConfirmationAllowed({ NODE_ENV: "test", PAYMENT_MODE: "midtrans_sandbox" })).toBe(
-      true
-    );
     expect(
-      isDemoConfirmationAllowed({ NODE_ENV: "production", PAYMENT_MODE: "xendit_sandbox" })
+      isDemoConfirmationAllowed({
+        NODE_ENV: "test",
+        PAYMENT_MODE: "midtrans_sandbox",
+        ALLOW_PORTFOLIO_DEMO_BILLING: false,
+      })
+    ).toBe(true);
+    expect(
+      isDemoConfirmationAllowed({
+        NODE_ENV: "production",
+        PAYMENT_MODE: "xendit_sandbox",
+        ALLOW_PORTFOLIO_DEMO_BILLING: true,
+      })
     ).toBe(false);
 
     expect(() =>
-      assertDemoConfirmationAllowed({ NODE_ENV: "production", PAYMENT_MODE: "midtrans_sandbox" })
+      assertDemoConfirmationAllowed({
+        NODE_ENV: "production",
+        PAYMENT_MODE: "demo_simulation",
+        ALLOW_PORTFOLIO_DEMO_BILLING: false,
+      })
     ).toThrowError(BillingQuotaError);
+    expect(() =>
+      assertDemoConfirmationAllowed({
+        NODE_ENV: "production",
+        PAYMENT_MODE: "midtrans_sandbox",
+        ALLOW_PORTFOLIO_DEMO_BILLING: false,
+      })
+    ).toThrowError(BillingQuotaError);
+    expect(() =>
+      assertDemoConfirmationAllowed({
+        NODE_ENV: "production",
+        PAYMENT_MODE: "demo_simulation",
+        ALLOW_PORTFOLIO_DEMO_BILLING: true,
+      })
+    ).not.toThrow();
   });
 
   it("calculates plan upgrade prices and +100 unit AI (Rp25.000) top-up packs deterministically", () => {

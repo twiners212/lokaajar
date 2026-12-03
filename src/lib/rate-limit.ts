@@ -18,6 +18,8 @@ interface BucketEntry {
 
 const rateLimitStore = new Map<string, BucketEntry>();
 
+export const MAX_RATE_LIMIT_BUCKETS = 10_000;
+
 export const STAFF_AUTH_RATE_LIMIT: RateLimitConfig = {
   maxRequests: 10,
   windowMs: 15 * 60 * 1000,
@@ -49,6 +51,16 @@ function pruneExpiredBuckets(now: number): void {
   }
 }
 
+function evictOldestBucketsIfFull(): void {
+  while (rateLimitStore.size >= MAX_RATE_LIMIT_BUCKETS) {
+    const oldestKey = rateLimitStore.keys().next().value;
+    if (oldestKey === undefined) {
+      break;
+    }
+    rateLimitStore.delete(oldestKey);
+  }
+}
+
 function normalizeValidIp(raw: string | null | undefined): string | null {
   if (!raw) {
     return null;
@@ -61,6 +73,10 @@ function normalizeValidIp(raw: string | null | undefined): string | null {
 }
 
 export function extractClientIp(request: Request): string | null {
+  if (process.env.VERCEL === "1") {
+    return normalizeValidIp(request.headers.get("x-vercel-forwarded-for"));
+  }
+
   for (const headerName of ["x-vercel-forwarded-for", "cf-connecting-ip", "x-real-ip"]) {
     const valid = normalizeValidIp(request.headers.get(headerName));
     if (valid) {
@@ -97,6 +113,12 @@ export function consumeRateLimit(
   const windowStart = now - config.windowMs;
   const existing = rateLimitStore.get(key);
   const recentTimestamps = (existing?.timestamps ?? []).filter((ts) => ts > windowStart);
+
+  // Refresh LRU insertion position on every access/update and cap store size.
+  if (existing !== undefined) {
+    rateLimitStore.delete(key);
+  }
+  evictOldestBucketsIfFull();
 
   if (recentTimestamps.length >= config.maxRequests) {
     const oldest = recentTimestamps[0] ?? now;
@@ -195,4 +217,8 @@ export function checkStudentGameJoinRateLimit(request: Request): RateLimitResult
 
 export function resetRateLimitStore(): void {
   rateLimitStore.clear();
+}
+
+export function getRateLimitStoreSize(): number {
+  return rateLimitStore.size;
 }
