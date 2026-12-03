@@ -27,15 +27,30 @@ function resolveSslOption(connectionString: string): "require" | undefined {
 }
 
 /**
+ * Resolves the PostgreSQL connection pool size (`DB_POOL_MAX`, or 5 in production / 10 otherwise).
+ */
+export function resolveDbPoolMax(env: ReturnType<typeof getEnv>): number {
+  if (
+    typeof env.DB_POOL_MAX === "number" &&
+    Number.isFinite(env.DB_POOL_MAX) &&
+    env.DB_POOL_MAX >= 1
+  ) {
+    return Math.floor(env.DB_POOL_MAX);
+  }
+  return env.NODE_ENV === "production" ? 5 : 10;
+}
+
+/**
  * Returns a lazy singleton PostgreSQL client configured for Supavisor pooling
- * (`prepare: false`, `max: 10`) and Drizzle ORM scoped to `DB_SCHEMA`.
+ * (`prepare: false`, bounded pool `max`) and Drizzle ORM scoped to `DB_SCHEMA`.
  */
 export function getSqlClient(): Sql {
   if (!runtimeSqlClient) {
     const env = getEnv();
+    const poolMax = resolveDbPoolMax(env);
     runtimeSqlClient = postgres(env.DATABASE_URL, {
       prepare: false,
-      max: 10,
+      max: poolMax,
       idle_timeout: 20,
       connect_timeout: 10,
       ssl: resolveSslOption(env.DATABASE_URL),

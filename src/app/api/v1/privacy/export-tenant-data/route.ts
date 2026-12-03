@@ -4,6 +4,7 @@ import { handlePrivacyRouteError } from "@/modules/privacy/http";
 import { exportTenantPrivacyArchive } from "@/modules/privacy/service";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function POST(request: Request): Promise<Response> {
   const requestId = getRequestId(request);

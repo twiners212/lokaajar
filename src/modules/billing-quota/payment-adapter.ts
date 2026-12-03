@@ -36,21 +36,25 @@ function formatIdrPlain(amount: number): string {
 
 /**
  * Strictly guards demo payment confirmation (`FR-005`):
- * Permitted ONLY when `PAYMENT_MODE=demo_simulation` OR in non-production (`NODE_ENV !== "production"`).
+ * Permitted outside production (`NODE_ENV !== "production"`), OR in production
+ * ONLY when `PAYMENT_MODE=demo_simulation` AND `ALLOW_PORTFOLIO_DEMO_BILLING=true`.
  */
 export function isDemoConfirmationAllowed(
-  env: Pick<Env, "NODE_ENV" | "PAYMENT_MODE"> = getEnv()
+  env: Pick<Env, "NODE_ENV" | "PAYMENT_MODE" | "ALLOW_PORTFOLIO_DEMO_BILLING"> = getEnv()
 ): boolean {
-  return env.PAYMENT_MODE === "demo_simulation" || env.NODE_ENV !== "production";
+  if (env.NODE_ENV !== "production") {
+    return true;
+  }
+  return env.PAYMENT_MODE === "demo_simulation" && env.ALLOW_PORTFOLIO_DEMO_BILLING === true;
 }
 
 export function assertDemoConfirmationAllowed(
-  env: Pick<Env, "NODE_ENV" | "PAYMENT_MODE"> = getEnv()
+  env: Pick<Env, "NODE_ENV" | "PAYMENT_MODE" | "ALLOW_PORTFOLIO_DEMO_BILLING"> = getEnv()
 ): void {
   if (!isDemoConfirmationAllowed(env)) {
     throw new BillingQuotaError(
       "FORBIDDEN_ROLE",
-      "Konfirmasi pembayaran demo dinonaktifkan di lingkungan produksi saat menggunakan gateway pembayaran langsung.",
+      "Konfirmasi pembayaran demo dinonaktifkan di lingkungan produksi.",
       403
     );
   }

@@ -359,33 +359,33 @@ async function upsertAnswersIdempotently(
     assertAnswerPayloadMatchesQuestion(snapshot, item.answer_payload, item.session_question_id);
   }
 
-  for (const item of deduped) {
-    await tx
-      .insert(examAnswers)
-      .values({
-        id: generateUuidV7(),
-        tenant_id: params.tenantId,
-        attempt_id: params.attemptId,
-        session_question_id: item.session_question_id,
-        client_seq: item.client_seq,
-        answer_payload: item.answer_payload,
-        is_flagged_unsure: item.is_flagged_unsure,
-        synced_at: params.now,
-        created_at: params.now,
-        updated_at: params.now,
-      })
-      .onConflictDoUpdate({
-        target: [examAnswers.attempt_id, examAnswers.session_question_id],
-        set: {
-          client_seq: sql`excluded.client_seq`,
-          answer_payload: sql`excluded.answer_payload`,
-          is_flagged_unsure: sql`excluded.is_flagged_unsure`,
-          synced_at: sql`excluded.synced_at`,
-          updated_at: sql`excluded.updated_at`,
-        },
-        setWhere: sql`excluded.client_seq > ${examAnswers.client_seq}`,
-      });
-  }
+  const answerRows = deduped.map((item) => ({
+    id: generateUuidV7(),
+    tenant_id: params.tenantId,
+    attempt_id: params.attemptId,
+    session_question_id: item.session_question_id,
+    client_seq: item.client_seq,
+    answer_payload: item.answer_payload,
+    is_flagged_unsure: item.is_flagged_unsure,
+    synced_at: params.now,
+    created_at: params.now,
+    updated_at: params.now,
+  }));
+
+  await tx
+    .insert(examAnswers)
+    .values(answerRows)
+    .onConflictDoUpdate({
+      target: [examAnswers.attempt_id, examAnswers.session_question_id],
+      set: {
+        client_seq: sql`excluded.client_seq`,
+        answer_payload: sql`excluded.answer_payload`,
+        is_flagged_unsure: sql`excluded.is_flagged_unsure`,
+        synced_at: sql`excluded.synced_at`,
+        updated_at: sql`excluded.updated_at`,
+      },
+      setWhere: sql`excluded.client_seq > ${examAnswers.client_seq}`,
+    });
 
   const targetIds = deduped.map((item) => item.session_question_id);
   const persistedRows = await tx
@@ -1094,6 +1094,123 @@ export async function syncStudentExamAttempt(
   };
 }
 
+export interface GradedExamAnswerRow {
+  id: string;
+  isCorrect: boolean | null;
+  scoreAwarded: number | null;
+}
+
+/**
+ * Persists deterministic grading results for all saved answers in a single bulk SQL `UPDATE`.
+ */
+export async function persistGradedExamAnswers(
+  tx: LokaAjarDbTransaction,
+  params: {
+    tenantId: string;
+    rows: readonly GradedExamAnswerRow[];
+    now: Date;
+  }
+): Promise<void> {
+  if (params.rows.length === 0) {
+    return;
+  }
+
+  const valueTuples = params.rows.map((row) => {
+    const isCorrectSql =
+      row.isCorrect === null ? sql`NULL::boolean` : sql`${row.isCorrect}::boolean`;
+    const scoreAwardedSql =
+      row.scoreAwarded === null
+        ? sql`NULL::numeric(5,2)`
+        : sql`${row.scoreAwarded.toFixed(2)}::numeric(5,2)`;
+    return sql`(${row.id}::uuid, ${isCorrectSql}, ${scoreAwardedSql})`;
+  });
+
+  await tx.execute(sql`
+    UPDATE ${examAnswers} AS ea
+    SET
+      is_correct = v.is_correct,
+      score_awarded = v.score_awarded,
+      updated_at = ${params.now.toISOString()}::timestamptz
+    FROM (VALUES ${sql.join(valueTuples, sql`, `)}) AS v(id, is_correct, score_awarded)
+    WHERE ea.id = v.id
+      AND ea.tenant_id = ${params.tenantId}::uuid
+  `);
+}
+
+/**
+ * Loads session questions and saved answers for an attempt, runs deterministic objective
+ * grading, persists answer grades in bulk, and computes the attempt score summary.
+ */
+export async function gradeAndPersistAttemptAnswers(
+  tx: LokaAjarDbTransaction,
+  params: {
+    tenantId: string;
+    examSessionId: string;
+    attemptId: string;
+    questionOrderSeed: number;
+    responseKeySecret: string;
+    now: Date;
+  }
+) {
+  const sessionQuestions = await tx
+    .select()
+    .from(examSessionQuestions)
+    .where(
+      and(
+        eq(examSessionQuestions.exam_session_id, params.examSessionId),
+        eq(examSessionQuestions.tenant_id, params.tenantId)
+      )
+    )
+    .orderBy(asc(examSessionQuestions.order_index));
+
+  const savedAnswers = await tx
+    .select()
+    .from(examAnswers)
+    .where(
+      and(eq(examAnswers.attempt_id, params.attemptId), eq(examAnswers.tenant_id, params.tenantId))
+    );
+
+  const answerByQuestionId = new Map(savedAnswers.map((a) => [a.session_question_id, a]));
+  const gradedByQuestionId = new Map<string, GradedQuestionResult>();
+  const gradedAnswerRows: GradedExamAnswerRow[] = [];
+
+  for (const q of sessionQuestions) {
+    const savedAns = answerByQuestionId.get(q.id);
+    const graded = gradeObjectiveQuestion({
+      snapshot: q.question_snapshot_json,
+      weight: Number(q.weight),
+      answerPayload: savedAns?.answer_payload ?? null,
+      questionOrderSeed: params.questionOrderSeed,
+      sessionQuestionId: q.id,
+      responseKeySecret: params.responseKeySecret,
+    });
+    gradedByQuestionId.set(q.id, graded);
+
+    if (savedAns) {
+      gradedAnswerRows.push({
+        id: savedAns.id,
+        isCorrect: graded.isCorrect,
+        scoreAwarded: graded.scoreAwarded,
+      });
+    }
+  }
+
+  await persistGradedExamAnswers(tx, {
+    tenantId: params.tenantId,
+    rows: gradedAnswerRows,
+    now: params.now,
+  });
+
+  return computeAttemptScores({
+    questions: sessionQuestions.map((q) => ({
+      id: q.id,
+      question_type: q.question_snapshot_json.question_type,
+      weight: Number(q.weight),
+    })),
+    gradedByQuestionId,
+  });
+}
+
 /**
  * `POST /api/v1/student/exam/submit` (`FR-010`, `FR-011`, `FR-014`).
  * Validates device binding & grace window, runs deterministic backend objective grading,
@@ -1272,58 +1389,13 @@ export async function submitStudentExamAttempt(
       }
     }
 
-    const sessionQuestions = await tx
-      .select()
-      .from(examSessionQuestions)
-      .where(
-        and(
-          eq(examSessionQuestions.exam_session_id, session.id),
-          eq(examSessionQuestions.tenant_id, claims.tenant_id)
-        )
-      )
-      .orderBy(asc(examSessionQuestions.order_index));
-
-    const savedAnswers = await tx
-      .select()
-      .from(examAnswers)
-      .where(
-        and(eq(examAnswers.attempt_id, attempt.id), eq(examAnswers.tenant_id, claims.tenant_id))
-      );
-
-    const answerByQuestionId = new Map(savedAnswers.map((a) => [a.session_question_id, a]));
-    const gradedByQuestionId = new Map<string, GradedQuestionResult>();
-
-    for (const q of sessionQuestions) {
-      const savedAns = answerByQuestionId.get(q.id);
-      const graded = gradeObjectiveQuestion({
-        snapshot: q.question_snapshot_json,
-        weight: Number(q.weight),
-        answerPayload: savedAns?.answer_payload ?? null,
-        questionOrderSeed: attempt.question_order_seed,
-        sessionQuestionId: q.id,
-        responseKeySecret,
-      });
-      gradedByQuestionId.set(q.id, graded);
-
-      if (savedAns) {
-        await tx
-          .update(examAnswers)
-          .set({
-            is_correct: graded.isCorrect,
-            score_awarded: graded.scoreAwarded !== null ? graded.scoreAwarded.toFixed(2) : null,
-            updated_at: now,
-          })
-          .where(and(eq(examAnswers.id, savedAns.id), eq(examAnswers.tenant_id, claims.tenant_id)));
-      }
-    }
-
-    const scoreSummary = computeAttemptScores({
-      questions: sessionQuestions.map((q) => ({
-        id: q.id,
-        question_type: q.question_snapshot_json.question_type,
-        weight: Number(q.weight),
-      })),
-      gradedByQuestionId,
+    const scoreSummary = await gradeAndPersistAttemptAnswers(tx, {
+      tenantId: claims.tenant_id,
+      examSessionId: session.id,
+      attemptId: attempt.id,
+      questionOrderSeed: attempt.question_order_seed,
+      responseKeySecret,
+      now,
     });
 
     const submissionReason = graceEval.withinExamTime ? "STUDENT" : "TIMEOUT";

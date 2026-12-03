@@ -205,6 +205,20 @@ jobs:
   gate-7-e2e-tests:
     name: "Gate 7: E2E Tests (Playwright)"
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: lokaajar_ci
+          POSTGRES_PASSWORD: ci_ephemeral_password_only
+          POSTGRES_DB: lokaajar_ci_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -232,6 +246,9 @@ jobs:
         env:
           NODE_ENV: test
           DB_SCHEMA: lokaajar_test
+          DATABASE_URL: postgresql://lokaajar_ci:ci_ephemeral_password_only@localhost:5432/lokaajar_ci_db
+          DATABASE_MIGRATION_URL: postgresql://lokaajar_ci:ci_ephemeral_password_only@localhost:5432/lokaajar_ci_db
+          CRON_SECRET: ci-only-placeholder-cron-secret-at-least-32-chars
 
   # Gate 8: Production Build Verification (next build)
   gate-8-production-build:

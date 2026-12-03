@@ -12,6 +12,32 @@ const STRIPPED_HEADER_KEYS = new Set([
 ]);
 
 let sentryInitialized = false;
+let sentryClientInitialized = false;
+
+/**
+ * Normalizes a raw Sentry DSN and rejects empty, placeholder, or invalid URLs.
+ */
+export function resolveValidSentryDsn(rawDsn: string | undefined): string | null {
+  const trimmed = rawDsn?.trim() ?? "";
+  if (!trimmed) {
+    return null;
+  }
+
+  const lower = trimmed.toLowerCase();
+  if (trimmed.startsWith("<") || trimmed.endsWith(">") || lower.includes("placeholder")) {
+    return null;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+      return null;
+    }
+    return trimmed;
+  } catch {
+    return null;
+  }
+}
 
 function sanitizeHeaders(
   headers: Record<string, string> | undefined
@@ -112,27 +138,56 @@ export function redactSentryEvent(event: ErrorEvent, _hint?: EventHint): ErrorEv
   return cloned;
 }
 
-export function initSentryServer(): boolean {
-  if (sentryInitialized) {
-    return true;
-  }
-
-  const dsn = process.env.SENTRY_DSN?.trim();
-  if (!dsn) {
-    return false;
-  }
-
-  Sentry.init({
+function buildSentryInitOptions(dsn: string) {
+  return {
     dsn,
     release: process.env.SENTRY_RELEASE?.trim() || "0.1.0",
     environment: process.env.NODE_ENV || "development",
     sendDefaultPii: false,
     tracesSampleRate: process.env.NODE_ENV === "production" ? 0.1 : 1.0,
     beforeSend: redactSentryEvent,
-  });
+  };
+}
 
+export function initSentryServer(): boolean {
+  if (sentryInitialized) {
+    return true;
+  }
+
+  const dsn = resolveValidSentryDsn(process.env.SENTRY_DSN);
+  if (!dsn) {
+    return false;
+  }
+
+  Sentry.init(buildSentryInitOptions(dsn));
   sentryInitialized = true;
   return true;
+}
+
+export function initSentryClient(): boolean {
+  if (sentryClientInitialized) {
+    return true;
+  }
+
+  const dsn = resolveValidSentryDsn(process.env.NEXT_PUBLIC_SENTRY_DSN);
+  if (!dsn) {
+    return false;
+  }
+
+  Sentry.init(buildSentryInitOptions(dsn));
+  sentryClientInitialized = true;
+  return true;
+}
+
+export function isSentryServerInitialized(): boolean {
+  return sentryInitialized;
+}
+
+export function captureRequestError(...args: Parameters<typeof Sentry.captureRequestError>): void {
+  if (!initSentryServer()) {
+    return;
+  }
+  Sentry.captureRequestError(...args);
 }
 
 export interface CaptureModuleErrorContext {
@@ -144,7 +199,9 @@ export interface CaptureModuleErrorContext {
 }
 
 export function captureModuleError(error: unknown, context: CaptureModuleErrorContext): void {
-  initSentryServer();
+  if (!initSentryServer()) {
+    return;
+  }
 
   const release = process.env.SENTRY_RELEASE?.trim() || "0.1.0";
   const environment = process.env.NODE_ENV || "development";
@@ -173,4 +230,5 @@ export function captureModuleError(error: unknown, context: CaptureModuleErrorCo
 
 export function resetSentryInitForTests(): void {
   sentryInitialized = false;
+  sentryClientInitialized = false;
 }

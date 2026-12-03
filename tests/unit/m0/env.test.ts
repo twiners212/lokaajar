@@ -9,6 +9,7 @@ function createValidEnvInput(overrides: Record<string, unknown> = {}): Record<st
     ENABLE_DEMO_SEED: "false",
     DATABASE_URL: "postgresql://test_app:test_pass@localhost:6543/postgres?pgbouncer=true",
     DATABASE_MIGRATION_URL: "postgresql://test_migrator:test_pass@localhost:5432/postgres",
+    DB_STATEMENT_TIMEOUT_MS: "10000",
     NEXT_PUBLIC_SUPABASE_URL: "https://example-project.supabase.co",
     NEXT_PUBLIC_SUPABASE_ANON_KEY: "test-supabase-anon-key",
     SUPABASE_SERVICE_ROLE_KEY: "test-supabase-service-role-key",
@@ -22,9 +23,12 @@ function createValidEnvInput(overrides: Record<string, unknown> = {}): Record<st
     AI_API_KEY: "test-ai-api-key",
     AI_TIMEOUT_MS: "25000",
     PAYMENT_MODE: "demo_simulation",
+    ALLOW_PORTFOLIO_DEMO_BILLING: "false",
     PAYMENT_WEBHOOK_SECRET: "test-payment-webhook-secret",
     RESEND_API_KEY: "test-resend-api-key",
+    CRON_SECRET: "test-cron-secret-at-least-32-characters-long",
     SENTRY_DSN: "",
+    NEXT_PUBLIC_SENTRY_DSN: "",
     SENTRY_RELEASE: "0.1.0",
     ...overrides,
   };
@@ -49,8 +53,13 @@ describe("M0 env validation (src/lib/env.ts)", () => {
     expect(parsed.NODE_ENV).toBe("test");
     expect(parsed.DB_SCHEMA).toBe("lokaajar_test");
     expect(parsed.ENABLE_DEMO_SEED).toBe(false);
+    expect(parsed.DB_POOL_MAX).toBeUndefined();
+    expect(parsed.DB_STATEMENT_TIMEOUT_MS).toBe(10_000);
     expect(parsed.AI_TIMEOUT_MS).toBe(25_000);
     expect(parsed.PAYMENT_MODE).toBe("demo_simulation");
+    expect(parsed.ALLOW_PORTFOLIO_DEMO_BILLING).toBe(false);
+    expect(parsed.CRON_SECRET).toBe("test-cron-secret-at-least-32-characters-long");
+    expect(parsed.NEXT_PUBLIC_SENTRY_DSN).toBe("");
   });
 
   it("applies safe defaults for optional/defaulted fields", () => {
@@ -58,12 +67,21 @@ describe("M0 env validation (src/lib/env.ts)", () => {
     delete input.DB_SCHEMA;
     delete input.ENABLE_DEMO_SEED;
     delete input.AI_TIMEOUT_MS;
+    delete input.DB_STATEMENT_TIMEOUT_MS;
+    delete input.CRON_SECRET;
+    delete input.NEXT_PUBLIC_SENTRY_DSN;
+    delete input.ALLOW_PORTFOLIO_DEMO_BILLING;
 
     const parsed = parseEnv(input);
 
     expect(parsed.DB_SCHEMA).toBe("lokaajar_dev");
     expect(parsed.ENABLE_DEMO_SEED).toBe(false);
+    expect(parsed.DB_POOL_MAX).toBeUndefined();
+    expect(parsed.DB_STATEMENT_TIMEOUT_MS).toBe(10_000);
     expect(parsed.AI_TIMEOUT_MS).toBe(25_000);
+    expect(parsed.CRON_SECRET).toBe("");
+    expect(parsed.NEXT_PUBLIC_SENTRY_DSN).toBe("");
+    expect(parsed.ALLOW_PORTFOLIO_DEMO_BILLING).toBe(false);
   });
 
   it("fails fast when required environment variables are missing", () => {
@@ -113,8 +131,105 @@ describe("M0 env validation (src/lib/env.ts)", () => {
 
   it("rejects ENABLE_DEMO_SEED=true when NODE_ENV=production", () => {
     expect(() =>
-      parseEnv(createValidEnvInput({ NODE_ENV: "production", ENABLE_DEMO_SEED: "true" }))
+      parseEnv(
+        createValidEnvInput({
+          NODE_ENV: "production",
+          PAYMENT_MODE: "xendit_sandbox",
+          ENABLE_DEMO_SEED: "true",
+        })
+      )
     ).toThrow(/ENABLE_DEMO_SEED must be false in production/);
+  });
+
+  it("validates DB_POOL_MAX (optional int 1..20) and DB_STATEMENT_TIMEOUT_MS (int 1000..60000)", () => {
+    expect(parseEnv(createValidEnvInput({ DB_POOL_MAX: "" })).DB_POOL_MAX).toBeUndefined();
+    expect(parseEnv(createValidEnvInput({ DB_POOL_MAX: "1" })).DB_POOL_MAX).toBe(1);
+    expect(parseEnv(createValidEnvInput({ DB_POOL_MAX: "20" })).DB_POOL_MAX).toBe(20);
+    expect(() => parseEnv(createValidEnvInput({ DB_POOL_MAX: "0" }))).toThrow(/DB_POOL_MAX/);
+    expect(() => parseEnv(createValidEnvInput({ DB_POOL_MAX: "21" }))).toThrow(/DB_POOL_MAX/);
+    expect(() => parseEnv(createValidEnvInput({ DB_POOL_MAX: "2.5" }))).toThrow(/DB_POOL_MAX/);
+
+    expect(
+      parseEnv(createValidEnvInput({ DB_STATEMENT_TIMEOUT_MS: "" })).DB_STATEMENT_TIMEOUT_MS
+    ).toBe(10_000);
+    expect(
+      parseEnv(createValidEnvInput({ DB_STATEMENT_TIMEOUT_MS: "1000" })).DB_STATEMENT_TIMEOUT_MS
+    ).toBe(1000);
+    expect(
+      parseEnv(createValidEnvInput({ DB_STATEMENT_TIMEOUT_MS: "60000" })).DB_STATEMENT_TIMEOUT_MS
+    ).toBe(60_000);
+    expect(() => parseEnv(createValidEnvInput({ DB_STATEMENT_TIMEOUT_MS: "999" }))).toThrow(
+      /DB_STATEMENT_TIMEOUT_MS/
+    );
+    expect(() => parseEnv(createValidEnvInput({ DB_STATEMENT_TIMEOUT_MS: "60001" }))).toThrow(
+      /DB_STATEMENT_TIMEOUT_MS/
+    );
+  });
+
+  it("requires CRON_SECRET >= 32 chars in production only", () => {
+    expect(
+      parseEnv(createValidEnvInput({ NODE_ENV: "development", CRON_SECRET: "" })).CRON_SECRET
+    ).toBe("");
+
+    expect(() =>
+      parseEnv(
+        createValidEnvInput({
+          NODE_ENV: "production",
+          PAYMENT_MODE: "xendit_sandbox",
+          CRON_SECRET: "",
+        })
+      )
+    ).toThrow(/CRON_SECRET must be at least 32 characters in production/);
+
+    expect(() =>
+      parseEnv(
+        createValidEnvInput({
+          NODE_ENV: "production",
+          PAYMENT_MODE: "xendit_sandbox",
+          CRON_SECRET: "short-secret-under-32-chars",
+        })
+      )
+    ).toThrow(/CRON_SECRET must be at least 32 characters in production/);
+
+    const validProd = parseEnv(
+      createValidEnvInput({
+        NODE_ENV: "production",
+        PAYMENT_MODE: "xendit_sandbox",
+        CRON_SECRET: "a".repeat(32),
+      })
+    );
+    expect(validProd.CRON_SECRET).toBe("a".repeat(32));
+  });
+
+  it("requires explicit ALLOW_PORTFOLIO_DEMO_BILLING=true when PAYMENT_MODE=demo_simulation in production", () => {
+    expect(() =>
+      parseEnv(
+        createValidEnvInput({
+          NODE_ENV: "production",
+          PAYMENT_MODE: "demo_simulation",
+          ALLOW_PORTFOLIO_DEMO_BILLING: "false",
+        })
+      )
+    ).toThrow(/ALLOW_PORTFOLIO_DEMO_BILLING=true/);
+
+    const allowedDemoProd = parseEnv(
+      createValidEnvInput({
+        NODE_ENV: "production",
+        PAYMENT_MODE: "demo_simulation",
+        ALLOW_PORTFOLIO_DEMO_BILLING: "true",
+      })
+    );
+    expect(allowedDemoProd.ALLOW_PORTFOLIO_DEMO_BILLING).toBe(true);
+
+    const sandboxProd = parseEnv(
+      createValidEnvInput({
+        NODE_ENV: "production",
+        PAYMENT_MODE: "xendit_sandbox",
+        ALLOW_PORTFOLIO_DEMO_BILLING: "false",
+      })
+    );
+    expect(sandboxProd.PAYMENT_MODE).toBe("xendit_sandbox");
+    expect(sandboxProd.ALLOW_PORTFOLIO_DEMO_BILLING).toBe(false);
   });
 
   it("uses build-safe defaults when SKIP_ENV_VALIDATION=true and caches getEnv()", () => {
@@ -157,5 +272,10 @@ describe("M0 env validation (src/lib/env.ts)", () => {
     expect(env.NODE_ENV).toBe("production");
     expect(env.DB_SCHEMA).toBe("lokaajar");
     expect(env.DATABASE_URL).toContain("postgresql://");
+    expect(env.PAYMENT_MODE).toBe("xendit_sandbox");
+    expect(env.ALLOW_PORTFOLIO_DEMO_BILLING).toBe(false);
+    expect(env.CRON_SECRET.length).toBeGreaterThanOrEqual(32);
+    expect(env.DB_STATEMENT_TIMEOUT_MS).toBe(10_000);
+    expect(env.NEXT_PUBLIC_SENTRY_DSN).toBe("");
   });
 });

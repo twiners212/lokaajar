@@ -64,9 +64,13 @@ const TEST_DEFAULT_ENV: Record<string, string> = {
   AI_API_KEY: "test-only-ai-api-key",
   AI_TIMEOUT_MS: "25000",
   PAYMENT_MODE: "demo_simulation",
+  ALLOW_PORTFOLIO_DEMO_BILLING: "false",
   PAYMENT_WEBHOOK_SECRET: "test-only-webhook-secret",
   RESEND_API_KEY: "test-only-resend-api-key",
+  CRON_SECRET: "test-only-cron-secret-at-least-32-characters-long",
+  DB_STATEMENT_TIMEOUT_MS: "10000",
   SENTRY_DSN: "",
+  NEXT_PUBLIC_SENTRY_DSN: "",
   SENTRY_RELEASE: "0.1.0",
 };
 

@@ -6,6 +6,7 @@ import { generateCurriculumDocumentWithAi } from "@/modules/curriculum-admin/ser
 import { requireStaffSession } from "@/modules/identity-tenant/session-guard";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const AI_CURRICULUM_RATE_LIMIT = {
   maxRequests: 10,

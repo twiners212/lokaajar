@@ -8,6 +8,7 @@ import {
 } from "@/modules/psychometrics-ctt/http";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const exportAnalysisQuerySchema = z
   .object({
