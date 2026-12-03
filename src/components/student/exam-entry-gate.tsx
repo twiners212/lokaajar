@@ -207,9 +207,9 @@ export function ExamEntryGate() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-md flex-col">
+    <div className="flex min-h-screen w-full flex-col">
       {/* Minimal 48px Centered Header */}
-      <header className="bg-elevated border-hairline flex h-12 shrink-0 items-center justify-center border-b px-4">
+      <header className="bg-elevated border-hairline flex h-12 w-full shrink-0 items-center justify-center border-b px-4">
         <div className="flex items-center gap-2">
           <LokaAjarMark className="h-5 w-5" />
           <span className="text-text-primary text-sm font-semibold">
@@ -218,7 +218,7 @@ export function ExamEntryGate() {
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col gap-4 px-4 py-4">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-4">
         {existingAttempt && (
           <div
             data-testid="resume-existing-exam-banner"
@@ -574,16 +574,18 @@ export function ExamEntryGate() {
 
       {step === "prep" && lookupData && selectedStudent && (
         <footer className="bg-elevated border-hairline sticky bottom-0 z-20 w-full border-t px-4 py-3">
-          <button
-            type="button"
-            disabled={!prepConfirmed || submitting}
-            data-testid="btn-start-exam"
-            onClick={handleJoinExam}
-            className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <span>{submitting ? "Memuat Soal..." : "Mulai Ujian"}</span>
-            <span aria-hidden="true">→</span>
-          </button>
+          <div className="mx-auto w-full max-w-md">
+            <button
+              type="button"
+              disabled={!prepConfirmed || submitting}
+              data-testid="btn-start-exam"
+              onClick={handleJoinExam}
+              className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span>{submitting ? "Memuat Soal..." : "Mulai Ujian"}</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
         </footer>
       )}
     </div>

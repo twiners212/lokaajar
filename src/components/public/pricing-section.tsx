@@ -4,7 +4,8 @@ import * as React from "react";
 import { Check } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { useEditorialGsap } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 type BillingCycleMode = "monthly" | "annual";
@@ -62,106 +63,150 @@ const PRICING_PLANS: readonly PricingPlan[] = [
  */
 export function PricingSection() {
   const [billingCycle, setBillingCycle] = React.useState<BillingCycleMode>("annual");
+  const sectionRef = React.useRef<HTMLElement>(null);
+  const previousCycleRef = React.useRef<BillingCycleMode>("annual");
+
+  useEditorialGsap(sectionRef, ({ gsap }) => {
+    gsap.from(".pricing-card", {
+      y: 16,
+      opacity: 0,
+      duration: 0.5,
+      ease: "power2.out",
+      stagger: 0.08,
+      immediateRender: false,
+      clearProps: "transform,opacity",
+      scrollTrigger: {
+        trigger: sectionRef.current,
+        start: "top 85%",
+        once: true,
+      },
+    });
+  });
+
+  useEditorialGsap(
+    sectionRef,
+    ({ gsap }) => {
+      if (previousCycleRef.current === billingCycle) {
+        return;
+      }
+      previousCycleRef.current = billingCycle;
+      gsap.fromTo(
+        ".pricing-amount",
+        { opacity: 0.45, y: 4 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.28,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+        }
+      );
+    },
+    billingCycle
+  );
 
   return (
-    <section
-      id="harga-sekolah"
-      className="border-hairline mx-auto max-w-7xl border-t px-4 py-16 sm:px-6 lg:px-8"
-    >
-      <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div className="max-w-xl">
-          <h2 className="text-text-primary mb-2 text-2xl font-semibold tracking-tight">
-            Harga datar per sekolah, tanpa biaya per siswa
-          </h2>
-          <p className="text-text-secondary text-base leading-relaxed text-pretty">
-            Satu langganan untuk seluruh guru dan panitia ujian di sekolah Anda.
-          </p>
+    <section id="harga-sekolah" ref={sectionRef} className="border-hairline bg-subtle/50 border-t">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-xl">
+            <h2 className="text-text-primary mb-2 text-2xl font-semibold tracking-tight">
+              Harga datar per sekolah, tanpa biaya per siswa
+            </h2>
+            <p className="text-text-secondary text-base leading-relaxed text-pretty">
+              Satu langganan untuk seluruh guru dan panitia ujian di sekolah Anda.
+            </p>
+          </div>
+
+          <div
+            className="border-hairline bg-elevated inline-flex items-center self-start rounded-full border p-1"
+            role="group"
+            aria-label="Siklus tagihan"
+          >
+            <button
+              type="button"
+              onClick={() => setBillingCycle("monthly")}
+              aria-pressed={billingCycle === "monthly"}
+              className={cn(
+                "min-h-11 cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-150",
+                billingCycle === "monthly"
+                  ? "bg-brand text-primary-foreground font-semibold"
+                  : "text-text-secondary hover:text-text-primary"
+              )}
+            >
+              Bulanan
+            </button>
+            <button
+              type="button"
+              onClick={() => setBillingCycle("annual")}
+              aria-pressed={billingCycle === "annual"}
+              className={cn(
+                "min-h-11 cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-150",
+                billingCycle === "annual"
+                  ? "bg-brand text-primary-foreground font-semibold"
+                  : "text-text-secondary hover:text-text-primary"
+              )}
+            >
+              Tahunan (Hemat 2 Bulan)
+            </button>
+          </div>
         </div>
 
-        <div
-          className="border-hairline bg-subtle inline-flex items-center self-start rounded-full border p-1"
-          role="group"
-          aria-label="Siklus tagihan"
-        >
-          <button
-            type="button"
-            onClick={() => setBillingCycle("monthly")}
-            aria-pressed={billingCycle === "monthly"}
-            className={cn(
-              "cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-150",
-              billingCycle === "monthly"
-                ? "bg-brand text-primary-foreground font-semibold"
-                : "text-text-secondary hover:text-text-primary"
-            )}
-          >
-            Bulanan
-          </button>
-          <button
-            type="button"
-            onClick={() => setBillingCycle("annual")}
-            aria-pressed={billingCycle === "annual"}
-            className={cn(
-              "cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-150",
-              billingCycle === "annual"
-                ? "bg-brand text-primary-foreground font-semibold"
-                : "text-text-secondary hover:text-text-primary"
-            )}
-          >
-            Tahunan (Hemat 2 Bulan)
-          </button>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
-        {PRICING_PLANS.map((plan) => (
-          <article
-            key={plan.id}
-            className={cn(
-              "bg-elevated flex h-full flex-col justify-between gap-6 rounded-lg p-6",
-              plan.highlighted ? "border-brand border-2" : "border-hairline border"
-            )}
-          >
-            <div className="flex flex-col gap-4">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="text-text-primary text-lg font-semibold">{plan.name}</h3>
-                  <p className="text-text-secondary text-[15px]">{plan.subtitle}</p>
+        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+          {PRICING_PLANS.map((plan) => (
+            <article
+              key={plan.id}
+              className={cn(
+                "pricing-card bg-elevated border-hairline flex h-full flex-col justify-between gap-6 rounded-lg border p-6",
+                plan.highlighted && "border-t-brand border-t-2"
+              )}
+            >
+              <div className="flex flex-col gap-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-text-primary text-lg font-semibold">{plan.name}</h3>
+                    <p className="text-text-secondary text-[15px]">{plan.subtitle}</p>
+                  </div>
+                  {plan.badgeText && (
+                    <Badge variant={plan.badgeVariant ?? "default"} className="shrink-0">
+                      {plan.badgeText}
+                    </Badge>
+                  )}
                 </div>
-                {plan.badgeText && (
-                  <Badge variant={plan.badgeVariant ?? "default"} className="shrink-0">
-                    {plan.badgeText}
-                  </Badge>
-                )}
+
+                <div className="pricing-amount text-text-primary text-2xl font-bold tracking-tight tabular-nums">
+                  {billingCycle === "annual" ? plan.annualPrice : plan.monthlyPrice}
+                </div>
+
+                <ul className="border-hairline text-text-primary flex flex-col gap-2.5 border-t pt-4 text-[15px] tabular-nums">
+                  {plan.features.map((feature) => (
+                    <li key={feature} className="flex items-center gap-2">
+                      <Check className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              <div className="text-text-primary text-2xl font-bold tracking-tight tabular-nums">
-                {billingCycle === "annual" ? plan.annualPrice : plan.monthlyPrice}
-              </div>
-
-              <ul className="border-hairline text-text-primary flex flex-col gap-2.5 border-t pt-4 text-[15px] tabular-nums">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-center gap-2">
-                    <Check className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <footer>
-              <a href="#uji-coba" className="block w-full">
-                <Button variant={plan.highlighted ? "default" : "secondary"} className="w-full">
+              <footer>
+                <a
+                  href="#uji-coba"
+                  className={cn(
+                    buttonVariants({ variant: plan.highlighted ? "default" : "secondary" }),
+                    "min-h-11 w-full"
+                  )}
+                >
                   {plan.ctaLabel}
-                </Button>
-              </a>
-            </footer>
-          </article>
-        ))}
-      </div>
+                </a>
+              </footer>
+            </article>
+          ))}
+        </div>
 
-      <p className="text-text-secondary mt-6 text-center text-[13px] font-medium tabular-nums">
-        Top-up +100 unit AI Rp25.000 kapan saja.
-      </p>
+        <p className="text-text-secondary mt-6 text-center text-[13px] font-medium tabular-nums">
+          Top-up +100 unit AI Rp25.000 kapan saja.
+        </p>
+      </div>
     </section>
   );
 }

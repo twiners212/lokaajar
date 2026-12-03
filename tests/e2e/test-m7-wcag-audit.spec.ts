@@ -46,6 +46,75 @@ async function waitForPageReady(page: Page, waitForText?: RegExp | string): Prom
   await page.waitForTimeout(250);
 }
 
+async function assertNoHorizontalOverflow(
+  page: Page,
+  screenLabel: string,
+  failures: string[]
+): Promise<void> {
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+  }));
+  if (metrics.scrollWidth > metrics.innerWidth + 1) {
+    failures.push(
+      `[Horizontal Overflow] ${screenLabel}: scrollWidth=${metrics.scrollWidth}px > innerWidth=${metrics.innerWidth}px`
+    );
+  }
+}
+
+async function assertMinTouchTarget(
+  locator: Locator,
+  controlLabel: string,
+  failures: string[],
+  minWidth = 44,
+  minHeight = 44
+): Promise<void> {
+  await expect(locator, `Expected visible touch control: ${controlLabel}`).toBeVisible();
+  const box = await locator.boundingBox();
+  if (!box) {
+    failures.push(`[Touch Target Missing Box] ${controlLabel}: boundingBox() returned null`);
+    return;
+  }
+  if (box.width < minWidth || box.height < minHeight) {
+    failures.push(
+      `[Touch Target <${minWidth}x${minHeight}] ${controlLabel}: size=${Math.round(box.width)}x${Math.round(box.height)}px`
+    );
+  }
+}
+
+async function assertOpaqueInReducedMotion(
+  locator: Locator,
+  elementLabel: string,
+  failures: string[]
+): Promise<void> {
+  await locator.scrollIntoViewIfNeeded();
+  await expect(
+    locator,
+    `Expected visible element under reduced-motion: ${elementLabel}`
+  ).toBeVisible();
+  const result = await locator.evaluate((node) => {
+    let cur: HTMLElement | null = node as HTMLElement;
+    const lowOpacityAncestors: Array<{ tag: string; opacity: string }> = [];
+    while (cur && cur !== document.documentElement) {
+      const opacity = window.getComputedStyle(cur).opacity;
+      if (Number.parseFloat(opacity) < 0.99) {
+        lowOpacityAncestors.push({ tag: cur.tagName.toLowerCase(), opacity });
+      }
+      cur = cur.parentElement;
+    }
+    return {
+      selfOpacity: window.getComputedStyle(node).opacity,
+      lowOpacityAncestors,
+    };
+  });
+
+  if (result.selfOpacity !== "1" || result.lowOpacityAncestors.length > 0) {
+    failures.push(
+      `[Reduced Motion Opacity] ${elementLabel}: selfOpacity=${result.selfOpacity}, lowOpacityAncestors=${JSON.stringify(result.lowOpacityAncestors)}`
+    );
+  }
+}
+
 async function runAxeAuditForScreen(
   page: Page,
   screenLabel: string,
@@ -54,6 +123,7 @@ async function runAxeAuditForScreen(
   waitForText?: RegExp | string
 ): Promise<void> {
   await waitForPageReady(page, waitForText);
+  await assertNoHorizontalOverflow(page, screenLabel, failures);
 
   for (const mode of ["light", "dark"] as const) {
     await applyThemeMode(page, mode);
@@ -231,6 +301,7 @@ test.describe("TEST-008 #3 M7 WCAG 2.1 AA Audit (Light & Dark), Keyboard Nav & M
     browser,
     page,
   }, testInfo) => {
+    test.slow();
     const failures: string[] = [];
     const auditedScreens = new Set<string>();
     const isDesktopProject = testInfo.project.name === "desktop";
@@ -240,6 +311,54 @@ test.describe("TEST-008 #3 M7 WCAG 2.1 AA Audit (Light & Dark), Keyboard Nav & M
     // =========================================================================
     await page.goto("/");
     await runAxeAuditForScreen(page, "SCR-00 /", failures, auditedScreens, /LokaAjar/i);
+
+    if (!isDesktopProject) {
+      // Mobile (375x812): LandingHeader hamburger menu (#landing-mobile-menu) + ComparisonSection stacked cards
+      const landingMenuToggle = page.locator('header button[aria-controls="landing-mobile-menu"]');
+      await expect(landingMenuToggle).toBeVisible();
+      await expect(landingMenuToggle).toHaveAttribute("aria-expanded", "false");
+      await assertMinTouchTarget(landingMenuToggle, "SCR-00 LandingHeader hamburger", failures);
+
+      const landingMobileMenu = page.locator("#landing-mobile-menu");
+      await expect(landingMobileMenu).toBeHidden();
+
+      await landingMenuToggle.click();
+      await expect(landingMenuToggle).toHaveAttribute("aria-expanded", "true");
+      await expect(landingMobileMenu).toBeVisible();
+      await assertNoHorizontalOverflow(page, "SCR-00 / (Mobile Menu Open)", failures);
+
+      for (const linkPattern of [
+        /^Masuk$/i,
+        /^Fitur$/i,
+        /^Perbandingan$/i,
+        /^Harga Sekolah$/i,
+        /^Tanya Jawab$/i,
+      ]) {
+        const navLink = landingMobileMenu.getByRole("link", { name: linkPattern });
+        await expect(navLink).toBeVisible();
+        await assertMinTouchTarget(
+          navLink,
+          `SCR-00 #landing-mobile-menu link ${linkPattern.source}`,
+          failures
+        );
+      }
+
+      // Clicking an anchor link closes #landing-mobile-menu cleanly
+      await landingMobileMenu.getByRole("link", { name: /^Perbandingan$/i }).click();
+      await expect(landingMobileMenu).toBeHidden();
+      await expect(landingMenuToggle).toHaveAttribute("aria-expanded", "false");
+
+      // ComparisonSection renders stacked cards cleanly on mobile without desktop table overflow
+      const comparisonSection = page.locator("#perbandingan");
+      await comparisonSection.scrollIntoViewIfNeeded();
+      await expect(comparisonSection.locator("table")).toBeHidden();
+      await expect(
+        comparisonSection.getByText(/Prota, Promes, ATP, dan RPM/i).first()
+      ).toBeVisible();
+      await expect(comparisonSection.getByText(/Cara Manual Biasanya/i).first()).toBeVisible();
+      await expect(comparisonSection.getByText(/Dengan LokaAjar/i).first()).toBeVisible();
+      await assertNoHorizontalOverflow(page, "SCR-00 / (Mobile ComparisonSection)", failures);
+    }
 
     await page.goto("/syarat-ketentuan");
     await runAxeAuditForScreen(
@@ -259,6 +378,21 @@ test.describe("TEST-008 #3 M7 WCAG 2.1 AA Audit (Light & Dark), Keyboard Nav & M
       /Kebijakan Privasi/i
     );
 
+    await page.goto("/daftar");
+    await runAxeAuditForScreen(
+      page,
+      "SCR-01 /daftar",
+      failures,
+      auditedScreens,
+      /Uji Coba 30 Hari/i
+    );
+    await expect(
+      page
+        .locator("h1")
+        .filter({ hasText: /LokaAjar/i })
+        .first()
+    ).toBeVisible();
+
     await page.goto("/masuk");
     await runAxeAuditForScreen(
       page,
@@ -267,6 +401,12 @@ test.describe("TEST-008 #3 M7 WCAG 2.1 AA Audit (Light & Dark), Keyboard Nav & M
       auditedScreens,
       /Masuk ke Ruang Kerja/i
     );
+    await expect(
+      page
+        .locator("h1")
+        .filter({ hasText: /LokaAjar/i })
+        .first()
+    ).toBeVisible();
     await verifyFocusVisibleOnTab(page, "SCR-01 /masuk", 6, failures);
 
     await page.getByRole("tab", { name: /Daftar Sekolah/i }).click();
@@ -286,6 +426,72 @@ test.describe("TEST-008 #3 M7 WCAG 2.1 AA Audit (Light & Dark), Keyboard Nav & M
       auditedScreens,
       /Kode Undangan Sekolah/i
     );
+
+    // Reduced-motion verification on / and /masuk (GSAP matchMedia must leave elements at opacity: 1)
+    const reducedMotionContext = await browser.newContext({
+      viewport: isDesktopProject ? { width: 1280, height: 720 } : { width: 375, height: 812 },
+      reducedMotion: "reduce",
+    });
+    try {
+      const rmPage = await reducedMotionContext.newPage();
+      await rmPage.emulateMedia({ reducedMotion: "reduce" });
+      await rmPage.goto("/");
+      await waitForPageReady(rmPage, /LokaAjar/i);
+
+      await assertOpaqueInReducedMotion(
+        rmPage
+          .locator("h1")
+          .filter({ hasText: /Ujian Anti-Curang/i })
+          .first(),
+        "Hero H1 (reduced-motion /)",
+        failures
+      );
+      await assertOpaqueInReducedMotion(
+        rmPage
+          .getByRole("link", { name: /Ajukan Uji Coba Gratis 30 Hari/i })
+          .or(rmPage.getByRole("button", { name: /Ajukan Uji Coba Gratis 30 Hari/i }))
+          .first(),
+        "Hero Primary CTA (reduced-motion /)",
+        failures
+      );
+      await assertOpaqueInReducedMotion(
+        rmPage.locator("#harga-sekolah h2"),
+        "Pricing Heading (reduced-motion /)",
+        failures
+      );
+      await assertOpaqueInReducedMotion(
+        rmPage
+          .locator("#harga-sekolah article")
+          .filter({ hasText: /Paket Standar/i })
+          .first(),
+        "Pricing Featured Plan Card (reduced-motion /)",
+        failures
+      );
+
+      await rmPage.goto("/masuk");
+      await waitForPageReady(rmPage, /Masuk ke Ruang Kerja/i);
+      await assertOpaqueInReducedMotion(
+        rmPage
+          .locator("h1")
+          .filter({ hasText: /LokaAjar/i })
+          .first(),
+        "AuthPortal H1 (reduced-motion /masuk)",
+        failures
+      );
+      await assertOpaqueInReducedMotion(
+        rmPage.locator("#signin-email"),
+        "SignIn Email Input (reduced-motion /masuk)",
+        failures
+      );
+      await rmPage.getByRole("tab", { name: /Daftar Sekolah/i }).click();
+      await assertOpaqueInReducedMotion(
+        rmPage.locator("#register-institution-name"),
+        "Register Institution Input (reduced-motion /masuk)",
+        failures
+      );
+    } finally {
+      await reducedMotionContext.close();
+    }
 
     // =========================================================================
     // 2. Staff Desktop Screens (SCR-02 through SCR-11) & Keyboard Nav (Ctrl+K/Esc)
@@ -586,6 +792,171 @@ test.describe("TEST-008 #3 M7 WCAG 2.1 AA Audit (Light & Dark), Keyboard Nav & M
       if (isDesktopProject) {
         await mobileContext.close();
       }
+    }
+
+    // =========================================================================
+    // 4. Mobile Staff Workspace Responsiveness (375x812) — Drawer, Toggle, Cards, Grids
+    // =========================================================================
+    if (!isDesktopProject) {
+      await page.goto("/masuk");
+      await waitForPageReady(page, /Masuk ke Ruang Kerja/i);
+      await page.locator("#signin-email").fill(fixtures.adminEmail);
+      await page.locator("#signin-password").fill(fixtures.adminPassword);
+      await page.getByRole("button", { name: /Masuk ke Ruang Kerja/i }).click();
+      await page.waitForURL("**/beranda");
+      await waitForPageReady(page, /Beranda/i);
+      await assertNoHorizontalOverflow(page, "SCR-02 /beranda [mobile]", failures);
+
+      // TopWorkspaceNav mobile drawer (#staff-mobile-drawer)
+      const staffDrawerToggle = page.locator('header button[aria-controls="staff-mobile-drawer"]');
+      await expect(staffDrawerToggle).toBeVisible();
+      await expect(staffDrawerToggle).toHaveAttribute("aria-expanded", "false");
+      await assertMinTouchTarget(staffDrawerToggle, "TopWorkspaceNav drawer toggle", failures);
+
+      const staffDrawer = page.locator("#staff-mobile-drawer");
+      await expect(staffDrawer).toBeHidden();
+
+      await staffDrawerToggle.click();
+      await expect(staffDrawerToggle).toHaveAttribute("aria-expanded", "true");
+      await expect(staffDrawer).toBeVisible();
+      await assertNoHorizontalOverflow(
+        page,
+        "SCR-02 /beranda (Staff Drawer Open) [mobile]",
+        failures
+      );
+
+      for (const pillarRegex of [
+        /Kurikulum & Dokumen/i,
+        /Bank Soal & Ujian/i,
+        /Analisis & Nilai/i,
+        /Permainan Kelas/i,
+      ]) {
+        const pillarLink = staffDrawer.getByRole("link", { name: pillarRegex });
+        await expect(pillarLink).toBeVisible();
+        await assertMinTouchTarget(
+          pillarLink,
+          `#staff-mobile-drawer link ${pillarRegex.source}`,
+          failures
+        );
+      }
+
+      // Close drawer cleanly, then reopen to switch role to Guru (TEACHER)
+      await staffDrawerToggle.click();
+      await expect(staffDrawer).toBeHidden();
+      await expect(staffDrawerToggle).toHaveAttribute("aria-expanded", "false");
+
+      await staffDrawerToggle.click();
+      await expect(staffDrawer).toBeVisible();
+      const guruRoleBtn = staffDrawer.getByRole("button", { name: /Guru/i }).first();
+      await assertMinTouchTarget(guruRoleBtn, "#staff-mobile-drawer Guru role button", failures);
+      const switchRolePromise = page.waitForResponse(
+        (res) => res.url().includes("/api/v1/auth/switch-role") && res.request().method() === "POST"
+      );
+      await guruRoleBtn.click();
+      const switchRoleRes = await switchRolePromise;
+      expect(switchRoleRes.ok()).toBe(true);
+
+      // SCR-04: /kurikulum/dokumen mobile panel toggle ("Form Pengaturan" <-> "Editor Dokumen")
+      await page.goto(`/kurikulum/dokumen?docId=${fixtures.curriculumDocId}`);
+      await waitForPageReady(page, /RPM Fotosintesis WCAG/i);
+      await assertNoHorizontalOverflow(page, "SCR-04 /kurikulum/dokumen [mobile]", failures);
+
+      const formToggleBtn = page
+        .getByRole("button", { name: /Form Pengaturan/i })
+        .or(page.getByRole("tab", { name: /Form Pengaturan/i }))
+        .first();
+      const editorToggleBtn = page
+        .getByRole("button", { name: /Editor Dokumen/i })
+        .or(page.getByRole("tab", { name: /Editor Dokumen/i }))
+        .first();
+      await assertMinTouchTarget(formToggleBtn, "SCR-04 Form Pengaturan toggle [mobile]", failures);
+      await assertMinTouchTarget(
+        editorToggleBtn,
+        "SCR-04 Editor Dokumen toggle [mobile]",
+        failures
+      );
+
+      const leftFormHeading = page.getByRole("heading", {
+        name: /Parameter Kurikulum 13\/2025/i,
+      });
+      const rightEditorSection = page.locator(
+        'section[aria-label="Editor Dokumen Kurikulum Terstruktur"]'
+      );
+
+      await formToggleBtn.click();
+      await expect(leftFormHeading).toBeVisible();
+      await expect(rightEditorSection).toBeHidden();
+
+      await editorToggleBtn.click();
+      await expect(rightEditorSection).toBeVisible();
+      await expect(leftFormHeading).toBeHidden();
+      await assertNoHorizontalOverflow(
+        page,
+        "SCR-04 /kurikulum/dokumen (Editor) [mobile]",
+        failures
+      );
+
+      // SCR-06: /bank-soal stacked cards (<md) + >=44px touch buttons + zero overflow
+      await page.goto("/bank-soal");
+      await waitForPageReady(page, /Bank Soal WCAG/i);
+      await expect(page.getByText(/Gas utama yang dilepaskan/i).first()).toBeVisible();
+      await assertNoHorizontalOverflow(page, "SCR-06 /bank-soal [mobile]", failures);
+      await expect(page.locator("table")).toBeHidden();
+
+      const bankCardButtons = page.locator("main .md\\:hidden button:visible");
+      const bankCardBtnCount = await bankCardButtons.count();
+      expect(
+        bankCardBtnCount,
+        "Expected visible mobile stacked card action buttons on /bank-soal"
+      ).toBeGreaterThan(0);
+      for (let i = 0; i < Math.min(bankCardBtnCount, 4); i += 1) {
+        await assertMinTouchTarget(
+          bankCardButtons.nth(i),
+          `SCR-06 /bank-soal mobile card button #${i + 1}`,
+          failures
+        );
+      }
+
+      // SCR-09: /analisis zero horizontal overflow + >=44px tab targets
+      await page.goto(`/analisis?sessionId=${fixtures.closedExamSessionId}`);
+      await waitForPageReady(page, /Ujian Selesai CTT/i);
+      await assertNoHorizontalOverflow(page, "SCR-09 /analisis (Rekap) [mobile]", failures);
+
+      const cttTab = page.getByRole("tab", { name: /Analisis Butir Soal/i });
+      await assertMinTouchTarget(cttTab, "SCR-09 Analisis Butir Soal tab [mobile]", failures);
+      await cttTab.click();
+      await waitForPageReady(page, /Pakai Lagi|Perbaiki|Ganti/i);
+      await assertNoHorizontalOverflow(
+        page,
+        "SCR-09 /analisis (Analisis Butir Soal) [mobile]",
+        failures
+      );
+
+      // SCR-10: /nilai & /nilai/presensi sticky matrix + >=44px mobile controls + zero overflow
+      await page.goto("/nilai");
+      await waitForPageReady(page, /Sumatif IPA/i);
+      await assertNoHorizontalOverflow(page, "SCR-10 /nilai [mobile]", failures);
+
+      const editColBtn = page.getByRole("button", { name: /^Edit kolom /i }).first();
+      const deleteColBtn = page.getByRole("button", { name: /^Hapus kolom /i }).first();
+      await assertMinTouchTarget(editColBtn, "SCR-10 /nilai Edit kolom button [mobile]", failures);
+      await assertMinTouchTarget(
+        deleteColBtn,
+        "SCR-10 /nilai Hapus kolom button [mobile]",
+        failures
+      );
+
+      await page.goto("/nilai/presensi");
+      await waitForPageReady(page, /Riwayat Pertemuan \(1\)/i);
+      await assertNoHorizontalOverflow(page, "SCR-10 /nilai/presensi [mobile]", failures);
+
+      const attendanceGroup = page.getByRole("group", { name: /Status kehadiran/i }).first();
+      const attendancePill = attendanceGroup.getByRole("button").first();
+      await assertMinTouchTarget(
+        attendancePill,
+        "SCR-10 /nilai/presensi H/S/I/A pill [mobile]",
+        failures
+      );
     }
 
     if (isDesktopProject) {

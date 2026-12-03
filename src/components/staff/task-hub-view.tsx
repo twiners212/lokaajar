@@ -228,7 +228,7 @@ export function TaskHubView() {
       >
         <Link
           href="/kurikulum/dokumen"
-          className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
+          className="border-hairline border-l-brand bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border border-l-2 p-4 transition-colors duration-150"
         >
           <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
@@ -243,7 +243,7 @@ export function TaskHubView() {
 
         <Link
           href="/ujian"
-          className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
+          className="border-hairline border-l-brand bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border border-l-2 p-4 transition-colors duration-150"
         >
           <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
             <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
@@ -260,7 +260,7 @@ export function TaskHubView() {
 
         <Link
           href="/analisis"
-          className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
+          className="border-hairline border-l-brand bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border border-l-2 p-4 transition-colors duration-150"
         >
           <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
             <BarChart3 className="h-5 w-5" aria-hidden="true" />
@@ -275,7 +275,7 @@ export function TaskHubView() {
 
         <Link
           href="/permainan"
-          className="border-hairline bg-elevated hover:border-brand flex h-full items-start gap-3 rounded-lg border p-4 transition-colors duration-100"
+          className="border-hairline border-l-brand bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border border-l-2 p-4 transition-colors duration-150"
         >
           <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
             <Gamepad2 className="h-5 w-5" aria-hidden="true" />
@@ -311,7 +311,7 @@ export function TaskHubView() {
                 {canReadMasterData && (
                   <Link
                     href="/bank-soal"
-                    className="text-text-secondary hover:text-brand inline-flex items-center gap-1 text-xs font-medium hover:underline"
+                    className="text-text-secondary hover:text-brand inline-flex min-h-11 items-center gap-1 text-xs font-medium transition-colors duration-150 hover:underline sm:min-h-0"
                   >
                     <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Bank Soal</span>
@@ -319,14 +319,14 @@ export function TaskHubView() {
                 )}
                 <Link
                   href="/ujian/pts-pas"
-                  className="text-text-secondary hover:text-brand inline-flex items-center gap-1 text-xs font-medium hover:underline"
+                  className="text-text-secondary hover:text-brand inline-flex min-h-11 items-center gap-1 text-xs font-medium transition-colors duration-150 hover:underline sm:min-h-0"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>PTS/PAS Sekolah</span>
                 </Link>
                 <Link
                   href="/ujian"
-                  className="text-brand inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+                  className="text-brand inline-flex min-h-11 items-center gap-1 text-xs font-semibold transition-colors duration-150 hover:underline sm:min-h-0"
                 >
                   <span>Kelola Ujian Kelas</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -363,7 +363,7 @@ export function TaskHubView() {
                         {session.status === "OPEN" ? (
                           <Link
                             href={`/ujian/${session.id}/pantau`}
-                            className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+                            className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex min-h-11 items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition-colors duration-150 sm:min-h-9 sm:px-3 sm:py-1.5"
                           >
                             <MonitorCheck className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Pantau Langsung</span>
@@ -371,7 +371,7 @@ export function TaskHubView() {
                         ) : (
                           <Link
                             href="/ujian"
-                            className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors"
+                            className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-semibold transition-colors duration-150 sm:min-h-9 sm:px-3 sm:py-1.5"
                           >
                             <span>Atur Sesi</span>
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -397,7 +397,7 @@ export function TaskHubView() {
                     {canReadMasterData && (
                       <Link
                         href="/ujian"
-                        className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors"
+                        className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors duration-150 sm:min-h-9"
                       >
                         <MonitorCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Atur Ujian Kelas</span>
@@ -406,7 +406,7 @@ export function TaskHubView() {
                     {isAdmin && (
                       <Link
                         href="/pengaturan?tab=kelas-siswa"
-                        className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors"
+                        className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors duration-150 sm:min-h-9"
                       >
                         <Users className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Kelola Kelas &amp; Siswa</span>
@@ -426,7 +426,7 @@ export function TaskHubView() {
               </CardTitle>
               <Link
                 href="/nilai"
-                className="text-brand inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+                className="text-brand inline-flex min-h-11 items-center gap-1 text-xs font-semibold transition-colors duration-150 hover:underline sm:min-h-0"
               >
                 <span>Buka Buku Nilai</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -435,7 +435,7 @@ export function TaskHubView() {
             <CardContent className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2">
               <Link
                 href="/ujian/pts-pas"
-                className="border-hairline bg-subtle/40 hover:border-brand flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
+                className="border-hairline bg-subtle/40 hover:border-brand/60 hover:bg-brand-tint/15 flex min-h-11 items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors duration-150"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <ShieldCheck className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
@@ -453,7 +453,7 @@ export function TaskHubView() {
 
               <Link
                 href="/analisis"
-                className="border-hairline bg-subtle/40 hover:border-brand flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
+                className="border-hairline bg-subtle/40 hover:border-brand/60 hover:bg-brand-tint/15 flex min-h-11 items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors duration-150"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <BarChart3 className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
@@ -471,7 +471,7 @@ export function TaskHubView() {
 
               <Link
                 href="/nilai"
-                className="border-hairline bg-subtle/40 hover:border-brand flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
+                className="border-hairline bg-subtle/40 hover:border-brand/60 hover:bg-brand-tint/15 flex min-h-11 items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors duration-150"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <FileSpreadsheet className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
@@ -489,7 +489,7 @@ export function TaskHubView() {
 
               <Link
                 href="/nilai/presensi"
-                className="border-hairline bg-subtle/40 hover:border-brand flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
+                className="border-hairline bg-subtle/40 hover:border-brand/60 hover:bg-brand-tint/15 flex min-h-11 items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors duration-150"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <CalendarCheck className="text-brand h-4 w-4 shrink-0" aria-hidden="true" />
@@ -516,14 +516,14 @@ export function TaskHubView() {
               <div className="flex flex-wrap items-center gap-3">
                 <Link
                   href="/kurikulum/pustaka-bersama"
-                  className="text-text-secondary hover:text-brand inline-flex items-center gap-1 text-xs font-medium hover:underline"
+                  className="text-text-secondary hover:text-brand inline-flex min-h-11 items-center gap-1 text-xs font-medium transition-colors duration-150 hover:underline sm:min-h-0"
                 >
                   <Library className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Pustaka Bersama</span>
                 </Link>
                 <Link
                   href="/kurikulum/referensi-cp"
-                  className="text-brand inline-flex items-center gap-1 text-xs font-semibold hover:underline"
+                  className="text-brand inline-flex min-h-11 items-center gap-1 text-xs font-semibold transition-colors duration-150 hover:underline sm:min-h-0"
                 >
                   <span>Referensi CP 13/2025</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -538,7 +538,7 @@ export function TaskHubView() {
                       <Link
                         key={doc.id}
                         href={`/kurikulum/dokumen?docId=${doc.id}`}
-                        className="border-hairline bg-subtle/40 hover:border-brand flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors"
+                        className="border-hairline bg-subtle/40 hover:border-brand/60 hover:bg-brand-tint/15 flex min-h-11 items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 transition-colors duration-150"
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <Badge variant="brand" className="shrink-0">
@@ -564,7 +564,7 @@ export function TaskHubView() {
                   <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
                     <Link
                       href="/kurikulum/dokumen"
-                      className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors"
+                      className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors duration-150 sm:min-h-9"
                     >
                       <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Kelola Dokumen Saya</span>
@@ -590,14 +590,14 @@ export function TaskHubView() {
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <Link
                       href="/kurikulum/dokumen"
-                      className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors"
+                      className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold transition-colors duration-150 sm:min-h-9"
                     >
                       <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Buat Dokumen</span>
                     </Link>
                     <Link
                       href="/kurikulum/referensi-cp"
-                      className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors"
+                      className="border-hairline bg-elevated text-text-primary hover:bg-subtle inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition-colors duration-150 sm:min-h-9"
                     >
                       <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Jelajahi CP</span>
@@ -684,7 +684,7 @@ export function TaskHubView() {
               {isAdmin && (
                 <div className="border-hairline border-t pt-4">
                   <Link href="/pengaturan" className="block w-full">
-                    <Button variant="secondary" className="w-full">
+                    <Button variant="secondary" className="min-h-11 w-full sm:min-h-10">
                       <Settings className="h-4 w-4" aria-hidden="true" />
                       <span>Kelola Pengaturan Sekolah</span>
                     </Button>

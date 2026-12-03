@@ -1,7 +1,12 @@
+"use client";
+
+import * as React from "react";
 import { CheckCircle2, Cloud, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { useEditorialGsap } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
 
 const TRUST_ITEMS = [
   "Tanpa instalasi aplikasi siswa",
@@ -34,150 +39,186 @@ const SAMPLE_PROCTOR_ROWS = [
  * Hero section with 2-column desktop layout and interactive workspace/mobile exam preview.
  */
 export function HeroSection() {
+  const sectionRef = React.useRef<HTMLElement>(null);
+
+  useEditorialGsap(sectionRef, ({ gsap }) => {
+    gsap.from("[data-gsap-hero]", {
+      y: 14,
+      opacity: 0,
+      duration: 0.48,
+      ease: "power2.out",
+      stagger: 0.07,
+      clearProps: "transform,opacity",
+    });
+  });
+
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-        <div className="flex flex-col items-start gap-6 lg:col-span-6">
-          <Badge variant="brand" role="status" className="border-hairline border px-3 py-1">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Mendukung Permendikdasmen No. 13 Tahun 2025</span>
-          </Badge>
+    <section ref={sectionRef} className="bg-canvas">
+      <div className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="flex flex-col items-start gap-6 lg:col-span-6">
+            <Badge
+              variant="brand"
+              role="status"
+              data-gsap-hero=""
+              className="border-hairline border px-3 py-1"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Mendukung Permendikdasmen No. 13 Tahun 2025</span>
+            </Badge>
 
-          <h1 className="text-text-primary text-[28px] leading-[36px] font-bold tracking-tight text-balance md:text-[36px] md:leading-[44px]">
-            Ujian Anti-Curang Tanpa Aplikasi, Analisis Soal Otomatis, dan Administrasi Guru dalam
-            Satu Ruang Kerja
-          </h1>
+            <h1
+              data-gsap-hero=""
+              className="text-text-primary text-[28px] leading-[36px] font-bold tracking-tight text-balance md:text-[36px] md:leading-[44px]"
+            >
+              Ujian Anti-Curang Tanpa Aplikasi, Analisis Soal Otomatis, dan Administrasi Guru dalam
+              Satu Ruang Kerja
+            </h1>
 
-          <p className="text-text-secondary max-w-prose text-base leading-relaxed text-pretty">
-            Susun Prota hingga RPM terhubung, jalankan CBT ponsel tahan sinyal putus, analisis butir
-            soal otomatis, dan ekspor langsung ke e-Rapor.
-          </p>
+            <p
+              data-gsap-hero=""
+              className="text-text-secondary max-w-prose text-base leading-relaxed text-pretty"
+            >
+              Susun Prota hingga RPM terhubung, jalankan CBT ponsel tahan sinyal putus, analisis
+              butir soal otomatis, dan ekspor langsung ke e-Rapor.
+            </p>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <a href="#uji-coba">
-              <Button size="lg">Ajukan Uji Coba Gratis 30 Hari</Button>
-            </a>
-            <a href="#harga-sekolah">
-              <Button variant="secondary" size="lg">
+            <div data-gsap-hero="" className="flex flex-wrap items-center gap-3">
+              <a href="#uji-coba" className={cn(buttonVariants({ size: "lg" }), "min-h-11")}>
+                Ajukan Uji Coba Gratis 30 Hari
+              </a>
+              <a
+                href="#harga-sekolah"
+                className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "min-h-11")}
+              >
                 Lihat Paket Sekolah
-              </Button>
-            </a>
+              </a>
+            </div>
+
+            <ul data-gsap-hero="" className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
+              {TRUST_ITEMS.map((item) => (
+                <li
+                  key={item}
+                  className="text-text-secondary flex items-center gap-1.5 text-[13px] font-medium"
+                >
+                  <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-1">
-            {TRUST_ITEMS.map((item) => (
-              <li
-                key={item}
-                className="text-text-secondary flex items-center gap-1.5 text-[13px] font-medium"
-              >
-                <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="flex flex-col gap-4 lg:col-span-6">
-          <div className="border-hairline bg-elevated overflow-hidden rounded-lg border">
-            <div className="border-hairline bg-elevated flex items-center justify-between gap-2 border-b px-4 py-2.5">
-              <div className="flex items-center gap-2">
-                <span className="bg-brand text-primary-foreground inline-flex h-5 w-5 items-center justify-center rounded text-xs font-semibold">
-                  L
-                </span>
-                <span className="text-text-primary text-xs font-medium">SMPN 1 Nusantara</span>
-              </div>
-              <div className="hidden items-center gap-3 sm:flex">
-                <span className="text-text-secondary text-xs font-medium">
-                  Kurikulum &amp; Dokumen
-                </span>
-                <span className="text-brand border-brand border-b-2 py-1 text-xs font-semibold">
-                  Bank Soal &amp; Ujian
-                </span>
-                <span className="text-text-secondary text-xs font-medium">
-                  Analisis &amp; Nilai
-                </span>
-                <span className="text-text-secondary text-xs font-medium">Permainan Kelas</span>
-              </div>
-              <span className="border-hairline bg-subtle text-text-secondary rounded border px-2 py-0.5 text-xs font-medium tabular-nums">
-                340/500 AI
-              </span>
-            </div>
-
-            <div className="border-hairline bg-subtle flex flex-wrap items-center gap-4 border-b px-4 py-1.5">
-              <span className="text-text-secondary text-xs font-medium">Bank Soal</span>
-              <span className="text-brand text-xs font-semibold">Pantau Ujian (Live)</span>
-              <span className="text-text-secondary text-xs font-medium">Analisis Butir Soal</span>
-              <span className="text-text-secondary text-xs font-medium">Ekspor e-Rapor</span>
-            </div>
-
-            <div className="bg-canvas flex flex-col gap-3 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-text-primary text-[15px] font-semibold">
-                    PTS Matematika Kelas VIII-A
-                  </p>
-                  <p className="text-text-secondary text-xs font-medium tabular-nums">
-                    Token Sesi: 482-910 · 32 Peserta
-                  </p>
+          <div className="flex flex-col gap-4 lg:col-span-6">
+            <div
+              data-gsap-hero=""
+              className="border-hairline bg-elevated overflow-hidden rounded-lg border"
+            >
+              <div className="border-hairline bg-elevated flex items-center justify-between gap-2 border-b px-4 py-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="bg-brand text-primary-foreground inline-flex h-5 w-5 items-center justify-center rounded text-xs font-semibold">
+                    L
+                  </span>
+                  <span className="text-text-primary text-xs font-medium">SMPN 1 Nusantara</span>
                 </div>
-                <Badge variant="success" className="tabular-nums">
-                  <span className="bg-success h-1.5 w-1.5 rounded-full" aria-hidden="true" />
-                  29 Aktif
+                <div className="hidden items-center gap-3 sm:flex">
+                  <span className="text-text-secondary text-xs font-medium">
+                    Kurikulum &amp; Dokumen
+                  </span>
+                  <span className="text-brand border-brand border-b-2 py-1 text-xs font-semibold">
+                    Bank Soal &amp; Ujian
+                  </span>
+                  <span className="text-text-secondary text-xs font-medium">
+                    Analisis &amp; Nilai
+                  </span>
+                  <span className="text-text-secondary text-xs font-medium">Permainan Kelas</span>
+                </div>
+                <span className="border-hairline bg-subtle text-text-secondary rounded border px-2 py-0.5 text-xs font-medium tabular-nums">
+                  340/500 AI
+                </span>
+              </div>
+
+              <div className="border-hairline bg-subtle flex flex-wrap items-center gap-4 border-b px-4 py-1.5">
+                <span className="text-text-secondary text-xs font-medium">Bank Soal</span>
+                <span className="text-brand text-xs font-semibold">Pantau Ujian (Live)</span>
+                <span className="text-text-secondary text-xs font-medium">Analisis Butir Soal</span>
+                <span className="text-text-secondary text-xs font-medium">Ekspor e-Rapor</span>
+              </div>
+
+              <div className="bg-canvas flex flex-col gap-3 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-text-primary text-[15px] font-semibold">
+                      PTS Matematika Kelas VIII-A
+                    </p>
+                    <p className="text-text-secondary text-xs font-medium tabular-nums">
+                      Token Sesi: 482-910 · 32 Peserta
+                    </p>
+                  </div>
+                  <Badge variant="success" className="tabular-nums">
+                    <span className="bg-success h-1.5 w-1.5 rounded-full" aria-hidden="true" />
+                    29 Aktif
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="border-hairline bg-elevated rounded-md border p-3">
+                    <p className="text-text-secondary text-xs font-medium">Tersinkron</p>
+                    <p className="text-text-primary text-lg font-semibold tabular-nums">29/32</p>
+                  </div>
+                  <div className="border-hairline bg-elevated rounded-md border p-3">
+                    <p className="text-text-secondary text-xs font-medium">Simpan Lokal</p>
+                    <p className="text-warning text-lg font-semibold tabular-nums">2</p>
+                  </div>
+                  <div className="border-hairline bg-elevated rounded-md border p-3">
+                    <p className="text-text-secondary text-xs font-medium">3-Strike Lock</p>
+                    <p className="text-danger text-lg font-semibold tabular-nums">1</p>
+                  </div>
+                </div>
+
+                <div className="border-hairline bg-elevated divide-hairline divide-y rounded-md border">
+                  {SAMPLE_PROCTOR_ROWS.map((row) => (
+                    <div
+                      key={row.name}
+                      className="flex items-center justify-between gap-2 px-3 py-2"
+                    >
+                      <span className="text-text-primary text-[13px] font-medium">{row.name}</span>
+                      <span className="text-text-secondary text-xs font-medium tabular-nums">
+                        {row.progress}
+                      </span>
+                      <Badge variant={row.variant}>{row.statusLabel}</Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div
+              data-gsap-hero=""
+              className="border-hairline bg-elevated w-full overflow-hidden rounded-lg border md:w-72 md:self-end"
+            >
+              <div className="border-hairline bg-elevated flex items-center justify-between gap-2 border-b px-3 py-2">
+                <span className="text-text-primary text-xs font-semibold tabular-nums">
+                  No. 18 · 42:15
+                </span>
+                <Badge variant="success" role="status">
+                  <Cloud className="h-3 w-3" aria-hidden="true" />
+                  <span>Tersinkron</span>
                 </Badge>
               </div>
-
-              <div className="grid grid-cols-3 gap-2">
-                <div className="border-hairline bg-elevated rounded-md border p-3">
-                  <p className="text-text-secondary text-xs font-medium">Tersinkron</p>
-                  <p className="text-text-primary text-lg font-semibold tabular-nums">29/32</p>
-                </div>
-                <div className="border-hairline bg-elevated rounded-md border p-3">
-                  <p className="text-text-secondary text-xs font-medium">Simpan Lokal</p>
-                  <p className="text-warning text-lg font-semibold tabular-nums">2</p>
-                </div>
-                <div className="border-hairline bg-elevated rounded-md border p-3">
-                  <p className="text-text-secondary text-xs font-medium">3-Strike Lock</p>
-                  <p className="text-danger text-lg font-semibold tabular-nums">1</p>
-                </div>
-              </div>
-
-              <div className="border-hairline bg-elevated divide-hairline divide-y rounded-md border">
-                {SAMPLE_PROCTOR_ROWS.map((row) => (
-                  <div key={row.name} className="flex items-center justify-between gap-2 px-3 py-2">
-                    <span className="text-text-primary text-[13px] font-medium">{row.name}</span>
-                    <span className="text-text-secondary text-xs font-medium tabular-nums">
-                      {row.progress}
-                    </span>
-                    <Badge variant={row.variant}>{row.statusLabel}</Badge>
+              <div className="bg-canvas flex flex-col gap-2 p-3">
+                <p className="text-text-primary text-[13px] leading-snug">
+                  Jika gradien garis melalui (2, 4) dan (6, 12), maka nilainya adalah...
+                </p>
+                <div className="flex flex-col gap-1.5 text-xs font-medium tabular-nums">
+                  <div className="border-hairline bg-elevated text-text-primary rounded border px-3 py-1.5">
+                    A. 1
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="border-hairline bg-elevated w-full overflow-hidden rounded-lg border md:w-72 md:self-end">
-            <div className="border-hairline bg-elevated flex items-center justify-between gap-2 border-b px-3 py-2">
-              <span className="text-text-primary text-xs font-semibold tabular-nums">
-                No. 18 · 42:15
-              </span>
-              <Badge variant="success" role="status">
-                <Cloud className="h-3 w-3" aria-hidden="true" />
-                <span>Tersinkron</span>
-              </Badge>
-            </div>
-            <div className="bg-canvas flex flex-col gap-2 p-3">
-              <p className="text-text-primary text-[13px] leading-snug">
-                Jika gradien garis melalui (2, 4) dan (6, 12), maka nilainya adalah...
-              </p>
-              <div className="flex flex-col gap-1.5 text-xs font-medium tabular-nums">
-                <div className="border-hairline bg-elevated text-text-primary rounded border px-3 py-1.5">
-                  A. 1
-                </div>
-                <div className="border-brand bg-brand-tint text-brand rounded border px-3 py-1.5 font-semibold">
-                  B. 2
-                </div>
-                <div className="border-hairline bg-elevated text-text-primary rounded border px-3 py-1.5">
-                  C. 4
+                  <div className="border-brand bg-brand-tint text-brand rounded border px-3 py-1.5 font-semibold">
+                    B. 2
+                  </div>
+                  <div className="border-hairline bg-elevated text-text-primary rounded border px-3 py-1.5">
+                    C. 4
+                  </div>
                 </div>
               </div>
             </div>

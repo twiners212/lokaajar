@@ -357,7 +357,7 @@ export function PresensiWorkspace() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link href="/nilai">
-            <Button variant="secondary" size="sm">
+            <Button variant="secondary" size="sm" className="min-h-11 sm:min-h-9">
               <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
               <span>Kembali ke Buku Nilai</span>
             </Button>
@@ -521,6 +521,7 @@ export function PresensiWorkspace() {
                 size="sm"
                 disabled={studentSummaries.length === 0}
                 onClick={handleMarkAllPresent}
+                className="min-h-11 sm:min-h-9"
               >
                 <CheckCheck className="h-4 w-4" aria-hidden="true" />
                 <span>Tandai Semua Hadir</span>
@@ -530,6 +531,7 @@ export function PresensiWorkspace() {
                 size="sm"
                 disabled={studentSummaries.length === 0 || !sessionDate || saveMutation.isPending}
                 onClick={() => saveMutation.mutate()}
+                className="min-h-11 sm:min-h-9"
               >
                 <Save className="h-4 w-4" aria-hidden="true" />
                 <span>
@@ -564,7 +566,7 @@ export function PresensiWorkspace() {
                       <th className="text-text-primary w-12 px-3 py-3 text-center text-xs font-semibold">
                         No
                       </th>
-                      <th className="text-text-primary min-w-52 px-4 py-3 text-xs font-semibold">
+                      <th className="border-hairline bg-subtle text-text-primary sticky left-0 z-10 min-w-44 border-r px-4 py-3 text-xs font-semibold sm:min-w-52">
                         NIS &amp; Nama Siswa
                       </th>
                       <th className="text-text-primary min-w-56 px-4 py-3 text-xs font-semibold">
@@ -592,7 +594,7 @@ export function PresensiWorkspace() {
                           <td className="text-text-secondary px-3 py-2.5 text-center text-xs font-medium tabular-nums">
                             {idx + 1}
                           </td>
-                          <td className="px-4 py-2.5 whitespace-nowrap">
+                          <td className="border-hairline bg-elevated sticky left-0 z-10 border-r px-4 py-2.5 whitespace-nowrap">
                             <span className="text-text-primary text-sm font-semibold">
                               {stu.full_name}
                             </span>
@@ -625,7 +627,7 @@ export function PresensiWorkspace() {
                                         },
                                       }))
                                     }
-                                    className={`inline-flex h-8 min-w-10 items-center justify-center gap-1 rounded-md border px-2 text-xs transition-colors ${getStatusPillClass(
+                                    className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-md border px-2 text-xs transition-colors sm:h-9 sm:min-h-9 sm:min-w-10 ${getStatusPillClass(
                                       opt.value,
                                       isSelected
                                     )}`}
@@ -762,7 +764,7 @@ export function PresensiWorkspace() {
                     <th className="text-text-primary w-12 px-3 py-3 text-center text-xs font-semibold">
                       No
                     </th>
-                    <th className="text-text-primary min-w-52 px-4 py-3 text-xs font-semibold">
+                    <th className="border-hairline bg-subtle text-text-primary sticky left-0 z-10 min-w-44 border-r px-4 py-3 text-xs font-semibold sm:min-w-52">
                       NIS &amp; Nama Siswa
                     </th>
                     <th className="text-text-primary px-3 py-3 text-right text-xs font-semibold tabular-nums">
@@ -794,7 +796,7 @@ export function PresensiWorkspace() {
                       <td className="text-text-secondary px-3 py-2.5 text-center text-xs tabular-nums">
                         {idx + 1}
                       </td>
-                      <td className="px-4 py-2.5 whitespace-nowrap">
+                      <td className="border-hairline bg-elevated sticky left-0 z-10 border-r px-4 py-2.5 whitespace-nowrap">
                         <span className="text-text-primary text-sm font-semibold">
                           {stu.full_name}
                         </span>
