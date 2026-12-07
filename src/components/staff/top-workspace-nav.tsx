@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 
+import { LokaAjarLogoMark } from "@/components/brand/lokaajar-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -190,12 +191,7 @@ export function TopWorkspaceNav({
         {/* Left: LokaAjar logo + active school name */}
         <div className="flex min-w-0 items-center gap-3">
           <Link href="/beranda" className="flex min-h-11 shrink-0 items-center gap-2 lg:min-h-0">
-            <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <rect width="28" height="28" rx="6" fill="#1E40AF" />
-              <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF" />
-              <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF" />
-              <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD" />
-            </svg>
+            <LokaAjarLogoMark size={26} />
             <span className="text-text-primary text-base font-semibold tracking-tight">
               LokaAjar
             </span>

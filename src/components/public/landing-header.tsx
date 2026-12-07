@@ -4,6 +4,7 @@ import * as React from "react";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 
+import { LokaAjarLogoMark } from "@/components/brand/lokaajar-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -44,19 +45,7 @@ export function LandingHeader() {
     <header className="border-hairline bg-elevated sticky top-0 z-30 border-b">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5">
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 28 28"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <rect width="28" height="28" rx="6" fill="#1E40AF" />
-            <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF" />
-            <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF" />
-            <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD" />
-          </svg>
+          <LokaAjarLogoMark size={28} />
           <span className="text-text-primary text-lg font-semibold tracking-tight">LokaAjar</span>
         </Link>
 
