@@ -20,6 +20,7 @@ import {
   Users,
 } from "lucide-react";
 
+import { LokaAjarLogoMark } from "@/components/brand/lokaajar-logo";
 import { SafeRichHtml } from "@/components/student/safe-rich-html";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -617,12 +618,7 @@ export function GameArenaView({ sessionId }: GameArenaViewProps) {
       <header className="border-hairline bg-elevated flex h-14 shrink-0 items-center justify-between gap-2 border-b px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <Link href="/permainan" className="flex shrink-0 items-center gap-2">
-            <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <rect width="28" height="28" rx="6" fill="#1E40AF" />
-              <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF" />
-              <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF" />
-              <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD" />
-            </svg>
+            <LokaAjarLogoMark size={22} />
             <span className="text-text-primary hidden text-sm font-semibold sm:inline">
               LokaAjar
             </span>

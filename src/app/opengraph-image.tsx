@@ -69,53 +69,13 @@ export default function OpenGraphImage() {
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
-              <div
-                style={{
-                  width: "44px",
-                  height: "44px",
-                  borderRadius: "10px",
-                  backgroundColor: "#1E40AF",
-                  display: "flex",
-                  padding: "9px",
-                  gap: "4px",
-                }}
-              >
-                <div
-                  style={{
-                    width: "11px",
-                    height: "26px",
-                    borderRadius: "2px",
-                    backgroundColor: "#FFFFFF",
-                    display: "flex",
-                  }}
+              <svg width="44" height="44" viewBox="0 0 256 256" fill="none">
+                <path
+                  fill="#1E40AF"
+                  fillRule="evenodd"
+                  d="M38 28 H70 V188 H218 Q228 188 228 198 V218 Q228 228 218 228 H38 Q28 228 28 218 V38 Q28 28 38 28 Z M143 28 H183 L220 166 H189.8 L183.4 142 H142.6 L136.2 166 H106 Z M148.5 120 H177.5 L163 66 Z"
                 />
-                <div
-                  style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: "4px",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "11px",
-                      height: "11px",
-                      borderRadius: "2px",
-                      backgroundColor: "#FFFFFF",
-                      display: "flex",
-                    }}
-                  />
-                  <div
-                    style={{
-                      width: "11px",
-                      height: "11px",
-                      borderRadius: "2px",
-                      backgroundColor: "#93C5FD",
-                      display: "flex",
-                    }}
-                  />
-                </div>
-              </div>
+              </svg>
               <span
                 style={{
                   fontSize: "28px",

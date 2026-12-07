@@ -1,18 +1,13 @@
 import * as React from "react";
 
+import { LokaAjarLogoMark } from "@/components/brand/lokaajar-logo";
+
 interface IconProps {
   className?: string;
 }
 
 export function LokaAjarMark({ className = "h-5 w-5" }: IconProps) {
-  return (
-    <svg viewBox="0 0 28 28" fill="none" aria-hidden="true" className={className}>
-      <rect width="28" height="28" rx="6" fill="#1E40AF" />
-      <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF" />
-      <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF" />
-      <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD" />
-    </svg>
-  );
+  return <LokaAjarLogoMark variant="small" className={className} />;
 }
 
 export function CloudDoneIcon({ className = "h-4 w-4" }: IconProps) {

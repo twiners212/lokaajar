@@ -7,6 +7,7 @@ import Link from "next/link";
 import { JoinByCodeForm } from "@/components/auth/join-by-code-form";
 import { RegisterSchoolForm } from "@/components/auth/register-school-form";
 import { SignInForm } from "@/components/auth/sign-in-form";
+import { LokaAjarLogoMark } from "@/components/brand/lokaajar-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -146,12 +147,7 @@ export function AuthPortal({ defaultTab }: AuthPortalProps) {
           <div className="relative z-10 flex flex-col items-start gap-4">
             <div className="flex flex-col gap-1">
               <Link href="/" className="flex min-h-11 items-center gap-2.5">
-                <svg width="32" height="32" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                  <rect width="28" height="28" rx="6" fill="#1E40AF" />
-                  <rect x="6" y="7" width="7" height="14" rx="1.5" fill="#FFFFFF" />
-                  <rect x="15" y="7" width="7" height="6" rx="1.5" fill="#FFFFFF" />
-                  <rect x="15" y="15" width="7" height="6" rx="1.5" fill="#93C5FD" />
-                </svg>
+                <LokaAjarLogoMark size={32} />
                 <h1 className="text-text-primary text-2xl font-semibold tracking-tight">
                   LokaAjar
                 </h1>
