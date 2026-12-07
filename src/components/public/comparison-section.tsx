@@ -1,8 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { ArrowRight } from "lucide-react";
 
+import { EditorialSectionBadge } from "@/components/public/editorial-section-badge";
+import { buttonVariants } from "@/components/ui/button";
 import { useEditorialGsap } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
 
 const COMPARISON_ROWS = [
   {
@@ -56,22 +60,36 @@ export function ComparisonSection() {
   });
 
   return (
-    <section id="perbandingan" ref={sectionRef} className="border-hairline bg-canvas border-t">
+    <section id="perbandingan" ref={sectionRef} className="border-hairline bg-subtle/50 border-t">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mb-8 max-w-2xl">
-          <h2 className="text-text-primary mb-2 text-2xl font-semibold tracking-tight">
-            Pekerjaan rutin sekolah, jauh lebih ringkas
-          </h2>
-          <p className="text-text-secondary text-base leading-relaxed text-pretty">
-            Perbandingan alur kerja guru dan panitia ujian setiap semester.
+        <div className="mb-8 grid grid-cols-1 items-end gap-5 lg:grid-cols-12">
+          <div className="flex flex-col items-start gap-3 lg:col-span-5">
+            <EditorialSectionBadge number="02" label="Efisiensi Operasional" />
+            <h2 className="text-text-primary text-2xl font-semibold tracking-tight sm:text-[26px] sm:leading-[34px]">
+              Pekerjaan rutin sekolah, jauh lebih ringkas
+            </h2>
+          </div>
+
+          <p className="text-text-secondary text-[15px] leading-relaxed text-pretty lg:col-span-4">
+            Perbandingan alur kerja guru dan panitia ujian setiap semester tanpa entri ulang data.
           </p>
+
+          <div className="lg:col-span-3 lg:flex lg:justify-end">
+            <a
+              href="#harga-sekolah"
+              className={cn(buttonVariants({ variant: "outline", size: "default" }), "min-h-11")}
+            >
+              <span>Lihat Paket Sekolah</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         <div className="flex flex-col gap-4 sm:hidden">
           {COMPARISON_ROWS.map((row) => (
             <article
               key={row.task}
-              className="comparison-reveal border-hairline bg-elevated rounded-lg border p-4"
+              className="comparison-reveal border-hairline bg-elevated rounded-2xl border p-4 shadow-sm"
             >
               <h3 className="text-text-primary mb-3 text-base font-semibold">{row.task}</h3>
               <div className="border-hairline mb-2.5 border-b pb-2.5">
@@ -80,7 +98,7 @@ export function ComparisonSection() {
                 </p>
                 <p className="text-text-secondary text-sm leading-relaxed">{row.manual}</p>
               </div>
-              <div className="border-brand/25 bg-brand-tint/60 rounded-md border p-3">
+              <div className="border-brand/25 bg-brand-tint/60 rounded-lg border p-3">
                 <p className="text-brand-on-tint mb-1 text-xs font-semibold">Dengan LokaAjar</p>
                 <p className="text-text-primary text-sm leading-relaxed font-medium">
                   {row.lokaajar}
@@ -94,7 +112,7 @@ export function ComparisonSection() {
           tabIndex={0}
           role="region"
           aria-label="Tabel perbandingan alur kerja"
-          className="border-hairline bg-elevated focus-visible:outline-ring hidden w-full overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-offset-2 sm:block"
+          className="border-hairline bg-elevated focus-visible:outline-ring hidden w-full overflow-x-auto rounded-2xl border shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 sm:block"
         >
           <table className="w-full border-collapse text-left">
             <thead>
