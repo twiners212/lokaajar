@@ -3,13 +3,16 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Elevated flat card container relying on 1px hairline borders instead of heavy shadows.
+ * Elevated card container pairing 1px hairline borders with subtle Enterprise Mod 2 shadows and 1.4rem outer radius.
  */
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("border-hairline bg-elevated text-text-primary rounded-lg border", className)}
+      className={cn(
+        "border-hairline bg-elevated text-text-primary rounded-2xl border shadow-sm",
+        className
+      )}
       {...props}
     />
   )

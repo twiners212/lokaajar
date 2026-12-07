@@ -137,7 +137,7 @@ export default function SyaratKetentuanPage() {
             </span>
             <Link
               href="/kebijakan-privasi"
-              className="text-brand hover:text-brand-hover inline-flex items-center gap-1 font-semibold"
+              className="text-brand-on-tint inline-flex items-center gap-1 font-semibold hover:underline"
             >
               <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Baca Kebijakan Privasi (UU PDP)</span>

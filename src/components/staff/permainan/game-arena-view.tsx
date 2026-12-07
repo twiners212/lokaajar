@@ -409,7 +409,7 @@ export function GameArenaView({ sessionId }: GameArenaViewProps) {
           <Card>
             <CardContent className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
               <div className="flex items-center gap-3">
-                <span className="bg-brand-tint text-brand flex h-10 w-10 items-center justify-center rounded-md">
+                <span className="bg-brand-tint text-brand-on-tint flex h-10 w-10 items-center justify-center rounded-md">
                   <Users className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -875,7 +875,7 @@ export function GameArenaView({ sessionId }: GameArenaViewProps) {
                           className={cn(
                             "rounded-full border px-3 py-1 text-xs font-semibold",
                             p.team_side === "A"
-                              ? "border-brand/30 bg-brand-tint text-brand"
+                              ? "border-brand/30 bg-brand-tint text-brand-on-tint"
                               : p.team_side === "B"
                                 ? "border-success/30 bg-success-bg text-success-fg"
                                 : "border-hairline bg-elevated text-text-primary"
@@ -1224,7 +1224,7 @@ export function GameArenaView({ sessionId }: GameArenaViewProps) {
                         className={cn(
                           "rounded-full px-2.5 py-0.5 text-xs font-medium",
                           p.team_side === "A"
-                            ? "bg-brand-tint text-brand"
+                            ? "bg-brand-tint text-brand-on-tint"
                             : p.team_side === "B"
                               ? "bg-success-bg text-success-fg"
                               : "bg-subtle text-text-primary"

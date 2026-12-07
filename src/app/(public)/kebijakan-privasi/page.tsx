@@ -160,7 +160,7 @@ export default function KebijakanPrivasiPage() {
             </span>
             <Link
               href="/syarat-ketentuan"
-              className="text-brand hover:text-brand-hover inline-flex items-center gap-1 font-semibold"
+              className="text-brand-on-tint inline-flex items-center gap-1 font-semibold hover:underline"
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Baca Syarat &amp; Ketentuan</span>
@@ -179,7 +179,7 @@ export default function KebijakanPrivasiPage() {
                 key={pillar.title}
                 className="border-hairline bg-elevated flex items-start gap-3 rounded-lg border p-5"
               >
-                <div className="bg-brand-tint text-brand shrink-0 rounded-md p-2">
+                <div className="bg-brand-tint text-brand-on-tint shrink-0 rounded-md p-2">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </div>
                 <div>

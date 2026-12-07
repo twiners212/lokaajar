@@ -433,7 +433,7 @@ export function StudentGameController() {
             >
               <div className="bg-subtle rounded-md p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="bg-brand-tint text-brand rounded-full px-2.5 py-0.5 text-xs font-semibold">
+                  <span className="bg-brand-tint text-brand-on-tint rounded-full px-2.5 py-0.5 text-xs font-semibold">
                     {STUDENT_GAME_MODE_LABELS[lookupData.game_mode]}
                   </span>
                   <span className="text-text-secondary text-xs tabular-nums">
@@ -585,7 +585,7 @@ export function StudentGameController() {
               {participant.display_name}
             </span>
           </div>
-          <span className="bg-brand-tint text-brand rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums">
+          <span className="bg-brand-tint text-brand-on-tint rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums">
             {participant.total_score} Poin
           </span>
         </header>
@@ -665,7 +665,7 @@ export function StudentGameController() {
         <div className="flex shrink-0 items-center gap-2">
           <span
             data-testid="student-score-pill"
-            className="bg-brand-tint text-brand rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums"
+            className="bg-brand-tint text-brand-on-tint rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums"
           >
             {participant.total_score} Poin
           </span>
@@ -697,7 +697,7 @@ export function StudentGameController() {
             <p className="text-text-secondary text-sm">
               Kamu sudah masuk sebagai <strong>{participant.display_name}</strong> ({teamLabel}).
             </p>
-            <span className="border-hairline bg-subtle text-brand rounded-full border px-3 py-1 text-xs font-semibold">
+            <span className="border-hairline bg-subtle text-brand-on-tint rounded-full border px-3 py-1 text-xs font-semibold">
               Menunggu Guru Memulai Permainan...
             </span>
           </section>
@@ -723,7 +723,7 @@ export function StudentGameController() {
                         ? `${activeBoss.boss_name}: ${activeBoss.boss_hp_current}/${activeBoss.boss_hp_max} HP`
                         : STUDENT_GAME_MODE_LABELS[session.game_mode]}
                   </span>
-                  <span className="border-hairline bg-subtle text-brand rounded-full border px-2.5 py-0.5 font-semibold tabular-nums">
+                  <span className="border-hairline bg-subtle text-brand-on-tint rounded-full border px-2.5 py-0.5 font-semibold tabular-nums">
                     Soal{" "}
                     {isHomework
                       ? `${homeworkIndex + 1} dari ${homeworkList.length}`

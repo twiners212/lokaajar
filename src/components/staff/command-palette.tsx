@@ -345,7 +345,9 @@ export function CommandPalette({ open, onOpenChange, activeRole }: CommandPalett
                     onClick={() => navigateTo(item.href)}
                     className={cn(
                       "flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left transition-colors duration-100",
-                      isSelected ? "bg-brand-tint text-brand" : "text-text-primary hover:bg-subtle"
+                      isSelected
+                        ? "bg-brand-tint text-brand-on-tint"
+                        : "text-text-primary hover:bg-subtle"
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-3">

@@ -1480,13 +1480,13 @@ export function PtsPasWorkspace() {
             {/* Active Session Token Hero Strip */}
             <div className="border-brand bg-brand-tint flex flex-col justify-between gap-4 rounded-lg border p-4 sm:flex-row sm:items-center">
               <div className="flex flex-col gap-1">
-                <span className="text-brand text-xs font-medium">
+                <span className="text-brand-on-tint text-xs font-medium">
                   {heroSession
                     ? `Token Sesi Aktif · ${heroSession.room_label ?? heroSession.title} (${heroSession.session_code})`
                     : "Token Sesi Aktif (6 Karakter)"}
                 </span>
                 <span
-                  className="text-brand text-3xl font-bold tracking-wider tabular-nums"
+                  className="text-brand-on-tint text-3xl font-bold tracking-wider tabular-nums"
                   data-testid="pts-hero-active-token"
                 >
                   {heroSession?.active_token

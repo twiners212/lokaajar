@@ -369,7 +369,7 @@ export function ExamEntryGate() {
               className="bg-elevated border-hairline flex flex-col gap-2 rounded-lg border p-4"
             >
               <div className="flex flex-wrap items-center gap-2">
-                <span className="bg-brand-tint text-brand border-hairline inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold">
+                <span className="bg-brand-tint text-brand-on-tint border-hairline inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold">
                   {lookupData.exam_session.room_label
                     ? `${lookupData.exam_session.room_label} · `
                     : ""}
@@ -461,7 +461,7 @@ export function ExamEntryGate() {
               className="bg-elevated border-hairline flex flex-col gap-3 rounded-lg border p-4"
             >
               <div>
-                <span className="bg-brand-tint text-brand border-hairline inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium tabular-nums">
+                <span className="bg-brand-tint text-brand-on-tint border-hairline inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium tabular-nums">
                   {lookupData.exam_session.room_label
                     ? `${lookupData.exam_session.room_label} · `
                     : ""}

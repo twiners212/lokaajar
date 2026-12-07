@@ -43,11 +43,11 @@ export function HeroSection() {
 
   useEditorialGsap(sectionRef, ({ gsap }) => {
     gsap.from("[data-gsap-hero]", {
-      y: 14,
+      y: 12,
       opacity: 0,
-      duration: 0.48,
+      duration: 0.26,
       ease: "power2.out",
-      stagger: 0.07,
+      stagger: 0.03,
       clearProps: "transform,opacity",
     });
   });
@@ -139,7 +139,9 @@ export function HeroSection() {
 
               <div className="border-hairline bg-subtle flex flex-wrap items-center gap-4 border-b px-4 py-1.5">
                 <span className="text-text-secondary text-xs font-medium">Bank Soal</span>
-                <span className="text-brand text-xs font-semibold">Pantau Ujian (Live)</span>
+                <span className="text-brand-on-tint text-xs font-semibold">
+                  Pantau Ujian (Live)
+                </span>
                 <span className="text-text-secondary text-xs font-medium">Analisis Butir Soal</span>
                 <span className="text-text-secondary text-xs font-medium">Ekspor e-Rapor</span>
               </div>
@@ -213,7 +215,7 @@ export function HeroSection() {
                   <div className="border-hairline bg-elevated text-text-primary rounded border px-3 py-1.5">
                     A. 1
                   </div>
-                  <div className="border-brand bg-brand-tint text-brand rounded border px-3 py-1.5 font-semibold">
+                  <div className="border-brand bg-brand-tint text-brand-on-tint rounded border px-3 py-1.5 font-semibold">
                     B. 2
                   </div>
                   <div className="border-hairline bg-elevated text-text-primary rounded border px-3 py-1.5">

@@ -268,7 +268,7 @@ export function PullExamDialog({
                 onClick={() => form.setValue("target_mode", "new")}
                 className={`rounded-md border px-3 py-2 text-left text-xs font-semibold transition-colors ${
                   targetMode === "new"
-                    ? "border-brand bg-brand-tint text-brand"
+                    ? "border-brand bg-brand-tint text-brand-on-tint"
                     : "border-hairline bg-elevated text-text-secondary hover:text-text-primary"
                 }`}
               >
@@ -280,7 +280,7 @@ export function PullExamDialog({
                 onClick={() => form.setValue("target_mode", "existing")}
                 className={`rounded-md border px-3 py-2 text-left text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   targetMode === "existing"
-                    ? "border-brand bg-brand-tint text-brand"
+                    ? "border-brand bg-brand-tint text-brand-on-tint"
                     : "border-hairline bg-elevated text-text-secondary hover:text-text-primary"
                 }`}
               >
