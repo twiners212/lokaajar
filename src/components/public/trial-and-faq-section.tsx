@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { EditorialSectionBadge } from "@/components/public/editorial-section-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -173,10 +174,18 @@ export function TrialAndFaqSection() {
   };
 
   return (
-    <section id="uji-coba" ref={sectionRef} className="border-hairline bg-canvas border-t">
+    <section id="uji-coba" ref={sectionRef} className="bg-canvas">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col items-start gap-3">
+          <EditorialSectionBadge number="05" label="Uji Coba & Tanya Jawab" />
+          <p className="text-text-secondary max-w-2xl text-[15px] leading-relaxed">
+            Aktifkan ruang kerja sekolah Anda dalam hitungan menit tanpa kartu kredit, atau pelajari
+            hal teknis yang paling sering ditanyakan.
+          </p>
+        </div>
+
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="trial-reveal border-hairline bg-elevated rounded-lg border p-6 sm:p-8 lg:col-span-7">
+          <div className="trial-reveal border-hairline bg-elevated rounded-2xl border p-6 shadow-sm sm:p-8 lg:col-span-7">
             <h2 className="text-text-primary mb-2 text-2xl font-semibold tracking-tight">
               Coba Gratis 30 Hari untuk Sekolah Anda
             </h2>
@@ -337,7 +346,7 @@ export function TrialAndFaqSection() {
 
           <div id="tanya-jawab" className="trial-reveal flex flex-col gap-4 lg:col-span-5">
             <h2 className="text-text-primary text-2xl font-semibold tracking-tight">Tanya Jawab</h2>
-            <div className="border-hairline bg-elevated divide-hairline divide-y overflow-hidden rounded-lg border">
+            <div className="border-hairline bg-elevated divide-hairline divide-y overflow-hidden rounded-2xl border shadow-sm">
               {FAQ_ITEMS.map((item) => (
                 <details key={item.question} className="group" open={item.defaultOpen}>
                   <summary className="text-text-primary hover:bg-subtle/40 flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-base font-semibold transition-colors duration-150">

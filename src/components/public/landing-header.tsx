@@ -46,15 +46,20 @@ export function LandingHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5">
           <LokaAjarLogoMark size={28} />
-          <span className="text-text-primary text-lg font-semibold tracking-tight">LokaAjar</span>
+          <div className="flex flex-col leading-tight">
+            <span className="text-text-primary text-lg font-semibold tracking-tight">LokaAjar</span>
+            <span className="text-text-secondary hidden text-[11px] font-medium sm:block">
+              Ruang Kerja Akademik
+            </span>
+          </div>
         </Link>
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-7 md:flex">
           {NAV_ANCHORS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="text-text-secondary hover:text-text-primary text-sm font-semibold transition-colors duration-150"
+              className="text-text-secondary hover:text-text-primary after:bg-brand relative py-1.5 text-sm font-semibold transition-colors duration-150 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:scale-x-0 after:rounded-full after:transition-transform after:duration-150 hover:after:scale-x-100 focus-visible:after:scale-x-100"
             >
               {item.label}
             </a>

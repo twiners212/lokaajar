@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Check } from "lucide-react";
 
+import { EditorialSectionBadge } from "@/components/public/editorial-section-badge";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { useEditorialGsap } from "@/lib/gsap";
@@ -106,14 +107,15 @@ export function PricingSection() {
   );
 
   return (
-    <section id="harga-sekolah" ref={sectionRef} className="border-hairline bg-subtle/50 border-t">
+    <section id="harga-sekolah" ref={sectionRef} className="border-hairline bg-canvas border-t">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div className="max-w-xl">
-            <h2 className="text-text-primary mb-2 text-2xl font-semibold tracking-tight">
+          <div className="flex max-w-xl flex-col items-start gap-3">
+            <EditorialSectionBadge number="03" label="Paket Langganan Sekolah" />
+            <h2 className="text-text-primary text-2xl font-semibold tracking-tight sm:text-[26px] sm:leading-[34px]">
               Harga datar per sekolah, tanpa biaya per siswa
             </h2>
-            <p className="text-text-secondary text-base leading-relaxed text-pretty">
+            <p className="text-text-secondary text-[15px] leading-relaxed text-pretty">
               Satu langganan untuk seluruh guru dan panitia ujian di sekolah Anda.
             </p>
           </div>
@@ -157,7 +159,7 @@ export function PricingSection() {
             <article
               key={plan.id}
               className={cn(
-                "pricing-card bg-elevated border-hairline flex h-full flex-col justify-between gap-6 rounded-lg border p-6",
+                "pricing-card bg-elevated border-hairline flex h-full flex-col justify-between gap-6 rounded-2xl border p-6 shadow-sm",
                 plan.highlighted && "border-t-brand border-t-2"
               )}
             >
