@@ -120,7 +120,7 @@ const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContent
         ref={ref}
         role="menu"
         className={cn(
-          "border-hairline bg-elevated text-text-primary absolute z-50 mt-1.5 min-w-52 rounded-md border py-1 shadow-sm",
+          "border-hairline bg-elevated text-text-primary absolute z-50 mt-1.5 min-w-52 rounded-lg border py-1 shadow-md",
           align === "end" ? "right-0" : "left-0",
           className
         )}
@@ -157,7 +157,9 @@ const DropdownMenuItem = React.forwardRef<HTMLButtonElement, DropdownMenuItemPro
         }}
         className={cn(
           "flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[13px] font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50",
-          active ? "bg-brand-tint text-brand font-semibold" : "text-text-primary hover:bg-subtle",
+          active
+            ? "bg-brand-tint text-brand-on-tint font-semibold"
+            : "text-text-primary hover:bg-subtle",
           className
         )}
         {...props}

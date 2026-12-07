@@ -82,7 +82,7 @@ export function PillarsSection() {
                 className="pillar-card hover:border-brand/50 flex h-full flex-col transition-colors duration-150"
               >
                 <CardHeader className="flex flex-row items-start gap-3 space-y-0 pb-3">
-                  <div className="bg-brand-tint text-brand flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
+                  <div className="bg-brand-tint text-brand-on-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="space-y-0.5">

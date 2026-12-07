@@ -187,8 +187,8 @@ export function ExamShareModal({
           {(activeToken !== null || session.status === "OPEN") && (
             <div className="border-brand/30 bg-brand-tint flex flex-col justify-between gap-3 rounded-lg border p-3.5 sm:flex-row sm:items-center">
               <div className="flex flex-col gap-0.5">
-                <span className="text-brand text-xs font-medium">Token Sesi Pengawas</span>
-                <span className="text-brand text-lg font-bold tracking-wider tabular-nums">
+                <span className="text-brand-on-tint text-xs font-medium">Token Sesi Pengawas</span>
+                <span className="text-brand-on-tint text-lg font-bold tracking-wider tabular-nums">
                   {activeToken ?? "Belum diterbitkan (opsional untuk Ujian Kelas)"}
                 </span>
               </div>

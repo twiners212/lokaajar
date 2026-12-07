@@ -3,79 +3,117 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * LokaAjar Design System — Editorial Academic Clarity
- * Light & Dark Mode tokens meeting WCAG 2.1 AA contrast ratios.
+ * LokaAjar Design System — Editorial Academic Clarity (Enterprise Mod 2)
+ * Light & Dark Mode OKLCH tokens with WCAG 2.1 AA contrast & adaptive density guardrails.
  */
 :root {
-  /* LokaAjar Semantic Surface & Text Tokens */
-  --surface-canvas: #faf9f6;
-  --surface-elevated: #ffffff;
-  --surface-subtle: #f1f3f7;
-  --border-hairline: #dde2ec;
-  --text-primary: #111827;
-  --text-secondary: #4b5565;
+  /* Enterprise Mod 2 Base Tokens (OKLCH) */
+  --background: oklch(0.9946 0.0026 286.3519); /* #FDFDFF */
+  --foreground: oklch(0.1615 0.0105 285.1663); /* #0D0D12 */
+  --card: oklch(1 0 0); /* #FFFFFF */
+  --card-foreground: oklch(0.1615 0.0105 285.1663);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.1615 0.0105 285.1663);
+  --primary: oklch(0.5565 0.243 261.9529); /* #0F62FE */
+  --primary-foreground: oklch(1 0 0); /* #FFFFFF (5.00:1 PASS on #0F62FE) */
+  --secondary: oklch(0.9475 0.0268 290.4744); /* #EDEBFF */
+  --secondary-foreground: oklch(0.4143 0.1248 286.0391); /* #483D8B */
+  --muted: oklch(0.9601 0.0093 286.2229); /* #F1F1F8 */
+  --muted-foreground: oklch(0.5052 0.0379 284.964); /* #62627A */
+  --accent: oklch(0.9634 0.0175 279.0619); /* #F0F2FF */
+  --accent-foreground: oklch(0.5553 0.2554 283.4559); /* #6B46FF */
+  --border: oklch(0.9163 0.0162 286.0759); /* #E2E2EE */
+  --input: oklch(0.9163 0.0162 286.0759);
+  --ring: oklch(0.5565 0.243 261.9529);
 
-  /* Brand & Action Tokens */
-  --brand-primary: #1e40af;
-  --brand-primary-hover: #1e3a8a;
-  --brand-primary-foreground: #ffffff;
-  --brand-tint: #eff6ff;
-  --brand-on-tint: #1e40af;
-
-  /* Semantic Status Tokens */
-  --status-success: #065f46;
+  /* Preserved WCAG 2.1 AA Semantic Status Tokens (Guardrail b) */
+  --status-success: #047857;
   --status-success-bg: #ecfdf5;
   --status-success-fg: #065f46;
-  --status-warning: #92400e;
+  --status-warning: #b45309;
   --status-warning-bg: #fffbeb;
   --status-warning-fg: #92400e;
   --status-danger: #b91c1c;
   --status-danger-bg: #fef2f2;
   --status-danger-fg: #b91c1c;
-  --status-info: #075985;
+  --status-info: #0369a1;
   --status-info-bg: #f0f9ff;
   --status-info-fg: #075985;
 
-  /* shadcn/ui Variable Mapping */
-  --background: var(--surface-canvas);
-  --foreground: var(--text-primary);
-  --card: var(--surface-elevated);
-  --card-foreground: var(--text-primary);
-  --popover: var(--surface-elevated);
-  --popover-foreground: var(--text-primary);
-  --primary: var(--brand-primary);
-  --primary-foreground: var(--brand-primary-foreground);
-  --secondary: var(--surface-subtle);
-  --secondary-foreground: var(--text-primary);
-  --muted: var(--surface-subtle);
-  --muted-foreground: var(--text-secondary);
-  --accent: var(--brand-tint);
-  --accent-foreground: var(--brand-on-tint);
   --destructive: var(--status-danger);
   --destructive-foreground: #ffffff;
-  --border: var(--border-hairline);
-  --input: var(--border-hairline);
-  --ring: var(--brand-primary);
-  --radius: 0.375rem;
+
+  /* LokaAjar Semantic Aliases */
+  --surface-canvas: var(--background);
+  --surface-elevated: var(--card);
+  --surface-subtle: var(--muted);
+  --border-hairline: var(--border);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --brand-primary: var(--primary);
+  --brand-primary-hover: oklch(0.49 0.24 262);
+  --brand-primary-foreground: var(--primary-foreground);
+  --brand-tint: var(--accent);
+  --brand-on-tint: var(--accent-foreground);
+
+  /* Charts & Sidebar */
+  --chart-1: oklch(0.5553 0.2554 283.4559);
+  --chart-2: oklch(0.6037 0.2141 267.5162);
+  --chart-3: oklch(0.7495 0.1297 210.9704);
+  --chart-4: oklch(0.8023 0.1492 175.5763);
+  --chart-5: oklch(0.6945 0.1422 167.0638);
+  --sidebar: oklch(0.9946 0.0026 286.3519);
+  --sidebar-foreground: oklch(0.1615 0.0105 285.1663);
+  --sidebar-primary: oklch(0.5565 0.243 261.9529);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.9634 0.0175 279.0619);
+  --sidebar-accent-foreground: oklch(0.5553 0.2554 283.4559);
+  --sidebar-border: oklch(0.9163 0.0162 286.0759);
+  --sidebar-ring: oklch(0.5565 0.243 261.9529);
+
+  /* Adaptive Radius, Tracking & Enterprise Mod 2 Elevation Shadows (Guardrail c) */
+  --radius: 1.4rem;
+  --spacing: 0.25rem;
+  --tracking-normal: -0.01em;
+  --letter-spacing: -0.01em;
+  --shadow-color: #000000;
+  --shadow-opacity: 0.15;
+  --shadow-blur: 15px;
+  --shadow-spread: 0px;
+  --shadow-offset-x: 0px;
+  --shadow-offset-y: 4px;
+  --shadow-2xs: 0px 4px 15px 0px hsl(0 0% 0% / 0.07);
+  --shadow-xs: 0px 4px 15px 0px hsl(0 0% 0% / 0.07);
+  --shadow-sm: 0px 4px 15px 0px hsl(0 0% 0% / 0.08), 0px 1px 2px -1px hsl(0 0% 0% / 0.08);
+  --shadow: 0px 4px 15px 0px hsl(0 0% 0% / 0.12), 0px 1px 2px -1px hsl(0 0% 0% / 0.1);
+  --shadow-md: 0px 4px 15px 0px hsl(0 0% 0% / 0.14), 0px 2px 4px -1px hsl(0 0% 0% / 0.12);
+  --shadow-lg: 0px 4px 15px 0px hsl(0 0% 0% / 0.15), 0px 4px 6px -1px hsl(0 0% 0% / 0.15);
+  --shadow-xl: 0px 4px 15px 0px hsl(0 0% 0% / 0.15), 0px 8px 10px -1px hsl(0 0% 0% / 0.15);
+  --shadow-2xl: 0px 4px 15px 0px hsl(0 0% 0% / 0.38);
 }
 
 .dark {
-  /* LokaAjar Semantic Surface & Text Tokens (High-Contrast Dark Mode) */
-  --surface-canvas: #0f141e;
-  --surface-elevated: #171f2e;
-  --surface-subtle: #1f293b;
-  --border-hairline: #2d3a50;
-  --text-primary: #f3f5f9;
-  --text-secondary: #a7b4c9;
+  /* Enterprise Mod 2 Dark Mode Tokens (OKLCH) */
+  --background: oklch(0.1457 0.0043 285.857); /* #0A0A0C */
+  --foreground: oklch(0.9803 0.0053 286.3017); /* #F8F8FC */
+  --card: oklch(0.184 0.0081 285.5768); /* #121216 */
+  --card-foreground: oklch(0.9803 0.0053 286.3017);
+  --popover: oklch(0.184 0.0081 285.5768);
+  --popover-foreground: oklch(0.9803 0.0053 286.3017);
+  --primary: oklch(0.6449 0.2024 288.1131); /* #8C71FF */
+  /* Guardrail (a): #0A0A0C on #8C71FF (>= 5.58:1 PASS) instead of #FFFFFF (3.55:1 FAIL) */
+  --primary-foreground: oklch(0.1457 0.0043 285.857);
+  --secondary: oklch(0.2434 0.0577 285.6789); /* #1E1B3A */
+  --secondary-foreground: oklch(0.8684 0.0704 292.0563); /* #D4CCFF */
+  --muted: oklch(0.2225 0.0194 284.7155); /* #1A1A24 */
+  --muted-foreground: oklch(0.7155 0.0288 285.6486); /* #A1A1B5 */
+  --accent: oklch(0.2793 0.0598 283.1864); /* #252445 */
+  --accent-foreground: oklch(0.8201 0.0997 293.7767); /* #C7B8FF */
+  --border: oklch(0.2897 0.0199 285.0881); /* #2A2A35 */
+  --input: oklch(0.2897 0.0199 285.0881);
+  --ring: oklch(0.6449 0.2024 288.1131);
 
-  /* Brand & Action Tokens */
-  --brand-primary: #7cb8ff;
-  --brand-primary-hover: #93c5fd;
-  --brand-primary-foreground: #0f141e;
-  --brand-tint: #172554;
-  --brand-on-tint: #bfdbfe;
-
-  /* Semantic Status Tokens */
+  /* Preserved WCAG 2.1 AA Semantic Status Tokens (Guardrail b) */
   --status-success: #34d399;
   --status-success-bg: #043b2c;
   --status-success-fg: #6ee7b7;
@@ -89,31 +127,58 @@
   --status-info-bg: #082f49;
   --status-info-fg: #7dd3fc;
 
-  /* shadcn/ui Variable Mapping */
-  --background: var(--surface-canvas);
-  --foreground: var(--text-primary);
-  --card: var(--surface-elevated);
-  --card-foreground: var(--text-primary);
-  --popover: var(--surface-elevated);
-  --popover-foreground: var(--text-primary);
-  --primary: var(--brand-primary);
-  --primary-foreground: var(--brand-primary-foreground);
-  --secondary: var(--surface-subtle);
-  --secondary-foreground: var(--text-primary);
-  --muted: var(--surface-subtle);
-  --muted-foreground: var(--text-secondary);
-  --accent: var(--brand-tint);
-  --accent-foreground: var(--brand-on-tint);
   --destructive: var(--status-danger-bg);
   --destructive-foreground: var(--status-danger-fg);
-  --border: var(--border-hairline);
-  --input: var(--border-hairline);
-  --ring: var(--brand-primary);
+
+  /* LokaAjar Semantic Aliases */
+  --surface-canvas: var(--background);
+  --surface-elevated: var(--card);
+  --surface-subtle: var(--muted);
+  --border-hairline: var(--border);
+  --text-primary: var(--foreground);
+  --text-secondary: var(--muted-foreground);
+  --brand-primary: var(--primary);
+  --brand-primary-hover: oklch(0.73 0.16 290);
+  --brand-primary-foreground: var(--primary-foreground);
+  --brand-tint: var(--accent);
+  --brand-on-tint: var(--accent-foreground);
+
+  /* Charts & Sidebar */
+  --chart-1: oklch(0.6231 0.188 259.8145);
+  --chart-2: oklch(0.6268 0.2325 303.9004);
+  --chart-3: oklch(0.5854 0.2041 277.1173);
+  --chart-4: oklch(0.6056 0.2189 292.7172);
+  --chart-5: oklch(0.7845 0.1325 181.912);
+  --sidebar: oklch(0.1795 0.0082 285.5496);
+  --sidebar-foreground: oklch(0.9197 0.004 286.3202);
+  --sidebar-primary: oklch(0.6449 0.2024 288.1131);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.2434 0.0577 285.6789);
+  --sidebar-accent-foreground: oklch(0.8684 0.0704 292.0563);
+  --sidebar-border: oklch(0.2739 0.0055 286.0326);
+  --sidebar-ring: oklch(0.6449 0.2024 288.1131);
+
+  --shadow-color: #000000;
+  --shadow-opacity: 0.15;
+  --shadow-blur: 25px;
+  --shadow-spread: 0px;
+  --shadow-offset-x: 0px;
+  --shadow-offset-y: 10px;
+  --shadow-2xs: 0px 10px 25px 0px hsl(0 0% 0% / 0.07);
+  --shadow-xs: 0px 10px 25px 0px hsl(0 0% 0% / 0.07);
+  --shadow-sm: 0px 10px 25px 0px hsl(0 0% 0% / 0.15), 0px 1px 2px -1px hsl(0 0% 0% / 0.15);
+  --shadow: 0px 10px 25px 0px hsl(0 0% 0% / 0.15), 0px 1px 2px -1px hsl(0 0% 0% / 0.15);
+  --shadow-md: 0px 10px 25px 0px hsl(0 0% 0% / 0.18), 0px 2px 4px -1px hsl(0 0% 0% / 0.15);
+  --shadow-lg: 0px 10px 25px 0px hsl(0 0% 0% / 0.15), 0px 4px 6px -1px hsl(0 0% 0% / 0.15);
+  --shadow-xl: 0px 10px 25px 0px hsl(0 0% 0% / 0.15), 0px 8px 10px -1px hsl(0 0% 0% / 0.15);
+  --shadow-2xl: 0px 10px 25px 0px hsl(0 0% 0% / 0.38);
 }
 
 @theme inline {
-  --font-sans: var(--font-plus-jakarta-sans), "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-merriweather), "Merriweather", Georgia, serif;
+  --font-mono:
+    var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -144,6 +209,7 @@
   --color-brand: var(--brand-primary);
   --color-brand-hover: var(--brand-primary-hover);
   --color-brand-tint: var(--brand-tint);
+  --color-brand-on-tint: var(--brand-on-tint);
 
   --color-success: var(--status-success);
   --color-success-bg: var(--status-success-bg);
@@ -158,9 +224,43 @@
   --color-info-bg: var(--status-info-bg);
   --color-info-fg: var(--status-info-fg);
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Adaptive Density Radius Scale (Guardrail c) */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: var(--radius);
+  --radius: var(--radius);
+
+  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+  --tracking-normal: var(--tracking-normal);
+  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
+  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
+  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
 }
 
 @layer base {
@@ -177,6 +277,7 @@
     background-color: var(--surface-canvas);
     color: var(--text-primary);
     font-family: var(--font-sans);
+    letter-spacing: var(--tracking-normal);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }

@@ -441,7 +441,7 @@ export function UjianWorkspace() {
       ) : filteredSessions.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
-            <div className="border-hairline bg-subtle text-brand flex h-11 w-11 items-center justify-center rounded-lg border">
+            <div className="border-hairline bg-subtle text-brand-on-tint flex h-11 w-11 items-center justify-center rounded-lg border">
               <ClipboardList className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="flex flex-col gap-1">

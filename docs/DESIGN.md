@@ -1,8 +1,8 @@
 # DESIGN.md — Spesifikasi Desain UI/UX & Sistem Desain: LokaAjar
 
 **Document Status:** `APPROVED`  
-**Version:** 0.1.0  
-**Date:** 30 November 2026  
+**Version:** 0.2.0  
+**Date:** 7 Desember 2026  
 **Product Name:** **LokaAjar** (`APPROVED`)  
 **Dependencies:** `PROJECT_BRIEF.md` (v0.2.0 — `APPROVED`), `PRD.md` (v0.1.0 — `APPROVED`)  
 **Documentation Language:** Bahasa Indonesia (`APPROVED`)
@@ -23,30 +23,37 @@ LokaAjar dirancang sebagai ruang kerja akademik berstandar profesional yang meng
 
 ---
 
-## 2. Sistem Token Desain (*Design Tokens*)
+## 2. Sistem Token Desain (*Design Tokens* — *Enterprise Mod 2*)
 
-Seluruh nilai warna di bawah wajib memenuhi rasio kontras minimal **WCAG 2.1 AA** (`≥ 4,5:1` untuk teks normal, `≥ 3:1` untuk teks besar & komponen UI).
+Seluruh nilai warna di bawah mengadopsi sistem **Enterprise Mod 2** berbasis OKLCH (dengan padanan Hex) dan wajib memenuhi rasio kontras minimal **WCAG 2.1 AA** (`≥ 4,5:1` untuk teks normal, `≥ 3:1` untuk teks besar & komponen UI).
 
 ### 2.1 Palet Warna (Light Mode & Dark Mode)
 | Peran Token | Light Mode (Default / Proyektor / Cetak) | Dark Mode (Kontras Tinggi) | Fungsi & Aturan Penggunaan |
 | :--- | :--- | :--- | :--- |
-| **Surface Canvas** | `#FAF9F6` (*Warm Paper*) | `#0F141E` (*Deep Slate*) | Latar belakang utama halaman. |
-| **Surface Elevated** | `#FFFFFF` | `#171F2E` | Panel kerja, tabel data, dialog, kartu soal. |
-| **Surface Subtle** | `#F1F3F7` | `#1F293B` | Latar baris tabel selang-seling, header tabel, area input non-aktif. |
-| **Border Hairline** | `#DDE2EC` | `#2D3A50` | Garis pemisah struktural (diprioritaskan daripada bayangan tebal). |
-| **Text Primary** | `#111827` | `#F3F5F9` | Judul, isi soal, nilai angka utama. |
-| **Text Secondary** | `#4B5565` | `#A7B4C9` | Label form, metadata mapel/kelas, catatan waktu. |
-| **Brand Primary** | `#1E40AF` (*Deep Cobalt*) | `#60A5FA` (*Bright Cobalt*) | Aksi utama (*Primary CTA*), tab pilar aktif, tautan interaktif. |
-| **Brand Primary Hover** | `#1E3A8A` | `#93C5FD` | Status *hover/active* aksi utama. |
-| **Status Success** | `#047857` (Bg: `#ECFDF5`) | `#34D399` (Bg: `#064E3B/40%`) | Tersinkron, tuntas KKTP, jawaban benar, validasi lolos. |
-| **Status Warning** | `#B45309` (Bg: `#FFFBEB`) | `#FBBF24` (Bg: `#78350F/40%`) | Draft AI perlu ditinjau, sinyal lemah/tersimpan lokal, peringatan keluar halaman ke-1/ke-2. |
-| **Status Danger** | `#B91C1C` (Bg: `#FEF2F2`) | `#FCA5A5` (Bg: `#7F1D1D/45%`, teks `#FEE2E2`) | Ujian terkunci (*3-strike lock*), belum tuntas KKTP, gagal impor. *(Dark Mode memakai tint merah terang berkontras tinggi, bukan merah gelap di atas latar gelap).* |
-| **Status Info** | `#0369A1` (Bg: `#F0F9FF`) | `#38BDF8` (Bg: `#0C4A6E/40%`) | Info sistem, status *Pustaka Bersama*, catatan sampel kecil ($N<15$). |
+| **Surface Canvas** (`--background`) | `#FDFDFF` (`oklch(0.9946 0.0026 286.3519)`) | `#0A0A0C` (`oklch(0.1457 0.0043 285.8570)`) | Latar belakang utama halaman. |
+| **Surface Elevated** (`--card` / `--popover`) | `#FFFFFF` (`oklch(1 0 0)`) | `#121216` (`oklch(0.1840 0.0081 285.5768)`) | Panel kerja, tabel data, dialog, kartu soal. |
+| **Surface Subtle** (`--muted`) | `#F1F1F8` (`oklch(0.9601 0.0093 286.2229)`) | `#1A1A24` (`oklch(0.2225 0.0194 284.7155)`) | Latar baris tabel selang-seling, header tabel, area input non-aktif. |
+| **Border Hairline** (`--border` / `--input`) | `#E2E2EE` (`oklch(0.9163 0.0162 286.0759)`) | `#2A2A35` (`oklch(0.2897 0.0199 285.0881)`) | Garis pemisah struktural `1px` yang tajam. |
+| **Text Primary** (`--foreground`) | `#0D0D12` (`oklch(0.1615 0.0105 285.1663)`) | `#F8F8FC` (`oklch(0.9803 0.0053 286.3017)`) | Judul, isi soal, nilai angka utama. |
+| **Text Secondary** (`--muted-foreground`) | `#62627A` (`oklch(0.5052 0.0379 284.9640)`) | `#A1A1B5` (`oklch(0.7155 0.0288 285.6486)`) | Label form, metadata mapel/kelas, catatan waktu. |
+| **Brand Primary** (`--primary`) | `#0F62FE` (`oklch(0.5565 0.2430 261.9529)`) | `#8C71FF` (`oklch(0.6449 0.2024 288.1131)`) | Aksi utama (*Primary CTA*), tab pilar aktif, tautan interaktif. |
+| **Brand Primary Foreground** (`--primary-foreground`) | `#FFFFFF` (`oklch(1 0 0)`, `5,00:1` PASS) | `#0A0A0C` (`oklch(0.1457 0.0043 285.8570)`, `5,58:1–5,66:1` PASS) | Teks tombol aksi utama (lihat Guardrail WCAG `a`). |
+| **Secondary** (`--secondary` / `--secondary-foreground`) | `#EDEBFF` / `#483D8B` (`oklch(0.9475 0.0268 290.4744)` / `oklch(0.4143 0.1248 286.0391)`) | `#1E1B3A` / `#D4CCFF` (`oklch(0.2434 0.0577 285.6789)` / `oklch(0.8684 0.0704 292.0563)`) | Tombol/chip sekunder dan penanda konteks ringan. |
+| **Accent / Brand Tint** (`--accent` / `--accent-foreground`) | `#F0F2FF` / `#6B46FF` (`oklch(0.9634 0.0175 279.0619)` / `oklch(0.5553 0.2554 283.4559)`) | `#252445` / `#C7B8FF` (`oklch(0.2793 0.0598 283.1864)` / `oklch(0.8201 0.0997 293.7767)`) | Latar sorotan item aktif & lencana ber-tint (`4,78:1` Light, `8,28:1` Dark). |
+| **Status Success** | `#047857` (Bg: `#ECFDF5`, Fg: `#065F46`) | `#34D399` (Bg: `#043B2C`, Fg: `#6EE7B7`) | Tersinkron, tuntas KKTP, jawaban benar, validasi lolos. |
+| **Status Warning** | `#B45309` (Bg: `#FFFBEB`, Fg: `#92400E`) | `#FBBF24` (Bg: `#451A03`, Fg: `#FCD34D`) | Draft AI perlu ditinjau, sinyal lemah/tersimpan lokal, peringatan keluar halaman ke-1/ke-2. |
+| **Status Danger** | `#B91C1C` (Bg: `#FEF2F2`, Fg: `#B91C1C`) | `#FCA5A5` (Bg: `#7F1D1D/45%` atau `#7F1D1D`, Fg: `#FEE2E2`) | Ujian terkunci (*3-strike lock*), belum tuntas KKTP, gagal impor (`≥ 4,5:1`). |
+| **Status Info** | `#0369A1` (Bg: `#F0F9FF`, Fg: `#075985`) | `#7DD3FC` (Bg: `#082F49`, Fg: `#7DD3FC`) | Info sistem, status *Pustaka Bersama*, catatan sampel kecil ($N<15$). |
+
+#### Guardrail Wajib WCAG 2.1 AA & Kepadatan UI (*Density*)
+1. **Guardrail `a` — Kontras Tombol Utama Dark Mode & Permukaan Ber-tint:** Nilai bawaan *Enterprise Mod 2* memakai `#FFFFFF` di atas `#8C71FF` (`3,55:1` **FAIL** WCAG AA). LokaAjar **wajib** menimpa `--primary-foreground` pada Dark Mode menjadi `#0A0A0C` (`5,66:1` / `>= 5,58:1` **PASS**). Selain itu, teks di atas latar `--accent` / `--brand-tint` (`#F0F2FF` / `#252445`) wajib memakai `--accent-foreground` (`#6B46FF` / `#C7B8FF`, `4,78:1` / `8,28:1` **PASS**), bukan warna `primary` mentah (`4,49:1` / `4,18:1`).
+2. **Guardrail `b` — Pelestarian Token Status Semantik LokaAjar:** Token status semantik (`Success`, `Warning`, `Danger` Light `#B91C1C` / Dark `#FCA5A5` di atas `#7F1D1D/45%` dengan teks `#FEE2E2`, dan `Info`) dipertahankan agar panel kunci 3-strike, status sinkronisasi offline, dan lencana analisis butir soal CTT tetap memenuhi kontras `>= 4,5:1`.
+3. **Guardrail `c` — Skala Radius Adaptif & Elevasi Terkendali:** Memakai skala radius adaptif (`1.4rem` / `rounded-2xl` khusus untuk kartu luar dan dialog; `0.625rem–0.75rem` untuk tombol padat, input, dan kontrol tabel) serta mempertahankan border hairline `1px` yang dipadukan dengan bayangan elevasi halus *Enterprise Mod 2* hanya pada kartu, popover, dan dialog.
 
 ### 2.2 Tipografi
-* **Font Antarmuka Utama (*UI & Soal*):** `Plus Jakarta Sans` atau `Inter` (keterbacaan tinggi pada huruf Latin & tanda baca Bahasa Indonesia, ringan dimuat).
-* **Font Angka & Statistik (*Tabular Numerals*):** Wajib mengaktifkan `tabular-nums` pada seluruh *timer* ujian, skor nilai, persentase KKTP, statistik CTT ($P, D, \alpha$), dan tabel presensi agar kolom angka sejajar vertikal.
-* **Font Dokumen Cetak / Kop Sekolah:** `Instrument Serif` / `Merriweather` (opsional untuk judul kop formal PDF) dipadukan dengan sans-serif bersih untuk isi tabel.
+* **Font Antarmuka Utama (*UI & Soal*):** **`Inter`** (`--font-sans`), dengan *base letter tracking* `-0.01em` (`--tracking-normal: -0.01em`) agar teks padat tetap ringkas dan nyaman dibaca di layar staf maupun ponsel siswa.
+* **Font Dokumen Cetak / Kop Sekolah:** **`Merriweather`** (`--font-serif`) untuk pratinjau judul kop surat formal dan dokumen cetak resmi.
+* **Font Kode, Token Sesi & Angka Tabular (*Code & Tabular Numerals*):** **`JetBrains Mono`** (`--font-mono`) untuk kode sesi ujian, token pengawas, dan kode kupon/referensi, disertai kewajiban mengaktifkan `tabular-nums` (`font-variant-numeric: tabular-nums`) pada seluruh *timer* ujian, skor nilai, persentase KKTP, statistik CTT ($P, D, \alpha$), dan tabel presensi agar kolom angka sejajar vertikal.
 * **Skala Tipografi Inti:**
   * `Display / Proyektor`: `28px–36px` (Bold) — soal & papan skor di layar proyektor kelas.
   * `Page Title`: `22px–24px` (SemiBold) — judul halaman ruang kerja guru.
@@ -55,9 +62,9 @@ Seluruh nilai warna di bawah wajib memenuhi rasio kontras minimal **WCAG 2.1 AA*
   * `Caption / Metadata`: `12px–13px` (Medium) — label kolom, status sinkronisasi, stempel waktu.
 
 ### 2.3 Tata Letak, Spasi & Elevasi
-* **Grid Sistem:** Berbasis kelipatan `4px` (spasi standar: `8px`, `12px`, `16px`, `24px`, `32px`). Lebar konten maksimal workspace guru `1280px` (atau `fluid` pada layar Pantau Ujian & Buku Nilai lebar).
-* **Radius Sudut:** Tegas dan rapi — `6px` untuk tombol/input, `8px` untuk panel/kartu, `9999px` hanya untuk *status pill* kecil.
-* **Elevasi:** Mengutamakan **border tipis `1px`** dan kontras latar dibanding *drop shadow* besar; bayangan halus hanya digunakan untuk *popover*, *dropdown*, dan *modal*.
+* **Grid Sistem:** Berbasis kelipatan `4px` (`0.25rem`; spasi standar: `8px`, `12px`, `16px`, `24px`, `32px`). Lebar konten maksimal workspace guru `1280px` (atau `fluid` pada layar Pantau Ujian & Buku Nilai lebar).
+* **Radius Sudut (Adaptif):** `1.4rem` (`rounded-2xl`) untuk kartu luar (`Card`) dan modal/dialog (`DialogContent`), `0.625rem–0.75rem` (`rounded-md`/`rounded-lg`) untuk tombol padat, input, dropdown, dan tabel agar kepadatan kontrol terjaga, serta `9999px` (`rounded-full`) hanya untuk *status pill* kecil.
+* **Elevasi:** Mengutamakan **border tipis `1px`** yang dipadukan dengan bayangan elevasi halus *Enterprise Mod 2* (`shadow-sm` / `shadow-md`) **hanya pada kartu, dropdown/popover, dan dialog**, tanpa bayangan berat pada elemen kerja padat.
 
 ---
 

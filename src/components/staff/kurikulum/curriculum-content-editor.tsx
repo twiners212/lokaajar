@@ -145,9 +145,12 @@ function GeneratingSkeletonPanel() {
   return (
     <div className="flex flex-col gap-5 p-5 sm:p-6" aria-live="polite" aria-busy="true">
       <div className="border-hairline bg-brand-tint/60 flex items-center gap-3 rounded-md border px-4 py-3">
-        <Sparkles className="text-brand h-4 w-4 shrink-0 animate-pulse" aria-hidden="true" />
+        <Sparkles
+          className="text-brand-on-tint h-4 w-4 shrink-0 animate-pulse"
+          aria-hidden="true"
+        />
         <div className="flex flex-col gap-0.5">
-          <span className="text-brand text-sm font-semibold">
+          <span className="text-brand-on-tint text-sm font-semibold">
             Menyusun draf perangkat ajar Permendikdasmen 13/2025...
           </span>
           <span className="text-text-secondary text-xs">
@@ -497,7 +500,7 @@ export function CurriculumContentEditor({
                         </div>
                         <div className="flex flex-col gap-1 sm:col-span-2">
                           <Label className="text-xs">Alokasi JP</Label>
-                          <div className="border-hairline bg-brand-tint text-brand flex h-10 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums">
+                          <div className="border-hairline bg-brand-tint text-brand-on-tint flex h-10 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums">
                             {entry.alokasi_minggu * safeJpPerWeek} JP
                           </div>
                         </div>

@@ -742,7 +742,7 @@ export function GradebookWorkspace() {
                         key={col.id}
                         scope="col"
                         className={`min-w-36 px-3 py-2.5 text-right align-top text-xs font-semibold whitespace-nowrap tabular-nums ${
-                          isSynced ? "bg-brand-tint text-brand" : "text-text-primary"
+                          isSynced ? "bg-brand-tint text-brand-on-tint" : "text-text-primary"
                         }`}
                       >
                         <div className="flex flex-col items-end gap-1">
@@ -950,7 +950,7 @@ export function GradebookWorkspace() {
                       key={col.id}
                       className={`px-3 py-3 text-right text-xs font-semibold tabular-nums ${
                         col.source_exam_session_id
-                          ? "bg-brand-tint text-brand"
+                          ? "bg-brand-tint text-brand-on-tint"
                           : "text-text-primary"
                       }`}
                     >

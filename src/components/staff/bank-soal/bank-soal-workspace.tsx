@@ -501,7 +501,7 @@ export function BankSoalWorkspace() {
             variant="outline"
             disabled={!canMutateBank}
             onClick={() => setAiDialogOpen(true)}
-            className="border-brand text-brand hover:bg-brand-tint min-h-11 gap-2 tabular-nums sm:min-h-10"
+            className="border-brand text-brand hover:bg-brand-tint hover:text-brand-on-tint min-h-11 gap-2 tabular-nums sm:min-h-10"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             <span>Buat dengan AI (1 unit / 20 soal)</span>
@@ -839,7 +839,7 @@ export function BankSoalWorkspace() {
               aria-label="Aksi massal soal terpilih"
               className="border-hairline bg-brand-tint flex flex-col justify-between gap-3 rounded-lg border px-5 py-3 sm:flex-row sm:items-center"
             >
-              <span className="text-brand text-sm font-semibold tabular-nums">
+              <span className="text-brand-on-tint text-sm font-semibold tabular-nums">
                 {selectedIds.size} soal terpilih dari {activeBank.title}
               </span>
               <div className="flex flex-wrap items-center gap-2">

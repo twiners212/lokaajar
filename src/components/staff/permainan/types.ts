@@ -150,7 +150,7 @@ export const MCQ_OPTION_STYLES: Record<
   A: {
     containerClass: "border-brand bg-brand-tint/60",
     badgeClass: "bg-brand text-primary-foreground",
-    labelClass: "text-brand",
+    labelClass: "text-brand-on-tint",
     shape: "circle",
   },
   B: {

@@ -738,7 +738,7 @@ export function ProctorMonitorView({ sessionId }: ProctorMonitorViewProps) {
                     className={cn(
                       "rounded-md border px-2.5 py-1.5 text-xs font-medium tabular-nums transition-colors",
                       active
-                        ? "border-brand/30 bg-brand-tint text-brand font-semibold"
+                        ? "border-brand/30 bg-brand-tint text-brand-on-tint font-semibold"
                         : "text-text-secondary hover:bg-subtle border-transparent"
                     )}
                   >

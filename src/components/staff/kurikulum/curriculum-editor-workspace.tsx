@@ -1355,7 +1355,7 @@ export function CurriculumEditorWorkspace() {
                 </div>
                 <div
                   aria-live="polite"
-                  className="border-hairline bg-brand-tint text-brand flex h-10 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums"
+                  className="border-hairline bg-brand-tint text-brand-on-tint flex h-10 items-center justify-center rounded-md border px-2 text-xs font-semibold tabular-nums"
                 >
                   Total: {deterministicTotalJp} JP
                 </div>

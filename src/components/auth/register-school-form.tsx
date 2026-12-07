@@ -218,7 +218,7 @@ export function RegisterSchoolForm() {
                 className={cn(
                   "cursor-pointer rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors duration-150",
                   active
-                    ? "border-brand bg-brand-tint text-brand font-semibold"
+                    ? "border-brand bg-brand-tint text-brand-on-tint font-semibold"
                     : "border-hairline bg-elevated text-text-secondary hover:text-text-primary"
                 )}
               >

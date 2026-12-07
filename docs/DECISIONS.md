@@ -56,6 +56,15 @@ Dokumen ini menjadi sumber kebenaran terpusat untuk seluruh **Keputusan Produk (
 * **Keputusan:** Seluruh rangkaian 13 dokumen proyek disusun dalam **Bahasa Indonesia**, dengan mempertahankan ID penelusuran standar (`FR-XXX`, `NFR-XXX`, `SEC-XXX`, `OPS-XXX`, `TEST-XXX`, `PR-XXX`, `PDR-XXX`, `ADR-XXX`) dan istilah teknis/kode baku.
 * **Dampak Dokumen:** Seluruh 13 dokumen proyek.
 
+### `PDR-006` — Evolusi Tema Visual ke *Enterprise Mod 2* (OKLCH + Guardrail WCAG 2.1 AA)
+* **Status:** `APPROVED` (7 Desember 2026)
+* **Keputusan:** Memperbarui palet dan tipografi *Editorial Academic Clarity* (`PDR-003`) ke sistem token **Enterprise Mod 2** (`DESIGN.md` v0.2.0) berbasis OKLCH (Light: Canvas `#FDFDFF`, Primary `#0F62FE`, Secondary `#EDEBFF`/`#483D8B`, Accent `#F0F2FF`/`#6B46FF`; Dark: Canvas `#0A0A0C`, Primary `#8C71FF`, Secondary `#1E1B3A`/`#D4CCFF`, Accent `#252445`/`#C7B8FF`) serta tipografi **`Inter`**, **`Merriweather`**, dan **`JetBrains Mono`** (`-0.01em` *base tracking*, `tabular-nums`).
+* **Guardrail Wajib yang Dikunci:**
+  1. Dark Mode `--primary-foreground` ditimpa menjadi `#0A0A0C` (`>= 5,58:1` PASS) di atas `#8C71FF` (menolak `#FFFFFF` bawaan *registry* yang hanya `3,55:1` FAIL); latar `--accent`/`--brand-tint` dipasangkan dengan `--accent-foreground` (`#6B46FF` / `#C7B8FF`).
+  2. Token status semantik WCAG AA (`Success`, `Warning`, `Danger` `#B91C1C` / `#FCA5A5`–`#7F1D1D`, `Info`) dipertahankan penuh untuk kunci *3-strike* dan lencana CTT.
+  3. Skala radius adaptif (`1.4rem` / `rounded-2xl` untuk kartu luar & dialog; `0.625rem–0.75rem` untuk tombol/input/tabel padat) dengan border hairline `1px` dan bayangan halus hanya pada kartu/popover/dialog.
+* **Dampak Dokumen:** `DESIGN.md` (v0.2.0), `src/app/globals.css`, `src/app/layout.tsx`, `src/app/opengraph-image.tsx`, `src/app/manifest.ts`, dan primitif UI.
+
 ---
 
 ## 3. Daftar Keputusan Arsitektur & Operasional (`ADR-XXX`)
@@ -122,7 +131,7 @@ Item berikut **tidak menghalangi** pengerjaan Phase 1 MVP (`M0`–`M7`), namun w
 | :-: | :--- | :---: | :---: | :--- |
 | 1 | `PROJECT_BRIEF.md` | 0.2.0 | `APPROVED` | Visi, identitas **LokaAjar**, ruang lingkup MVP, dan strategi Supabase bersama. |
 | 2 | `PRD.md` | 0.1.0 | `APPROVED` | Matriks RBAC, `FR-001`–`FR-016`, `NFR-001`–`NFR-008`, dan aturan bisnis. |
-| 3 | `DESIGN.md` | 0.1.0 | `APPROVED` | Sistem desain *Editorial Academic Clarity*, token WCAG 2.1 AA, dan 13 layar (`SCR-01`–`SCR-13`). |
+| 3 | `DESIGN.md` | 0.2.0 | `APPROVED` | Sistem desain *Editorial Academic Clarity* (*Enterprise Mod 2* OKLCH), token WCAG 2.1 AA, dan 13 layar (`SCR-01`–`SCR-13`). |
 | 4 | `ARCHITECTURE.md` | 0.1.1 | `APPROVED` | Modular monolith 11 domain, 5 lapis isolasi Supabase, alur offline & Realtime. |
 | 5 | `DATABASE_SCHEMA.md` | 0.1.0 | `APPROVED` | 33 entitas di skema `lokaajar`, `FORCE RLS`, indeks, migrasi & *system seed*. |
 | 6 | `SECURITY_PRIVACY.md` | 0.1.0 | `APPROVED` | Kontrol `SEC-001`–`SEC-007`, *threat model* ujian, *zero PII* AI, dan UU PDP / PP 33/2026. |

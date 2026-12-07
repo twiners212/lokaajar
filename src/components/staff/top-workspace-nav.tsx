@@ -437,7 +437,7 @@ export function TopWorkspaceNav({
                     className={cn(
                       "flex min-h-11 items-center rounded-md border px-3.5 text-sm transition-colors duration-150",
                       isActive
-                        ? "border-brand/30 bg-brand-tint text-brand font-semibold"
+                        ? "border-brand/30 bg-brand-tint text-brand-on-tint font-semibold"
                         : "text-text-primary hover:bg-subtle border-transparent font-medium"
                     )}
                   >
@@ -469,7 +469,7 @@ export function TopWorkspaceNav({
                       className={cn(
                         "inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors duration-150 disabled:opacity-60",
                         isCurrent
-                          ? "border-brand bg-brand-tint text-brand"
+                          ? "border-brand bg-brand-tint text-brand-on-tint"
                           : "border-hairline bg-elevated text-text-primary hover:bg-subtle"
                       )}
                     >

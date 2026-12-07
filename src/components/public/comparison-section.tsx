@@ -81,7 +81,7 @@ export function ComparisonSection() {
                 <p className="text-text-secondary text-sm leading-relaxed">{row.manual}</p>
               </div>
               <div className="border-brand/25 bg-brand-tint/60 rounded-md border p-3">
-                <p className="text-brand mb-1 text-xs font-semibold">Dengan LokaAjar</p>
+                <p className="text-brand-on-tint mb-1 text-xs font-semibold">Dengan LokaAjar</p>
                 <p className="text-text-primary text-sm leading-relaxed font-medium">
                   {row.lokaajar}
                 </p>
@@ -113,7 +113,7 @@ export function ComparisonSection() {
                 </th>
                 <th
                   scope="col"
-                  className="bg-brand-tint/60 text-brand w-5/12 px-6 py-4 text-[13px] font-semibold"
+                  className="bg-brand-tint/60 text-brand-on-tint w-5/12 px-6 py-4 text-[13px] font-semibold"
                 >
                   Dengan LokaAjar
                 </th>

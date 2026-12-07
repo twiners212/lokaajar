@@ -202,7 +202,7 @@ export function AiQuestionGeneratorDialog({
           {/* Explicit AI Quota Cost Indicator */}
           <div
             className={`border-hairline flex items-center justify-between gap-3 rounded-md border px-3.5 py-2.5 text-xs ${
-              aiBalance <= 0 ? "bg-danger-bg text-danger-fg" : "bg-brand-tint text-brand"
+              aiBalance <= 0 ? "bg-danger-bg text-danger-fg" : "bg-brand-tint text-brand-on-tint"
             }`}
           >
             <span className="font-semibold tabular-nums">
@@ -330,7 +330,7 @@ export function AiQuestionGeneratorDialog({
                           key={type}
                           className={`border-hairline flex cursor-pointer items-center gap-2 rounded-md border px-2.5 py-2 text-xs font-medium transition-colors ${
                             checked
-                              ? "border-brand bg-brand-tint text-brand"
+                              ? "border-brand bg-brand-tint text-brand-on-tint"
                               : "bg-elevated text-text-primary hover:bg-subtle"
                           }`}
                         >

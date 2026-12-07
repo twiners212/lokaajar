@@ -97,7 +97,7 @@ export const OPTION_SHAPE_MAP: Record<
 > = {
   A: {
     shape: "triangle",
-    accentText: "text-brand",
+    accentText: "text-brand-on-tint",
     selectedBorder: "border-2 border-brand",
     selectedBg: "bg-brand-tint",
   },
