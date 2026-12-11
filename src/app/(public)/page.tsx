@@ -1,5 +1,5 @@
+import { LokaAjarSignalHero } from "@/components/landing/LokaAjarSignalHero";
 import { ComparisonSection } from "@/components/public/comparison-section";
-import { HeroSection } from "@/components/public/hero-section";
 import { ImpactBandSection } from "@/components/public/impact-band-section";
 import { LandingFooter } from "@/components/public/landing-footer";
 import { LandingHeader } from "@/components/public/landing-header";
@@ -8,14 +8,15 @@ import { PricingSection } from "@/components/public/pricing-section";
 import { TrialAndFaqSection } from "@/components/public/trial-and-faq-section";
 
 /**
- * LokaAjar public landing page following Editorial Academic Clarity (Enterprise Mod 2) tokens.
+ * LokaAjar public landing page following PDR-003 Editorial Academic Clarity tokens:
+ * Signal-Led Editorial Crowd Hero (GM-01/GM-09) over Warm Paper with flat hairline cards.
  */
 export default function LandingPage() {
   return (
     <>
       <LandingHeader />
       <main className="flex-1">
-        <HeroSection />
+        <LokaAjarSignalHero />
         <PillarsSection />
         <ComparisonSection />
         <PricingSection />

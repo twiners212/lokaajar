@@ -495,7 +495,7 @@ export function IdentitasKopTab() {
                   <Input
                     {...form.register("join_code")}
                     placeholder="LOKA-8421"
-                    className="uppercase tabular-nums"
+                    className="font-mono uppercase tabular-nums"
                     aria-label="Kode Gabung Sekolah"
                   />
                   <Button
@@ -594,85 +594,87 @@ export function IdentitasKopTab() {
             <Badge variant="success">Siap Cetak</Badge>
           </div>
 
-          <Card>
-            <CardContent className="flex flex-col gap-6 p-8">
-              {/* Formal School Letterhead Header using Instrument Serif */}
-              <div className="border-text-primary flex items-center gap-4 border-b-2 pb-4">
-                <div className="border-hairline bg-subtle flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border">
-                  {activeLogoUrl ? (
-                    <Image
-                      src={activeLogoUrl}
-                      alt="Pratinjau logo kop surat"
-                      width={64}
-                      height={64}
-                      unoptimized
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
-                    <School className="text-brand h-8 w-8" aria-hidden="true" />
-                  )}
-                </div>
-                <div className="flex-1 text-center">
-                  <p className="text-text-secondary font-serif text-sm tracking-wide uppercase">
-                    {watched.institution_type === "BIMBEL"
-                      ? "LEMBAGA PENDIDIKAN & BIMBINGAN BELAJAR"
-                      : "PEMERINTAH / YAYASAN PENDIDIKAN"}
-                  </p>
-                  <h2 className="text-text-primary font-serif text-2xl leading-7 tracking-tight uppercase">
-                    {watched.name.trim() || "NAMA SEKOLAH"}
-                  </h2>
-                  <p className="text-text-secondary mt-0.5 text-xs tabular-nums">
-                    {watched.npsn ? `NPSN: ${watched.npsn} · ` : ""}
-                    {watched.address.trim() || "Alamat sekolah belum diisi"}
-                  </p>
-                </div>
-              </div>
-
-              {/* Sample Print Body */}
-              <div className="flex flex-col gap-3">
-                <div className="text-center">
-                  <p className="text-text-primary text-sm font-semibold">
-                    BERITA ACARA &amp; ANALISIS BUTIR SOAL
-                  </p>
-                  <p className="text-text-secondary text-xs tabular-nums">
-                    Tahun Ajaran {watched.academic_year_label || "2026/2027"} · Semester{" "}
-                    {watched.active_semester === 2 ? "Genap" : "Ganjil"}
-                  </p>
-                </div>
-
-                <div className="border-hairline bg-canvas text-text-secondary flex flex-col gap-1.5 rounded border p-3 text-xs tabular-nums">
-                  <div className="flex justify-between gap-2">
-                    <span>Jenjang Terdaftar</span>
-                    <span className="text-text-primary font-medium">
-                      {watched.levels.join(", ") || "SMP"}
-                    </span>
+          <div className="border-hairline bg-subtle rounded-lg border p-4 sm:p-6">
+            <Card className="mx-auto flex aspect-[210/297] w-full max-w-[595px] shadow-none">
+              <CardContent className="flex flex-1 flex-col gap-6 p-8">
+                {/* Formal School Letterhead Header using Instrument Serif */}
+                <div className="border-text-primary flex items-center gap-4 border-b-2 pb-4">
+                  <div className="border-hairline bg-subtle flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border">
+                    {activeLogoUrl ? (
+                      <Image
+                        src={activeLogoUrl}
+                        alt="Pratinjau logo kop surat"
+                        width={64}
+                        height={64}
+                        unoptimized
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <School className="text-brand h-8 w-8" aria-hidden="true" />
+                    )}
                   </div>
-                  <div className="flex justify-between gap-2">
-                    <span>Status Kode Gabung</span>
-                    <span className="text-text-primary font-medium">
-                      {watched.join_code_enabled && watched.join_code
-                        ? `Aktif (${watched.join_code.toUpperCase()})`
-                        : "Nonaktif"}
-                    </span>
+                  <div className="flex-1 text-center">
+                    <p className="text-text-secondary font-serif text-sm tracking-wide uppercase">
+                      {watched.institution_type === "BIMBEL"
+                        ? "LEMBAGA PENDIDIKAN & BIMBINGAN BELAJAR"
+                        : "PEMERINTAH / YAYASAN PENDIDIKAN"}
+                    </p>
+                    <h2 className="text-text-primary font-serif text-2xl leading-7 tracking-tight uppercase">
+                      {watched.name.trim() || "NAMA SEKOLAH"}
+                    </h2>
+                    <p className="text-text-secondary mt-0.5 text-xs tabular-nums">
+                      {watched.npsn ? `NPSN: ${watched.npsn} · ` : ""}
+                      {watched.address.trim() || "Alamat sekolah belum diisi"}
+                    </p>
                   </div>
                 </div>
-              </div>
 
-              {/* Signature Block */}
-              <div className="flex justify-end pt-4">
-                <div className="flex flex-col gap-1 text-left">
-                  <p className="text-text-secondary text-xs">Mengetahui,</p>
-                  <p className="text-text-secondary mb-8 text-xs">Kepala Sekolah / Pimpinan,</p>
-                  <p className="text-text-primary text-[13px] font-semibold underline">
-                    {watched.principal_name.trim() || "Nama Kepala Sekolah"}
-                  </p>
-                  <p className="text-text-secondary text-xs tabular-nums">
-                    NIP. {watched.principal_nip.trim() || "—"}
-                  </p>
+                {/* Sample Print Body */}
+                <div className="flex flex-col gap-3">
+                  <div className="text-center">
+                    <p className="text-text-primary text-sm font-semibold">
+                      BERITA ACARA &amp; ANALISIS BUTIR SOAL
+                    </p>
+                    <p className="text-text-secondary text-xs tabular-nums">
+                      Tahun Ajaran {watched.academic_year_label || "2026/2027"} · Semester{" "}
+                      {watched.active_semester === 2 ? "Genap" : "Ganjil"}
+                    </p>
+                  </div>
+
+                  <div className="border-hairline bg-canvas text-text-secondary flex flex-col gap-1.5 rounded border p-3 text-xs tabular-nums">
+                    <div className="flex justify-between gap-2">
+                      <span>Jenjang Terdaftar</span>
+                      <span className="text-text-primary font-medium">
+                        {watched.levels.join(", ") || "SMP"}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span>Status Kode Gabung</span>
+                      <span className="text-text-primary font-medium">
+                        {watched.join_code_enabled && watched.join_code
+                          ? `Aktif (${watched.join_code.toUpperCase()})`
+                          : "Nonaktif"}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+
+                {/* Signature Block */}
+                <div className="flex justify-end pt-4">
+                  <div className="flex flex-col gap-1 text-left">
+                    <p className="text-text-secondary text-xs">Mengetahui,</p>
+                    <p className="text-text-secondary mb-8 text-xs">Kepala Sekolah / Pimpinan,</p>
+                    <p className="text-text-primary text-[13px] font-semibold underline">
+                      {watched.principal_name.trim() || "Nama Kepala Sekolah"}
+                    </p>
+                    <p className="text-text-secondary text-xs tabular-nums">
+                      NIP. {watched.principal_nip.trim() || "—"}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </aside>
       </div>
     </div>

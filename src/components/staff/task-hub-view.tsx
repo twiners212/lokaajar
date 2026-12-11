@@ -228,7 +228,7 @@ export function TaskHubView() {
       >
         <Link
           href="/kurikulum/dokumen"
-          className="border-hairline border-l-brand bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border border-l-2 p-4 transition-colors duration-150"
+          className="border-hairline bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border p-4 shadow-none transition-colors duration-150"
         >
           <div className="bg-brand-tint text-brand-on-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
             <BookOpen className="h-5 w-5" aria-hidden="true" />
@@ -243,7 +243,7 @@ export function TaskHubView() {
 
         <Link
           href="/ujian"
-          className="border-hairline border-l-brand bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border border-l-2 p-4 transition-colors duration-150"
+          className="border-hairline bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border p-4 shadow-none transition-colors duration-150"
         >
           <div className="bg-brand-tint text-brand-on-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
             <ClipboardCheck className="h-5 w-5" aria-hidden="true" />
@@ -260,7 +260,7 @@ export function TaskHubView() {
 
         <Link
           href="/analisis"
-          className="border-hairline border-l-brand bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border border-l-2 p-4 transition-colors duration-150"
+          className="border-hairline bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border p-4 shadow-none transition-colors duration-150"
         >
           <div className="bg-brand-tint text-brand-on-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
             <BarChart3 className="h-5 w-5" aria-hidden="true" />
@@ -275,7 +275,7 @@ export function TaskHubView() {
 
         <Link
           href="/permainan"
-          className="border-hairline border-l-brand bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border border-l-2 p-4 transition-colors duration-150"
+          className="border-hairline bg-elevated hover:border-brand/60 hover:bg-brand-tint/15 flex h-full items-start gap-3 rounded-lg border p-4 shadow-none transition-colors duration-150"
         >
           <div className="bg-brand-tint text-brand-on-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
             <Gamepad2 className="h-5 w-5" aria-hidden="true" />
@@ -302,16 +302,16 @@ export function TaskHubView() {
                 </CardTitle>
                 <Badge
                   variant={openExamSessions.length > 0 ? "success" : "outline"}
-                  className="tabular-nums"
+                  className="whitespace-nowrap tabular-nums"
                 >
                   {openExamSessions.length} Ujian Aktif
                 </Badge>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2">
                 {canReadMasterData && (
                   <Link
                     href="/bank-soal"
-                    className="text-text-secondary hover:text-brand inline-flex min-h-11 items-center gap-1 text-xs font-medium transition-colors duration-150 hover:underline sm:min-h-0"
+                    className="border-hairline bg-elevated text-text-secondary hover:border-brand/60 hover:text-brand inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors duration-150"
                   >
                     <ClipboardCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Bank Soal</span>
@@ -319,14 +319,14 @@ export function TaskHubView() {
                 )}
                 <Link
                   href="/ujian/pts-pas"
-                  className="text-text-secondary hover:text-brand inline-flex min-h-11 items-center gap-1 text-xs font-medium transition-colors duration-150 hover:underline sm:min-h-0"
+                  className="border-hairline bg-elevated text-text-secondary hover:border-brand/60 hover:text-brand inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors duration-150"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>PTS/PAS Sekolah</span>
                 </Link>
                 <Link
                   href="/ujian"
-                  className="text-brand inline-flex min-h-11 items-center gap-1 text-xs font-semibold transition-colors duration-150 hover:underline sm:min-h-0"
+                  className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-xs font-semibold whitespace-nowrap transition-colors duration-150"
                 >
                   <span>Kelola Ujian Kelas</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

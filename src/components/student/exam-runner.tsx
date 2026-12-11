@@ -769,7 +769,7 @@ export function ExamRunner() {
 
   if (!hydrated) {
     return (
-      <div className="mx-auto flex min-h-screen w-full max-w-md items-center justify-center px-4">
+      <div className="bg-canvas mx-auto flex min-h-screen w-full max-w-md items-center justify-center px-4">
         <p className="text-text-secondary text-sm">Menyiapkan ruang ujian...</p>
       </div>
     );
@@ -777,7 +777,7 @@ export function ExamRunner() {
 
   if (!attempt) {
     return (
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col">
+      <div className="bg-canvas mx-auto flex min-h-screen w-full max-w-md flex-col md:max-w-[680px]">
         <header className="bg-elevated border-hairline flex h-12 shrink-0 items-center justify-center border-b px-4">
           <div className="flex items-center gap-2">
             <LokaAjarMark className="h-5 w-5" />
@@ -826,7 +826,7 @@ export function ExamRunner() {
     return (
       <div
         data-testid={`terminal-error-${terminalError.code}`}
-        className="mx-auto flex min-h-screen w-full max-w-md flex-col"
+        className="bg-canvas mx-auto flex min-h-screen w-full max-w-md flex-col md:max-w-[680px]"
       >
         <header className="bg-elevated border-hairline flex h-12 shrink-0 items-center justify-center border-b px-4">
           <div className="flex items-center gap-2">
@@ -874,7 +874,7 @@ export function ExamRunner() {
     return (
       <div
         data-testid="exam-submitted-screen"
-        className="mx-auto flex min-h-screen w-full max-w-md flex-col"
+        className="bg-canvas mx-auto flex min-h-screen w-full max-w-md flex-col md:max-w-[680px]"
       >
         <header className="bg-elevated border-hairline flex h-12 shrink-0 items-center justify-center border-b px-4">
           <div className="flex items-center gap-2">
@@ -957,62 +957,62 @@ export function ExamRunner() {
   const isLastQuestion = currentIndex === attempt.questions.length - 1;
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-md flex-col select-none">
-      {/* Compact 48px+ Mobile Header */}
-      <header className="bg-elevated border-hairline sticky top-0 z-30 flex w-full flex-col gap-1.5 border-b px-4 py-2">
-        <div className="flex min-h-8 items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <span className="text-text-primary truncate text-sm font-semibold">
-              {attempt.title}
-            </span>
-            <span
-              data-testid="question-progress"
-              className="text-text-secondary shrink-0 text-xs font-medium tabular-nums"
-            >
-              Soal {currentIndex + 1} / {attempt.questions.length}
-            </span>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <span
-              data-testid="exam-timer"
-              className={`text-sm font-bold tabular-nums ${
-                remainingExamMs <= 60_000 ? "text-danger" : "text-text-primary"
-              }`}
-            >
-              {formattedTimer}
-            </span>
-            <button
-              type="button"
-              aria-label="Daftar Soal"
-              data-testid="btn-question-map"
-              onClick={() => setMapOpen(true)}
-              className="bg-subtle border-hairline text-text-primary inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border"
-            >
-              <GridIcon className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-2">
+    <div className="bg-canvas mx-auto flex min-h-screen w-full max-w-md flex-col select-none md:max-w-[680px]">
+      {/* GM-11 Zero-Chrome Header: 1 single compact row (48px–52px) */}
+      <header className="bg-elevated border-hairline sticky top-0 z-30 flex h-12 max-h-[52px] min-h-[48px] w-full items-center justify-between gap-2 border-b px-3">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <SyncStatusPill
             state={syncVisualState}
             pendingCount={pendingCount}
             graceRemainingSeconds={remainingGraceSec}
+            compact
           />
+          <span
+            data-testid="question-progress"
+            className="text-text-secondary shrink-0 text-[11px] font-medium tabular-nums"
+          >
+            Soal {currentIndex + 1} / {attempt.questions.length}
+          </span>
           {attempt.strict_mode && (
             <span
               data-testid="strike-counter-chip"
-              className="text-text-secondary text-xs font-medium tabular-nums"
+              aria-label={`Peringatan keluar halaman ${attempt.strike_count} dari ${attempt.max_strikes}`}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                attempt.strike_count > 0
+                  ? "bg-danger-bg text-danger-fg border-danger/40"
+                  : "bg-subtle text-text-secondary border-hairline"
+              }`}
             >
-              Peringatan: {attempt.strike_count}/{attempt.max_strikes}
+              <WarningTriangleIcon className="h-3 w-3 shrink-0" />
+              {attempt.strike_count}/{attempt.max_strikes}
             </span>
           )}
         </div>
+
+        <div className="flex shrink-0 items-center gap-1.5">
+          <span
+            data-testid="exam-timer"
+            aria-label={`Sisa waktu ${formattedTimer}`}
+            className={`text-sm font-bold tabular-nums ${
+              remainingExamMs <= 60_000 ? "text-danger" : "text-text-primary"
+            }`}
+          >
+            {formattedTimer}
+          </span>
+          <button
+            type="button"
+            aria-label={`Buka daftar soal, ${attempt.questions.length} soal, ${answeredCount} terjawab`}
+            data-testid="btn-question-map"
+            onClick={() => setMapOpen(true)}
+            className="bg-subtle border-hairline text-text-primary hover:border-brand focus-visible:border-brand inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-md border"
+          >
+            <GridIcon className="h-5 w-5" />
+          </button>
+        </div>
       </header>
 
-      {/* Main Single-Question Viewport */}
-      <main className="flex flex-1 flex-col gap-4 px-4 py-4">
+      {/* Main Single-Question Viewport (1 question per fold over Warm Paper) */}
+      <main className="bg-canvas flex flex-1 flex-col gap-4 px-4 py-4">
         {storageFallback.active && (
           <div
             role="alert"
@@ -1055,8 +1055,8 @@ export function ExamRunner() {
         )}
       </main>
 
-      {/* Sticky Bottom Navigation Bar (48px touch targets, 12px gaps) */}
-      <footer className="bg-elevated border-hairline sticky bottom-0 z-20 grid w-full grid-cols-3 items-center gap-3 border-t px-4 py-2.5">
+      {/* Sticky Bottom Navigation Bar (48px touch targets, 12px gaps, safe-area aware) */}
+      <footer className="bg-elevated border-hairline sticky bottom-0 z-20 grid w-full grid-cols-3 items-center gap-3 border-t px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]">
         <button
           type="button"
           disabled={currentIndex === 0}
@@ -1094,9 +1094,9 @@ export function ExamRunner() {
               setSubmitError(null);
               setSubmitModalOpen(true);
             }}
-            className="bg-success dark:text-canvas inline-flex min-h-12 cursor-pointer items-center justify-center rounded-md px-2 text-xs font-semibold text-white hover:opacity-90"
+            className="bg-brand text-primary-foreground hover:bg-brand-hover inline-flex min-h-12 cursor-pointer items-center justify-center rounded-md px-2 text-xs font-semibold"
           >
-            Kumpulkan Ujian
+            Kumpulkan
           </button>
         ) : (
           <button

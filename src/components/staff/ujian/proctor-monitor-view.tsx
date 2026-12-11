@@ -333,11 +333,11 @@ export function ProctorMonitorView({ sessionId }: ProctorMonitorViewProps) {
               <Badge variant={EXAM_SESSION_STATUS_VARIANTS[session.status]}>
                 {EXAM_SESSION_STATUS_LABELS[session.status]}
               </Badge>
-              <Badge variant="brand" className="tabular-nums">
+              <Badge variant="brand" className="font-mono tabular-nums">
                 Kode: {session.session_code}
               </Badge>
               {session.active_token && (
-                <Badge variant="outline" className="tabular-nums">
+                <Badge variant="outline" className="font-mono tabular-nums">
                   <KeyRound className="h-3 w-3" aria-hidden="true" />
                   <span>Token: {session.active_token}</span>
                 </Badge>
@@ -419,7 +419,7 @@ export function ProctorMonitorView({ sessionId }: ProctorMonitorViewProps) {
       </header>
 
       {/* Main Fluid Proctor Workspace */}
-      <div className="flex w-full flex-1 flex-col gap-5 px-4 py-5 sm:px-6">
+      <div className="flex w-full flex-1 flex-col gap-5 p-6">
         {/* Action Feedback Alerts */}
         {actionError && (
           <div

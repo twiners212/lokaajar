@@ -23,10 +23,10 @@ export default function OpenGraphImage() {
         width: "100%",
         height: "100%",
         display: "flex",
-        backgroundColor: "#FDFDFF",
+        backgroundColor: "#FAF9F6",
         padding: "44px",
         fontFamily: "sans-serif",
-        color: "#0D0D12",
+        color: "#111827",
       }}
     >
       <div
@@ -36,8 +36,8 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "row",
           backgroundColor: "#FFFFFF",
-          border: "1px solid #E2E2EE",
-          borderRadius: "22px",
+          border: "1px solid #DDE2EC",
+          borderRadius: "8px",
           overflow: "hidden",
         }}
       >
@@ -45,7 +45,7 @@ export default function OpenGraphImage() {
           style={{
             width: "10px",
             height: "100%",
-            backgroundColor: "#0F62FE",
+            backgroundColor: "#1E40AF",
             display: "flex",
             flexShrink: 0,
           }}
@@ -71,7 +71,7 @@ export default function OpenGraphImage() {
             <div style={{ display: "flex", alignItems: "center", gap: "14px" }}>
               <svg width="44" height="44" viewBox="0 0 256 256" fill="none">
                 <path
-                  fill="#0F62FE"
+                  fill="#1E40AF"
                   fillRule="evenodd"
                   d="M38 28 H70 V188 H218 Q228 188 228 198 V218 Q228 228 218 228 H38 Q28 228 28 218 V38 Q28 28 38 28 Z M143 28 H183 L220 166 H189.8 L183.4 142 H142.6 L136.2 166 H106 Z M148.5 120 H177.5 L163 66 Z"
                 />
@@ -80,7 +80,7 @@ export default function OpenGraphImage() {
                 style={{
                   fontSize: "28px",
                   fontWeight: 700,
-                  color: "#0D0D12",
+                  color: "#111827",
                   letterSpacing: "-0.02em",
                 }}
               >
@@ -92,13 +92,13 @@ export default function OpenGraphImage() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                backgroundColor: "#F0F2FF",
-                border: "1px solid #E2E2EE",
+                backgroundColor: "#EFF6FF",
+                border: "1px solid #DDE2EC",
                 borderRadius: "9999px",
                 padding: "8px 18px",
                 fontSize: "18px",
                 fontWeight: 600,
-                color: "#6B46FF",
+                color: "#1E40AF",
               }}
             >
               Permendikdasmen 13/2025
@@ -112,7 +112,7 @@ export default function OpenGraphImage() {
                 fontWeight: 700,
                 lineHeight: 1.18,
                 letterSpacing: "-0.025em",
-                color: "#0D0D12",
+                color: "#111827",
                 display: "flex",
               }}
             >
@@ -122,7 +122,7 @@ export default function OpenGraphImage() {
               style={{
                 fontSize: "23px",
                 lineHeight: 1.45,
-                color: "#62627A",
+                color: "#4B5565",
                 display: "flex",
               }}
             >
@@ -136,7 +136,7 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderTop: "1px solid #E2E2EE",
+              borderTop: "1px solid #DDE2EC",
               paddingTop: "24px",
             }}
           >
@@ -147,13 +147,13 @@ export default function OpenGraphImage() {
                   style={{
                     display: "flex",
                     alignItems: "center",
-                    backgroundColor: "#F1F1F8",
-                    border: "1px solid #E2E2EE",
-                    borderRadius: "10px",
+                    backgroundColor: "#F1F3F7",
+                    border: "1px solid #DDE2EC",
+                    borderRadius: "6px",
                     padding: "10px 16px",
                     fontSize: "18px",
                     fontWeight: 600,
-                    color: "#0D0D12",
+                    color: "#111827",
                   }}
                 >
                   {pill}
@@ -165,7 +165,7 @@ export default function OpenGraphImage() {
               style={{
                 fontSize: "18px",
                 fontWeight: 600,
-                color: "#0F62FE",
+                color: "#1E40AF",
               }}
             >
               Uji Coba 30 Hari

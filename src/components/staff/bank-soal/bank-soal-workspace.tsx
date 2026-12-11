@@ -1008,7 +1008,7 @@ export function BankSoalWorkspace() {
                     <TableHead>Cuplikan Soal &amp; Topik</TableHead>
                     <TableHead>Tipe</TableHead>
                     <TableHead>Kesulitan</TableHead>
-                    <TableHead>Bobot</TableHead>
+                    <TableHead className="text-center">Bobot</TableHead>
                     <TableHead>Sumber</TableHead>
                     <TableHead className="pr-5 text-right">Aksi</TableHead>
                   </TableRow>
@@ -1096,7 +1096,7 @@ export function BankSoalWorkspace() {
                             </Badge>
                           </TableCell>
 
-                          <TableCell className="align-top font-medium tabular-nums">
+                          <TableCell className="text-center align-top font-medium tabular-nums">
                             {question.weight}
                           </TableCell>
 

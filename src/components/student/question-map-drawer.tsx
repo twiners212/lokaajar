@@ -68,7 +68,7 @@ export function QuestionMapDrawer({
       aria-label="Peta nomor soal"
       className="fixed inset-0 z-40 flex flex-col justify-end bg-black/50 sm:items-center sm:justify-center"
     >
-      <div className="bg-elevated border-hairline flex max-h-[85vh] w-full max-w-md flex-col rounded-t-xl border sm:rounded-lg">
+      <div className="bg-elevated border-hairline flex max-h-[85vh] w-full max-w-md flex-col rounded-t-lg border shadow-none sm:rounded-lg">
         <div className="border-hairline flex items-center justify-between border-b px-4 py-3">
           <div>
             <h2 className="text-text-primary text-base font-semibold">Daftar Nomor Soal</h2>

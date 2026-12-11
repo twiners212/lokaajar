@@ -1,8 +1,8 @@
 # DECISIONS.md — Log Keputusan Produk & Arsitektur (PDR & ADR): LokaAjar
 
 **Document Status:** `APPROVED`  
-**Version:** 0.1.0  
-**Date:** 30 November 2026  
+**Version:** 0.2.0  
+**Date:** 11 Desember 2026  
 **Product Name:** **LokaAjar** (`APPROVED`)  
 **Dependencies:** Seluruh dokumen *baseline* (`PROJECT_BRIEF.md` v0.2.0 hingga `AGENT_RULES.md` v0.1.0)  
 **Documentation Language:** Bahasa Indonesia (`APPROVED`)
@@ -37,10 +37,10 @@ Dokumen ini menjadi sumber kebenaran terpusat untuk seluruh **Keputusan Produk (
 * **Dampak Dokumen:** `PROJECT_BRIEF.md`, `PRD.md`, `IMPLEMENTATION_PLAN.md`, `AGENT_RULES.md`.
 
 ### `PDR-003` — Arah UI/UX Independen (*Editorial Academic Clarity*) & Navigasi 4 Pilar
-* **Status:** `APPROVED` (30 November 2026)
-* **Keputusan:** Mengadopsi desain *Editorial Academic Clarity* (palet *Warm Paper* / *Deep Slate* + aksen *Deep Cobalt*, Light & Dark Mode WCAG 2.1 AA tanpa teks merah berkontras rendah) dengan navigasi **Top Workspace Switcher 4 Pilar** dan layar siswa *zero-chrome*.
-* **Rasional:** Menghindari kloning visual referensi (sidebar hijau tua + CTA kuning + tombol WhatsApp melayang) sekaligus memaksimalkan lebar layar untuk editor Modul Ajar, layar pantau pengawas, dan Buku Nilai.
-* **Dampak Dokumen:** `DESIGN.md`, `TESTING_STRATEGY.md` (`TEST-008`), `AGENT_RULES.md`.
+* **Status:** `APPROVED` (30 November 2026; dikunci ulang 11 Desember 2026 oleh pemilik proyek — mengesampingkan `PDR-006`)
+* **Keputusan:** Mengadopsi desain *Editorial Academic Clarity* (palet *Warm Paper* `#FAF9F6` / `#0F141E`, kartu `#FFFFFF` / `#171F2E`, aksen tunggal *Deep Cobalt* `#1E40AF` / `#60A5FA`, tint `#EFF6FF`, border flat `1px #DDE2EC`, radius `6px`/`8px`, nol drop shadow pada kartu standar, nol aksen ungu/violet, serta tipografi `Plus Jakarta Sans`, `Instrument Serif`, dan `JetBrains Mono` dengan `tabular-nums`, WCAG 2.1 AA) dengan navigasi **Top Workspace Switcher 4 Pilar**, layar siswa *zero-chrome*, dan Hero Landing *Signal-Led Editorial Crowd* (`LOKAAJAR_UI_REDESIGN_BLUEPRINT.md`).
+* **Rasional:** Menghindari kloning visual referensi (sidebar hijau tua + CTA kuning + tombol WhatsApp melayang) sekaligus menjaga ketenangan visual akademik yang tegas, konsisten, dan bebas aksen ungu di ruang kerja staf, layar siswa, dan landing page publik.
+* **Dampak Dokumen:** `DESIGN.md`, `LOKAAJAR_UI_REDESIGN_BLUEPRINT.md`, `TESTING_STRATEGY.md` (`TEST-008`), `AGENT_RULES.md`, `src/app/globals.css`, `src/app/layout.tsx`.
 
 ### `PDR-004` — Resolusi Kontradiksi Referensi: 1 Email Multi-Peran, Tanpa Batas Ujian Harian & Uji Coba 30 Hari
 * **Status:** `APPROVED` (30 November 2026)
@@ -57,13 +57,9 @@ Dokumen ini menjadi sumber kebenaran terpusat untuk seluruh **Keputusan Produk (
 * **Dampak Dokumen:** Seluruh 13 dokumen proyek.
 
 ### `PDR-006` — Evolusi Tema Visual ke *Enterprise Mod 2* (OKLCH + Guardrail WCAG 2.1 AA)
-* **Status:** `APPROVED` (7 Desember 2026)
-* **Keputusan:** Memperbarui palet dan tipografi *Editorial Academic Clarity* (`PDR-003`) ke sistem token **Enterprise Mod 2** (`DESIGN.md` v0.2.0) berbasis OKLCH (Light: Canvas `#FDFDFF`, Primary `#0F62FE`, Secondary `#EDEBFF`/`#483D8B`, Accent `#F0F2FF`/`#6B46FF`; Dark: Canvas `#0A0A0C`, Primary `#8C71FF`, Secondary `#1E1B3A`/`#D4CCFF`, Accent `#252445`/`#C7B8FF`) serta tipografi **`Inter`**, **`Merriweather`**, dan **`JetBrains Mono`** (`-0.01em` *base tracking*, `tabular-nums`).
-* **Guardrail Wajib yang Dikunci:**
-  1. Dark Mode `--primary-foreground` ditimpa menjadi `#0A0A0C` (`>= 5,58:1` PASS) di atas `#8C71FF` (menolak `#FFFFFF` bawaan *registry* yang hanya `3,55:1` FAIL); latar `--accent`/`--brand-tint` dipasangkan dengan `--accent-foreground` (`#6B46FF` / `#C7B8FF`).
-  2. Token status semantik WCAG AA (`Success`, `Warning`, `Danger` `#B91C1C` / `#FCA5A5`–`#7F1D1D`, `Info`) dipertahankan penuh untuk kunci *3-strike* dan lencana CTT.
-  3. Skala radius adaptif (`1.4rem` / `rounded-2xl` untuk kartu luar & dialog; `0.625rem–0.75rem` untuk tombol/input/tabel padat) dengan border hairline `1px` dan bayangan halus hanya pada kartu/popover/dialog.
-* **Dampak Dokumen:** `DESIGN.md` (v0.2.0), `src/app/globals.css`, `src/app/layout.tsx`, `src/app/opengraph-image.tsx`, `src/app/manifest.ts`, dan primitif UI.
+* **Status:** `SUPERSEDED` (11 Desember 2026 — digantikan oleh penguncian ulang `PDR-003` *Editorial Academic Clarity* pada `docs/LOKAAJAR_UI_REDESIGN_BLUEPRINT.md`)
+* **Keputusan:** Sempat memperbarui palet dan tipografi ke sistem token **Enterprise Mod 2** (`DESIGN.md` v0.2.0) berbasis OKLCH (`#FDFDFF`, `#0F62FE`, `#8C71FF`, `#6B46FF`) serta tipografi `Inter`, `Merriweather`, dan `JetBrains Mono`. Keputusan ini secara resmi dinyatakan `SUPERSEDED` oleh pemilik proyek untuk mengembalikan identitas visual murni *Editorial Academic Clarity* (`#FAF9F6` Warm Paper, `#1E40AF` Deep Cobalt, border flat `1px #DDE2EC`, radius `6px`/`8px`, `Plus Jakarta Sans` + `Instrument Serif` + `JetBrains Mono`, nol warna ungu/violet).
+* **Dampak Dokumen:** `DESIGN.md` (v0.3.0), `LOKAAJAR_UI_REDESIGN_BLUEPRINT.md`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/opengraph-image.tsx`, `src/app/manifest.ts`, dan primitif UI.
 
 ---
 
@@ -131,7 +127,7 @@ Item berikut **tidak menghalangi** pengerjaan Phase 1 MVP (`M0`–`M7`), namun w
 | :-: | :--- | :---: | :---: | :--- |
 | 1 | `PROJECT_BRIEF.md` | 0.2.0 | `APPROVED` | Visi, identitas **LokaAjar**, ruang lingkup MVP, dan strategi Supabase bersama. |
 | 2 | `PRD.md` | 0.1.0 | `APPROVED` | Matriks RBAC, `FR-001`–`FR-016`, `NFR-001`–`NFR-008`, dan aturan bisnis. |
-| 3 | `DESIGN.md` | 0.2.0 | `APPROVED` | Sistem desain *Editorial Academic Clarity* (*Enterprise Mod 2* OKLCH), token WCAG 2.1 AA, dan 13 layar (`SCR-01`–`SCR-13`). |
+| 3 | `DESIGN.md` | 0.3.0 | `APPROVED` | Sistem desain *Editorial Academic Clarity* (`PDR-003`), token WCAG 2.1 AA, dan 13 layar (`SCR-01`–`SCR-13`). |
 | 4 | `ARCHITECTURE.md` | 0.1.1 | `APPROVED` | Modular monolith 11 domain, 5 lapis isolasi Supabase, alur offline & Realtime. |
 | 5 | `DATABASE_SCHEMA.md` | 0.1.0 | `APPROVED` | 33 entitas di skema `lokaajar`, `FORCE RLS`, indeks, migrasi & *system seed*. |
 | 6 | `SECURITY_PRIVACY.md` | 0.1.0 | `APPROVED` | Kontrol `SEC-001`–`SEC-007`, *threat model* ujian, *zero PII* AI, dan UU PDP / PP 33/2026. |
@@ -141,4 +137,4 @@ Item berikut **tidak menghalangi** pengerjaan Phase 1 MVP (`M0`–`M7`), namun w
 | 10 | `PRODUCTION_READINESS.md` | 0.1.0 | `APPROVED` | Sentry PII-redacted, backup/restore mandiri, *runbook rollback/UU PDP*, dan `PR-101`–`PR-304`. |
 | 11 | `IMPLEMENTATION_PLAN.md` | 0.1.0 | `APPROVED` | Peta jalan bertahap `M0`–`M7`, struktur direktori, dan *Definition of Done*. |
 | 12 | `AGENT_RULES.md` | 0.1.0 | `APPROVED` | Pagar pengaman AI coding agent, gerbang otorisasi, dan format laporan *handoff*. |
-| 13 | `DECISIONS.md` | 0.1.0 | `APPROVED` | Log terpusat `PDR-001`–`PDR-005`, `ADR-001`–`ADR-006`, dan `OPEN-001`–`OPEN-006`. |
+| 13 | `DECISIONS.md` | 0.2.0 | `APPROVED` | Log terpusat `PDR-001`–`PDR-006` (`PDR-006` *superseded* oleh `PDR-003`), `ADR-001`–`ADR-006`, dan `OPEN-001`–`OPEN-006`. |

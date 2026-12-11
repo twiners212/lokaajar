@@ -185,7 +185,7 @@ export function TrialAndFaqSection() {
         </div>
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="trial-reveal border-hairline bg-elevated rounded-2xl border p-6 shadow-sm sm:p-8 lg:col-span-7">
+          <div className="trial-reveal border-hairline bg-elevated rounded-lg border p-6 shadow-none sm:p-8 lg:col-span-7">
             <h2 className="text-text-primary mb-2 text-2xl font-semibold tracking-tight">
               Coba Gratis 30 Hari untuk Sekolah Anda
             </h2>
@@ -346,7 +346,7 @@ export function TrialAndFaqSection() {
 
           <div id="tanya-jawab" className="trial-reveal flex flex-col gap-4 lg:col-span-5">
             <h2 className="text-text-primary text-2xl font-semibold tracking-tight">Tanya Jawab</h2>
-            <div className="border-hairline bg-elevated divide-hairline divide-y overflow-hidden rounded-2xl border shadow-sm">
+            <div className="border-hairline bg-elevated divide-hairline divide-y overflow-hidden rounded-lg border shadow-none">
               {FAQ_ITEMS.map((item) => (
                 <details key={item.question} className="group" open={item.defaultOpen}>
                   <summary className="text-text-primary hover:bg-subtle/40 flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-base font-semibold transition-colors duration-150">

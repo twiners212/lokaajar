@@ -474,16 +474,31 @@ export function AnalisisWorkspace() {
                     </span>
                     <ClipboardCheck className="text-brand h-4 w-4" aria-hidden="true" />
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-text-primary text-base font-semibold tabular-nums">
-                      {itemRecommendationCounts.reuse} Pakai Lagi · {itemRecommendationCounts.fix}{" "}
-                      Perbaiki · {itemRecommendationCounts.replace} Ganti
-                    </span>
-                    <span className="text-text-secondary text-xs tabular-nums">
-                      Total {itemRecommendationCounts.total} butir · Sampel N=
-                      {analysisData.sample_size_n}
-                    </span>
+                  <div className="grid grid-cols-3 items-end gap-2" data-testid="kpi-item-quality">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-success text-3xl font-bold tabular-nums">
+                        {itemRecommendationCounts.reuse}
+                      </span>
+                      <span className="text-text-secondary text-[11px] font-medium">
+                        Pakai Lagi
+                      </span>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-warning text-3xl font-bold tabular-nums">
+                        {itemRecommendationCounts.fix}
+                      </span>
+                      <span className="text-text-secondary text-[11px] font-medium">Perbaiki</span>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-danger text-3xl font-bold tabular-nums">
+                        {itemRecommendationCounts.replace}
+                      </span>
+                      <span className="text-text-secondary text-[11px] font-medium">Ganti</span>
+                    </div>
                   </div>
+                  <span className="text-text-secondary text-xs tabular-nums">
+                    Total {itemRecommendationCounts.total} butir · N={analysisData.sample_size_n}
+                  </span>
                 </CardContent>
               </Card>
             </div>

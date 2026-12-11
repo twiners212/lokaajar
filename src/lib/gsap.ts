@@ -39,7 +39,7 @@ export function useEditorialGsap(
 
     ensureGsapPlugins();
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
+    mm.add("(prefers-reduced-motion: no-preference) and (min-width: 1024px)", () => {
       const ctx = gsap.context(() => setupRef.current({ gsap, ScrollTrigger }), root);
       return () => ctx.revert();
     });
