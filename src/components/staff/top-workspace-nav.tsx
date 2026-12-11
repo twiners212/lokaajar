@@ -189,7 +189,7 @@ export function TopWorkspaceNav({
     <header className="border-hairline bg-elevated sticky top-0 z-30 border-b">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6">
         {/* Left: LokaAjar logo + active school name */}
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 lg:flex-initial lg:shrink">
           <Link href="/beranda" className="flex min-h-11 shrink-0 items-center gap-2 lg:min-h-0">
             <LokaAjarLogoMark size={26} />
             <span className="text-text-primary text-base font-semibold tracking-tight">
@@ -198,18 +198,19 @@ export function TopWorkspaceNav({
           </Link>
           <span
             title={context.tenant.name}
-            className="border-hairline bg-subtle text-text-primary hidden max-w-[160px] truncate rounded-full border px-2.5 py-0.5 text-xs font-medium xl:inline-flex"
+            className="border-hairline bg-subtle text-text-primary hidden max-w-[180px] min-w-0 truncate rounded-md border px-2.5 py-1 text-xs font-medium md:inline-block xl:max-w-[210px] 2xl:max-w-[260px]"
           >
             {context.tenant.name}
           </span>
         </div>
 
         {/* Center: 4 horizontal pillars */}
-        <nav aria-label="Pilar Ruang Kerja" className="hidden items-center gap-4 lg:flex xl:gap-5">
+        <nav
+          aria-label="Pilar Ruang Kerja"
+          className="hidden items-center gap-3.5 lg:flex xl:gap-5"
+        >
           {PILLAR_ITEMS.map((pillar) => {
-            const isActive =
-              pillar.matchPrefixes.some((prefix) => pathname.startsWith(prefix)) ||
-              (pathname === "/beranda" && pillar.pilarParam === activePilarParam);
+            const isActive = pillar.matchPrefixes.some((prefix) => pathname.startsWith(prefix));
             return (
               <Link
                 key={pillar.id}
@@ -425,9 +426,7 @@ export function TopWorkspaceNav({
             {/* 4 Workspace Pillar Links */}
             <nav aria-label="Navigasi Pilar Mobile" className="flex flex-col gap-1">
               {PILLAR_ITEMS.map((pillar) => {
-                const isActive =
-                  pillar.matchPrefixes.some((prefix) => pathname.startsWith(prefix)) ||
-                  (pathname === "/beranda" && pillar.pilarParam === activePilarParam);
+                const isActive = pillar.matchPrefixes.some((prefix) => pathname.startsWith(prefix));
                 return (
                   <Link
                     key={pillar.id}

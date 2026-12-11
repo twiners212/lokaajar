@@ -64,7 +64,7 @@ export function QuestionCard({
       <section
         aria-label="Pertanyaan ujian"
         data-testid="question-stem-card"
-        className="bg-elevated border-hairline flex flex-col gap-3 rounded-lg border p-4"
+        className="bg-elevated border-hairline flex flex-col gap-3 rounded-lg border p-4 shadow-none"
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-text-secondary text-xs font-medium tabular-nums">
@@ -105,16 +105,16 @@ export function QuestionCard({
                 disabled={disabled}
                 data-testid={`mcq-option-${opt.key}`}
                 onClick={() => onChangeAnswer({ selected_key: opt.key })}
-                className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg border-2 p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                   isSelected
-                    ? "border-brand bg-brand-tint border-2"
-                    : "border-hairline bg-elevated hover:bg-subtle border"
+                    ? "border-brand bg-brand-tint dark:border-[#60A5FA] dark:bg-[#172554]"
+                    : "border-hairline bg-elevated hover:bg-subtle"
                 }`}
               >
                 <span
                   className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
                     isSelected
-                      ? "bg-brand text-primary-foreground"
+                      ? "bg-brand text-primary-foreground dark:bg-[#60A5FA] dark:text-[#0F141E]"
                       : "border-hairline bg-canvas text-text-primary border"
                   }`}
                 >

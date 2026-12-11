@@ -60,7 +60,7 @@ export function ComparisonSection() {
   });
 
   return (
-    <section id="perbandingan" ref={sectionRef} className="border-hairline bg-subtle/50 border-t">
+    <section id="perbandingan" ref={sectionRef} className="border-hairline bg-subtle border-t">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mb-8 grid grid-cols-1 items-end gap-5 lg:grid-cols-12">
           <div className="flex flex-col items-start gap-3 lg:col-span-5">
@@ -89,7 +89,7 @@ export function ComparisonSection() {
           {COMPARISON_ROWS.map((row) => (
             <article
               key={row.task}
-              className="comparison-reveal border-hairline bg-elevated rounded-2xl border p-4 shadow-sm"
+              className="comparison-reveal border-hairline bg-elevated rounded-lg border p-4 shadow-none"
             >
               <h3 className="text-text-primary mb-3 text-base font-semibold">{row.task}</h3>
               <div className="border-hairline mb-2.5 border-b pb-2.5">
@@ -98,7 +98,7 @@ export function ComparisonSection() {
                 </p>
                 <p className="text-text-secondary text-sm leading-relaxed">{row.manual}</p>
               </div>
-              <div className="border-brand/25 bg-brand-tint/60 rounded-lg border p-3">
+              <div className="border-brand/25 bg-brand-tint/60 rounded-md border p-3">
                 <p className="text-brand-on-tint mb-1 text-xs font-semibold">Dengan LokaAjar</p>
                 <p className="text-text-primary text-sm leading-relaxed font-medium">
                   {row.lokaajar}
@@ -112,7 +112,7 @@ export function ComparisonSection() {
           tabIndex={0}
           role="region"
           aria-label="Tabel perbandingan alur kerja"
-          className="border-hairline bg-elevated focus-visible:outline-ring hidden w-full overflow-x-auto rounded-2xl border shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 sm:block"
+          className="border-hairline bg-elevated focus-visible:outline-ring hidden w-full overflow-x-auto rounded-lg border shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 sm:block"
         >
           <table className="w-full border-collapse text-left">
             <thead>

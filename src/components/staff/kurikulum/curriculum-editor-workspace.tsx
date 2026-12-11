@@ -1135,7 +1135,7 @@ export function CurriculumEditorWorkspace() {
                           }
                         }}
                         title={DOC_TYPE_LABELS[type]}
-                        className={`rounded px-2 py-1.5 text-xs font-medium transition-colors ${
+                        className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
                           isSelected
                             ? "bg-brand text-primary-foreground font-semibold"
                             : "text-text-secondary hover:text-text-primary"
@@ -1187,7 +1187,7 @@ export function CurriculumEditorWorkspace() {
               </div>
 
               {/* Mapel & Fase */}
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="flex flex-col gap-3">
                 <div className="flex flex-col gap-1.5">
                   <Label htmlFor="curr-subject">Mata Pelajaran</Label>
                   <Select

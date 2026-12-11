@@ -110,12 +110,13 @@ export function AuthPortal({ defaultTab }: AuthPortalProps) {
         data-gsap-auth-enter=""
         className="border-hairline bg-elevated grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-lg border md:grid-cols-2"
       >
-        <aside className="border-hairline bg-subtle relative flex flex-col justify-center overflow-hidden border-b p-8 md:border-r md:border-b-0">
+        <aside className="border-hairline bg-subtle relative flex min-h-[320px] flex-col justify-between overflow-hidden border-b p-8 md:min-h-full md:border-r md:border-b-0">
           <svg
             viewBox="0 0 400 180"
             fill="none"
             aria-hidden="true"
-            className="text-brand mb-6 h-auto w-full select-none"
+            preserveAspectRatio="xMidYMid meet"
+            className="text-brand pointer-events-none absolute inset-0 h-full w-full opacity-[0.55] select-none dark:opacity-[0.4]"
           >
             <g className="opacity-[0.38] dark:opacity-[0.28]">
               <path
@@ -144,31 +145,27 @@ export function AuthPortal({ defaultTab }: AuthPortalProps) {
             ))}
           </svg>
 
-          <div className="relative z-10 flex flex-col items-start gap-4">
-            <div className="flex flex-col gap-1">
-              <Link href="/" className="flex min-h-11 items-center gap-2.5">
-                <LokaAjarLogoMark size={32} />
-                <h1 className="text-text-primary text-2xl font-semibold tracking-tight">
-                  LokaAjar
-                </h1>
-              </Link>
-              <p className="text-text-secondary text-[15px]">
-                Ruang Kerja Digital Sekolah &amp; Bimbel
-              </p>
-            </div>
-
-            <ul className="border-hairline flex w-full flex-col gap-3 border-t pt-4">
-              {TRUST_BULLETS.map((bullet) => (
-                <li
-                  key={bullet}
-                  className="text-text-primary flex items-center gap-2 text-[13px] font-medium"
-                >
-                  <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="relative z-10 flex flex-col gap-1">
+            <Link href="/" className="flex min-h-11 items-center gap-2.5">
+              <LokaAjarLogoMark size={32} />
+              <h1 className="text-text-primary text-2xl font-semibold tracking-tight">LokaAjar</h1>
+            </Link>
+            <p className="text-text-secondary text-[15px]">
+              Ruang Kerja Digital Sekolah &amp; Bimbel
+            </p>
           </div>
+
+          <ul className="border-hairline relative z-10 flex w-full flex-col gap-3 border-t pt-4">
+            {TRUST_BULLETS.map((bullet) => (
+              <li
+                key={bullet}
+                className="text-text-primary flex items-center gap-2 text-[13px] font-medium"
+              >
+                <CheckCircle2 className="text-success h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{bullet}</span>
+              </li>
+            ))}
+          </ul>
         </aside>
 
         <div className="bg-elevated flex flex-col">

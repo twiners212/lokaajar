@@ -4,7 +4,6 @@ import * as React from "react";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 
-import { LokaAjarLogoMark } from "@/components/brand/lokaajar-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -17,11 +16,20 @@ const NAV_ANCHORS = [
 ] as const;
 
 /**
- * Sticky public top navigation bar following Editorial Academic Clarity tokens.
+ * Minimal public topbar (64px desktop / 56px mobile): transparent over Warm Paper at the
+ * top of the page, transitioning to Pure White + 1px hairline border once scrolled.
  */
 export function LandingHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
   const toggleButtonRef = React.useRef<HTMLButtonElement>(null);
+
+  React.useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 8);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const closeMobileMenu = React.useCallback(() => {
     setMobileMenuOpen(false);
@@ -42,16 +50,26 @@ export function LandingHeader() {
   }, [mobileMenuOpen]);
 
   return (
-    <header className="border-hairline bg-elevated sticky top-0 z-30 border-b">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <header
+      className={cn(
+        "sticky top-0 z-30 transition-colors duration-200",
+        scrolled || mobileMenuOpen
+          ? "border-hairline bg-elevated border-b"
+          : "border-b border-transparent bg-transparent"
+      )}
+    >
+      <div className="mx-auto flex h-14 max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6 md:h-16 lg:px-8">
         <Link href="/" className="flex min-h-11 shrink-0 items-center gap-2.5">
-          <LokaAjarLogoMark size={28} />
-          <div className="flex flex-col leading-tight">
-            <span className="text-text-primary text-lg font-semibold tracking-tight">LokaAjar</span>
-            <span className="text-text-secondary hidden text-[11px] font-medium sm:block">
-              Ruang Kerja Akademik
-            </span>
-          </div>
+          <span
+            aria-hidden="true"
+            className="bg-brand text-primary-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[13px] font-bold tracking-wide"
+          >
+            LA
+          </span>
+          <span className="text-text-primary text-lg leading-tight font-bold tracking-tight">
+            LokaAjar
+          </span>
+          <span className="sr-only"> — Beranda</span>
         </Link>
 
         <nav aria-label="Navigasi utama" className="hidden items-center gap-7 md:flex">
@@ -73,7 +91,7 @@ export function LandingHeader() {
             href="#uji-coba"
             className={cn(
               buttonVariants({ variant: "default", size: "default" }),
-              "min-h-11 px-3 text-xs sm:px-4 sm:text-sm md:hidden"
+              "h-10 min-h-10 px-3 text-xs sm:px-4 sm:text-sm md:hidden"
             )}
           >
             Coba Gratis

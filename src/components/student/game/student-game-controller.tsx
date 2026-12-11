@@ -375,7 +375,7 @@ export function StudentGameController() {
   // 1. JOIN / ENTRY SCREEN (when not yet joined)
   if (!gameState) {
     return (
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 px-4 py-8">
+      <div className="bg-canvas mx-auto flex min-h-screen w-full max-w-md flex-col justify-center gap-6 px-4 py-8 md:max-w-[720px]">
         <header className="flex flex-col items-center gap-2 text-center">
           <LokaAjarMark className="h-10 w-10" />
           <h1 className="text-text-primary text-2xl font-bold tracking-tight">
@@ -396,7 +396,7 @@ export function StudentGameController() {
           </div>
         )}
 
-        <section className="border-hairline bg-elevated flex flex-col gap-4 rounded-lg border p-5">
+        <section className="border-hairline bg-elevated flex flex-col gap-4 rounded-lg border p-5 shadow-none">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -415,12 +415,12 @@ export function StudentGameController() {
               value={roomCode}
               onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
               placeholder="Contoh: AB12CD"
-              className="border-hairline bg-canvas text-text-primary focus:border-brand min-h-14 w-full rounded-md border px-4 text-center font-mono text-xl font-bold tracking-widest uppercase focus:outline-none"
+              className="border-hairline bg-canvas text-text-primary placeholder:text-text-secondary focus:border-brand min-h-14 w-full rounded-md border px-4 text-center font-mono text-2xl font-bold tracking-[0.3em] uppercase focus:outline-none"
             />
             <button
               type="submit"
               disabled={loadingLookup}
-              className="bg-brand text-primary-foreground hover:bg-brand-hover min-h-14 w-full cursor-pointer rounded-md px-4 text-sm font-semibold transition-colors disabled:opacity-60"
+              className="bg-brand text-primary-foreground hover:bg-brand-hover min-h-12 w-full cursor-pointer rounded-md px-4 text-sm font-semibold transition-colors disabled:opacity-60"
             >
               {loadingLookup ? "Mencari Ruang..." : "Cari Ruang Permainan"}
             </button>
@@ -510,7 +510,7 @@ export function StudentGameController() {
                   <button
                     type="submit"
                     disabled={joining}
-                    className="bg-success min-h-14 w-full cursor-pointer rounded-md px-4 text-base font-bold text-white transition-colors disabled:opacity-60 dark:text-[#0f141e]"
+                    className="bg-brand text-primary-foreground hover:bg-brand-hover min-h-12 w-full cursor-pointer rounded-md px-4 text-base font-bold transition-colors disabled:opacity-60"
                   >
                     {joining ? "Bergabung..." : "Gabung Permainan"}
                   </button>
@@ -577,7 +577,7 @@ export function StudentGameController() {
   // 2. END SCREEN (`FINISHED` or all homework completed)
   if (session.status === "FINISHED" || allHomeworkAnswered) {
     return (
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col">
+      <div className="bg-canvas mx-auto flex min-h-screen w-full max-w-md flex-col md:max-w-[720px]">
         <header className="border-hairline bg-elevated sticky top-0 z-30 flex h-12 items-center justify-between border-b px-4">
           <div className="flex items-center gap-2">
             <LokaAjarMark className="h-5 w-5" />
@@ -648,12 +648,12 @@ export function StudentGameController() {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-md flex-col">
-      {/* Minimal Sticky Top Bar (48px) */}
-      <header className="border-hairline bg-elevated sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between gap-2 border-b px-4">
+    <div className="bg-canvas mx-auto flex h-[100dvh] max-h-[100dvh] w-full max-w-md flex-col overflow-hidden md:max-w-[720px]">
+      {/* GM-12 single-row 48px header: name + 0 Poin + ● Langsung (no duplicate mode label) */}
+      <header className="border-hairline bg-elevated sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between gap-2 border-b px-3">
         <div className="flex min-w-0 items-center gap-2">
           <span
-            className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${teamBadgeClass}`}
+            className={`inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${teamBadgeClass}`}
           >
             {teamLabel}
           </span>
@@ -662,22 +662,31 @@ export function StudentGameController() {
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           <span
             data-testid="student-score-pill"
-            className="bg-brand-tint text-brand-on-tint rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums"
+            className="bg-brand-tint text-brand-on-tint rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums"
           >
             {participant.total_score} Poin
           </span>
-          <span className="text-success-fg inline-flex items-center gap-1 text-xs font-medium">
-            <span className="bg-success inline-block h-2 w-2 rounded-full" aria-hidden="true" />
+          <span
+            className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+              realtimeActive
+                ? "bg-success-bg text-success-fg border-success/30"
+                : "bg-subtle text-text-secondary border-hairline"
+            }`}
+          >
+            <span
+              className={`inline-block h-2 w-2 rounded-full ${realtimeActive ? "bg-success" : "bg-text-secondary"}`}
+              aria-hidden="true"
+            />
             {realtimeActive ? "Langsung" : "Terhubung"}
           </span>
         </div>
       </header>
 
-      {/* Main Mobile Controller Stage */}
-      <main className="flex flex-1 flex-col justify-between gap-4 px-4 py-4">
+      {/* Main Mobile Controller Stage — question card top, thumb-zone answers bottom */}
+      <main className="flex min-h-0 flex-1 flex-col gap-3 px-3 py-3">
         {errorMsg && (
           <div
             role="alert"
@@ -703,7 +712,7 @@ export function StudentGameController() {
           </section>
         ) : (
           <>
-            <div className="flex flex-col gap-3">
+            <div className="flex min-h-0 flex-1 flex-col gap-3">
               {session.status === "PAUSED" && (
                 <div className="border-hairline bg-warning-bg text-warning-fg rounded-md border px-3 py-2 text-center text-xs font-semibold">
                   Permainan Sedang Dijeda oleh Guru
@@ -713,7 +722,7 @@ export function StudentGameController() {
               {/* Compact Mode Status Card */}
               <section
                 aria-label="Status permainan"
-                className="border-hairline bg-elevated flex flex-col gap-2 rounded-md border p-3"
+                className="border-hairline bg-elevated flex shrink-0 flex-col gap-2 rounded-md border p-3 shadow-none"
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-text-primary font-semibold tabular-nums">
@@ -756,10 +765,13 @@ export function StudentGameController() {
                 )}
               </section>
 
-              {/* Question Stem */}
+              {/* Question Stem (upper half) */}
               {activeQuestion ? (
                 <>
-                  <section aria-label="Pertanyaan aktif" className="px-1">
+                  <section
+                    aria-label="Pertanyaan aktif"
+                    className="border-hairline bg-elevated flex min-h-0 flex-col gap-2 overflow-y-auto rounded-lg border p-3 shadow-none"
+                  >
                     <SafeRichHtml
                       html={activeQuestion.stem_html}
                       className="text-text-primary text-base leading-snug font-semibold"
@@ -771,15 +783,15 @@ export function StudentGameController() {
                         width={400}
                         height={220}
                         unoptimized
-                        className="border-hairline mt-2 max-h-40 w-auto rounded border object-contain"
+                        className="border-hairline mt-1 max-h-32 w-auto self-center rounded border object-contain"
                       />
                     )}
                   </section>
 
-                  {/* 2x2 Grid of Large High-Contrast Answer Buttons (>=56px touch target) */}
+                  {/* 2x2 Thumb-Zone Grid — semantic shape + color + letter (>=108px each) */}
                   <section
                     aria-label="Pilihan jawaban permainan"
-                    className="grid grid-cols-2 gap-3"
+                    className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-3"
                   >
                     {activeQuestion.options.map((opt) => {
                       const style = OPTION_SHAPE_MAP[opt.key];
@@ -800,19 +812,24 @@ export function StudentGameController() {
                               void submitAnswer(opt.key);
                             }
                           }}
-                          className={`flex min-h-20 cursor-pointer flex-col items-start justify-between gap-1.5 rounded-md p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-65 ${
-                            isSelected
-                              ? `${style.selectedBorder} ${style.selectedBg}`
-                              : "border-hairline bg-elevated hover:bg-subtle border"
+                          className={`flex min-h-[108px] cursor-pointer flex-col items-start justify-between gap-2 rounded-lg border-2 p-3 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-65 ${
+                            isSelected ? style.selectedClasses : style.idleClasses
                           }`}
                         >
-                          <div className={`flex items-center gap-1.5 ${style.accentText}`}>
-                            <OptionShapeSvg shape={style.shape} />
-                            <span className="text-sm font-bold">{opt.key}</span>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${style.iconClasses}`}
+                            >
+                              <OptionShapeSvg shape={style.shape} />
+                            </span>
+                            <span className="text-base font-bold">
+                              <span className="sr-only">Pilihan </span>
+                              {opt.key}
+                            </span>
                           </div>
                           <SafeRichHtml
                             html={opt.label_html}
-                            className="text-text-primary text-sm leading-snug font-semibold"
+                            className="text-text-primary line-clamp-4 text-sm leading-snug font-semibold"
                           />
                         </button>
                       );

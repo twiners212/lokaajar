@@ -147,7 +147,7 @@ const DialogContent = React.forwardRef<HTMLDivElement, DialogContentProps>(
           aria-labelledby={titleId}
           aria-describedby={descriptionId}
           className={cn(
-            "border-hairline bg-elevated text-text-primary relative z-10 w-full max-w-lg rounded-2xl border p-6 shadow-md",
+            "border-hairline bg-elevated text-text-primary relative z-10 w-full max-w-lg rounded-lg border p-6 shadow-md",
             "max-h-[90vh] overflow-y-auto",
             className
           )}

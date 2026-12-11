@@ -95,7 +95,7 @@ export default function KebijakanPrivasiPage() {
   return (
     <>
       <header className="border-hairline bg-elevated sticky top-0 z-30 border-b">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-[760px] items-center justify-between gap-4 px-4 sm:px-6 md:h-16 lg:px-8">
           <Link href="/" className="flex shrink-0 items-center gap-2.5">
             <LokaAjarLogoMark size={28} />
             <span className="text-text-primary text-lg font-semibold tracking-tight">LokaAjar</span>
@@ -123,7 +123,7 @@ export default function KebijakanPrivasiPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[760px] flex-1 px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"

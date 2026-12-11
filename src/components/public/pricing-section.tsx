@@ -26,6 +26,22 @@ interface PricingPlan {
 
 const PRICING_PLANS: readonly PricingPlan[] = [
   {
+    id: "UJI_COBA",
+    name: "Uji Coba Gratis",
+    subtitle: "30 hari untuk seluruh sekolah",
+    badgeText: "Tanpa kartu kredit",
+    badgeVariant: "success",
+    ctaLabel: "Ajukan Uji Coba Gratis 30 Hari",
+    annualPrice: "Rp0 / 30 hari",
+    monthlyPrice: "Rp0 / 30 hari",
+    features: [
+      "≤10 akun guru",
+      "100 unit AI",
+      "Maks 60 peserta ujian serentak",
+      "Tanpa tagihan otomatis",
+    ],
+  },
+  {
     id: "HEMAT",
     name: "Paket Hemat",
     subtitle: "Sekolah kecil, SD/MI, atau Bimbel",
@@ -121,7 +137,7 @@ export function PricingSection() {
           </div>
 
           <div
-            className="border-hairline bg-elevated inline-flex items-center self-start rounded-full border p-1"
+            className="border-hairline bg-elevated inline-flex items-center self-start rounded-md border p-1"
             role="group"
             aria-label="Siklus tagihan"
           >
@@ -130,7 +146,7 @@ export function PricingSection() {
               onClick={() => setBillingCycle("monthly")}
               aria-pressed={billingCycle === "monthly"}
               className={cn(
-                "min-h-11 cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-150",
+                "min-h-11 cursor-pointer rounded-md px-4 py-2 text-[13px] font-medium transition-colors duration-150",
                 billingCycle === "monthly"
                   ? "bg-brand text-primary-foreground font-semibold"
                   : "text-text-secondary hover:text-text-primary"
@@ -143,7 +159,7 @@ export function PricingSection() {
               onClick={() => setBillingCycle("annual")}
               aria-pressed={billingCycle === "annual"}
               className={cn(
-                "min-h-11 cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-150",
+                "min-h-11 cursor-pointer rounded-md px-4 py-2 text-[13px] font-medium transition-colors duration-150",
                 billingCycle === "annual"
                   ? "bg-brand text-primary-foreground font-semibold"
                   : "text-text-secondary hover:text-text-primary"
@@ -154,17 +170,17 @@ export function PricingSection() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PRICING_PLANS.map((plan) => (
             <article
               key={plan.id}
               className={cn(
-                "pricing-card bg-elevated border-hairline flex h-full flex-col justify-between gap-6 rounded-2xl border p-6 shadow-sm",
+                "pricing-card bg-elevated border-hairline flex h-full flex-col justify-between gap-6 rounded-lg border p-6 shadow-none",
                 plan.highlighted && "border-t-brand border-t-2"
               )}
             >
               <div className="flex flex-col gap-4">
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h3 className="text-text-primary text-lg font-semibold">{plan.name}</h3>
                     <p className="text-text-secondary text-[15px]">{plan.subtitle}</p>

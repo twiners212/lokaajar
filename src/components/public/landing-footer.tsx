@@ -29,7 +29,7 @@ const FOOTER_LEGAL_LINKS = [
  */
 export function LandingFooter() {
   return (
-    <footer className="border-hairline bg-subtle/50 border-t">
+    <footer className="border-hairline bg-subtle border-t">
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-6 px-4 py-8 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 lg:py-12">
         <div className="col-span-2 flex flex-col gap-2.5 lg:col-span-4 lg:gap-3">
           <Link href="/" className="inline-flex min-h-11 items-center gap-2.5 self-start">
@@ -111,21 +111,21 @@ export function LandingFooter() {
         </nav>
       </div>
 
-      <div className="dark:border-hairline dark:text-text-primary bg-[#0B1E4A] text-white dark:border-t dark:bg-[#121216]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-3.5 sm:flex-row sm:px-6 sm:py-4 lg:px-8">
-          <p className="dark:text-text-secondary text-xs font-medium text-[#DBEAFE]">
+      <div className="border-hairline bg-elevated border-t">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-2 px-4 py-3.5 sm:flex-row sm:px-6 sm:py-4 lg:px-8">
+          <p className="text-text-secondary text-xs font-medium tabular-nums">
             © 2026 LokaAjar · Ruang Kerja Akademik K-12
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
             <Link
               href="/syarat-ketentuan"
-              className="dark:text-text-secondary dark:hover:text-text-primary inline-flex min-h-10 items-center text-xs font-medium text-[#DBEAFE] transition-colors hover:text-white"
+              className="text-text-secondary hover:text-text-primary inline-flex min-h-10 items-center text-xs font-medium transition-colors"
             >
               Syarat &amp; Ketentuan
             </Link>
             <Link
               href="/kebijakan-privasi"
-              className="dark:text-text-secondary dark:hover:text-text-primary inline-flex min-h-10 items-center text-xs font-medium text-[#DBEAFE] transition-colors hover:text-white"
+              className="text-text-secondary hover:text-text-primary inline-flex min-h-10 items-center text-xs font-medium transition-colors"
             >
               Kebijakan Privasi (UU PDP)
             </Link>

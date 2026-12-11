@@ -32,7 +32,7 @@ const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           checked={checked}
           disabled={disabled}
           className={cn(
-            "peer border-hairline bg-elevated checked:border-brand checked:bg-brand focus-visible:ring-ring h-4 w-4 cursor-pointer appearance-none rounded-[4px] border transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+            "peer bg-elevated checked:border-brand checked:bg-brand focus-visible:ring-ring h-4 w-4 cursor-pointer appearance-none rounded-[4px] border border-[#94A3B8] transition-colors duration-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#64748B]",
             indeterminate && "border-brand bg-brand",
             className
           )}

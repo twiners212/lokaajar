@@ -32,7 +32,8 @@ const FACTUAL_METRICS = [
 ] as const;
 
 /**
- * Full-width dark showcase band ([04]) highlighting factual Phase 1 MVP capabilities and UU PDP privacy.
+ * Flat elevated showcase band ([04]) on Pure White with hairline borders, highlighting
+ * factual Phase 1 MVP capabilities and UU PDP privacy in PDR-003 tokens (no dark-navy/purple band).
  */
 export function ImpactBandSection() {
   const sectionRef = React.useRef<HTMLElement>(null);
@@ -55,49 +56,42 @@ export function ImpactBandSection() {
   });
 
   return (
-    <section
-      id="keunggulan"
-      ref={sectionRef}
-      className="dark:border-hairline bg-[#0B1E4A] text-white dark:border-y dark:bg-[#161624]"
-    >
+    <section id="keunggulan" ref={sectionRef} className="border-hairline bg-elevated border-t">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
           <div className="impact-reveal flex flex-col items-start gap-4 lg:col-span-4">
-            <EditorialSectionBadge number="04" label="Siap Untuk Satu Sekolah" tone="on-dark" />
-            <h2 className="text-2xl leading-tight font-semibold tracking-tight text-white sm:text-[28px] sm:leading-[36px]">
+            <EditorialSectionBadge number="04" label="Siap Untuk Satu Sekolah" />
+            <h2 className="text-text-primary text-2xl leading-tight font-semibold tracking-tight sm:text-[28px] sm:leading-[36px]">
               Dirancang untuk Kondisi Nyata Sekolah Indonesia
             </h2>
-            <p className="text-[15px] leading-relaxed text-[#DBEAFE] dark:text-[#D4CCFF]">
+            <p className="text-text-secondary text-[15px] leading-relaxed text-pretty">
               Berjalan ringan di browser ponsel siswa tanpa instalasi APK, tetap menyimpan jawaban
               saat Wi-Fi ruang kelas terputus, dan siap dipakai bersama oleh seluruh guru.
             </p>
             <a
               href="#uji-coba"
-              className={cn(
-                buttonVariants({ size: "lg" }),
-                "dark:bg-brand dark:text-primary-foreground dark:hover:bg-brand-hover mt-1 min-h-11 bg-white text-[#0B1E4A] hover:bg-[#F0F2FF]"
-              )}
+              className={cn(buttonVariants({ size: "lg" }), "mt-1 min-h-11 rounded-md")}
             >
               Mulai Uji Coba Sekolah
             </a>
           </div>
 
-          <div className="impact-reveal grid grid-cols-2 gap-6 lg:col-span-4">
+          <div className="impact-reveal grid grid-cols-2 gap-4 lg:col-span-4">
             {FACTUAL_METRICS.map((metric) => {
               const Icon = metric.icon;
               return (
                 <div
                   key={metric.value}
-                  className="flex flex-col items-center gap-2.5 text-center sm:items-start sm:text-left"
+                  className="border-hairline bg-canvas flex flex-col gap-2.5 rounded-lg border p-4 shadow-none"
                 >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white">
+                  <div className="bg-brand-tint text-brand-on-tint flex h-11 w-11 items-center justify-center rounded-lg">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <div className="flex flex-col gap-0.5">
-                    <span className="text-xl font-bold tracking-tight text-white tabular-nums">
+                    <span className="text-text-primary text-xl font-bold tracking-tight tabular-nums">
                       {metric.value}
                     </span>
-                    <span className="text-xs leading-snug font-medium text-[#DBEAFE] dark:text-[#D4CCFF]">
+                    <span className="text-text-secondary text-xs leading-snug font-medium">
                       {metric.label}
                     </span>
                   </div>
@@ -108,10 +102,10 @@ export function ImpactBandSection() {
 
           <aside
             aria-label="Komitmen akses tanpa akun dan privasi UU PDP"
-            className="impact-reveal border-hairline bg-elevated text-text-primary flex flex-col gap-4 rounded-2xl border p-6 shadow-md lg:col-span-4"
+            className="impact-reveal border-hairline bg-canvas text-text-primary flex flex-col gap-4 rounded-lg border p-6 shadow-none lg:col-span-4"
           >
             <div className="flex items-center gap-3">
-              <div className="bg-brand-tint text-brand-on-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-lg">
+              <div className="bg-brand-tint text-brand-on-tint flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </div>
               <div>
@@ -130,7 +124,7 @@ export function ImpactBandSection() {
               yang dikirimkan ke penyedia AI.
             </p>
 
-            <div className="border-hairline bg-subtle flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2.5 text-xs">
+            <div className="border-hairline bg-subtle flex flex-wrap items-center justify-between gap-2 rounded-md border px-3.5 py-2.5 text-xs">
               <span className="text-text-primary font-semibold">
                 School DPA &amp; Isolasi Multi-Tenant
               </span>

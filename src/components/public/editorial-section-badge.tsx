@@ -26,7 +26,7 @@ export function EditorialSectionBadge({
         "inline-flex items-center gap-2 rounded-full border px-1.5 py-1 pr-3.5",
         isOnDark
           ? "dark:border-hairline dark:bg-elevated border-white/25 bg-white/10"
-          : "border-hairline bg-elevated shadow-2xs",
+          : "border-hairline bg-elevated shadow-none",
         className
       )}
     >
@@ -34,7 +34,7 @@ export function EditorialSectionBadge({
         className={cn(
           "inline-flex h-6 min-w-7 items-center justify-center rounded-full px-2 font-mono text-xs font-bold tracking-normal tabular-nums",
           isOnDark
-            ? "dark:bg-brand dark:text-primary-foreground bg-white text-[#0B1E4A]"
+            ? "dark:bg-brand dark:text-primary-foreground bg-brand text-primary-foreground"
             : "bg-brand text-primary-foreground"
         )}
       >
@@ -43,7 +43,7 @@ export function EditorialSectionBadge({
       <span
         className={cn(
           "text-[11px] font-bold tracking-wider uppercase",
-          isOnDark ? "text-white dark:text-[#D4CCFF]" : "text-brand-on-tint"
+          isOnDark ? "dark:text-text-primary text-white" : "text-brand-on-tint"
         )}
       >
         {label}

@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Platform ruang kerja akademik untuk sekolah Indonesia: kurikulum Permendikdasmen 13/2025, bank soal & ujian tahan sinyal, analisis CTT, buku nilai, dan permainan kelas.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FDFDFF",
-    theme_color: "#0F62FE",
+    background_color: "#FAF9F6",
+    theme_color: "#1E40AF",
     icons: [
       {
         src: "/icon-192.png",

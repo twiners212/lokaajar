@@ -32,9 +32,9 @@ export function StrikeLockOverlay({
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="strike-lock-heading"
-      className="bg-danger-bg dark:bg-canvas fixed inset-0 z-50 flex flex-col overflow-y-auto"
+      className="bg-danger-bg fixed inset-0 z-50 flex flex-col overflow-y-auto dark:bg-[#7F1D1D]"
     >
-      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col">
+      <div className="mx-auto flex min-h-screen w-full max-w-md flex-col md:max-w-[680px]">
         <header className="bg-elevated border-hairline sticky top-0 z-10 flex h-12 shrink-0 items-center justify-between gap-2 border-b px-4">
           <div className="flex min-w-0 items-center gap-2">
             <span className="text-text-primary truncate text-sm font-semibold">{examTitle}</span>
@@ -49,19 +49,22 @@ export function StrikeLockOverlay({
           </span>
         </header>
 
-        <main className="bg-danger-bg dark:bg-danger-bg/30 flex flex-1 items-center justify-center px-4 py-6">
-          <section className="bg-elevated border-danger flex w-full flex-col items-center gap-4 rounded-lg border-2 p-6 text-center">
+        <main className="bg-danger-bg flex flex-1 items-center justify-center px-4 py-6 dark:bg-[#7F1D1D]">
+          <section className="bg-elevated border-danger flex w-full flex-col items-center gap-4 rounded-lg border-2 p-6 text-center shadow-none dark:border-[#FCA5A5]">
             <div className="flex flex-col items-center gap-3">
-              <div className="bg-danger-bg text-danger flex h-16 w-16 items-center justify-center rounded-full">
+              <div className="bg-danger-bg text-danger flex h-16 w-16 items-center justify-center rounded-full dark:bg-[#7F1D1D] dark:text-[#FCA5A5]">
                 <LockIcon className="h-8 w-8" />
               </div>
-              <span className="bg-danger dark:text-canvas inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold text-white tabular-nums">
+              <span className="bg-danger inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold text-white tabular-nums dark:bg-[#FCA5A5] dark:text-[#7F1D1D]">
                 Pelanggaran {strikeCount} / {maxStrikes}
               </span>
             </div>
 
             <div className="flex flex-col gap-2">
-              <h1 id="strike-lock-heading" className="text-danger text-xl font-semibold">
+              <h1
+                id="strike-lock-heading"
+                className="text-danger text-xl font-semibold dark:text-[#FCA5A5]"
+              >
                 Ujian Dikunci Sementara
               </h1>
               <p className="text-text-primary text-sm leading-relaxed tabular-nums">
